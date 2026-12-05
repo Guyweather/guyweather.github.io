@@ -1,22 +1,19 @@
 # Guyana Weather with AI — Region 9 progress
-
 Updated December 5, 2026. AI scope: Aishalton, Annai, Karasabai, Lethem, Rupunau, Surama. All 40 website locations retain raw GFS.
 
-Historical collection: **0 of 210 Region 9 batches verified** (0% verified; actual cache coverage pending). Prior nationwide 28.9% is superseded. Run 4 reached Bartica and saved a 19,320,554-byte cache before its 300-minute timeout; repeated Open-Meteo read timeouts were confirmed. Preserve that cache.
+Historical retrieval: **210/210 location-month batches processed (100%)** in [run 47529963723](https://github.com/Guyweather/guyweather.github.io/actions/runs/47529963723). This counts completed processing, not verified hourly coverage. Prior nationwide percentages are superseded.
 
 | Milestone | Status |
 |---|---|
-| Website | Complete |
-| 40-location configuration | Complete |
-| Six architectures (Ridge, RF, XGBoost, LightGBM, MLP, LSTM) | Code committed; runtime verification pending |
-| Region 9 data collection | Pending verification |
-| QC and preprocessing | Pending |
-| 24 trained candidates | Pending |
-| Independent validation | Pending |
+| Existing website and 40 locations | Complete |
+| Six architectures | Initial training workflow succeeded |
+| Region 9 retrieval | 210/210 processed |
+| Paired coverage and physical QC | Pending |
+| 24 candidate models | Initial training succeeded; individual artifact inspection pending |
+| Independent location/lead validation | Pending |
+| Operational feature alignment | Pending |
 | AI integration | Pending |
-| Six-hour updates and monthly retraining | Pending |
+| Six-hour AI updates and monthly retraining | Pending |
 | Operational tests | Pending |
 
-[Training code](research/train.py) now filters the six target locations and emits batch progress. LSTM uses 24-hour same-lead historical forecast sequences; operational availability and alignment must be verified before deployment. Raw fallback remains mandatory. No trained models claimed.
-
-[Workflow runs](https://github.com/Guyweather/guyweather.github.io/actions)
+[Training artifact](https://github.com/Guyweather/guyweather.github.io/actions/runs/47529963723/artifacts/15943989706). MLP convergence warnings require review. LSTM uses 24-hour same-nominal-lead historical forecast sequences, not a single issuance trajectory. Operational availability must be demonstrated before promotion. Days 8–10 remain raw-only. ERA5 is a reanalysis reference, not independent station observations. No AI deployment authorized until validation gates pass.
