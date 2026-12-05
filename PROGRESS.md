@@ -1,28 +1,22 @@
-# Guyana Weather with AI — Project progress
+# Guyana Weather with AI — Region 9 progress
 
-**30% complete (3 of 10 milestones)**
+Updated December 5, 2026. AI scope: Aishalton, Annai, Karasabai, Lethem, Rupunau, Surama. All 40 website locations retain raw GFS.
 
-`███░░░░░░░` 30%
-
-Updated December 5, 2026 (02:39 Guyana time, latest completed download log). Equal milestone weights; this is not an estimate of time or computational work remaining.
+Historical collection: **0 of 210 Region 9 batches verified** (0% verified; actual cache coverage pending). Prior nationwide 28.9% is superseded. Run 4 reached Bartica and saved a 19,320,554-byte cache before its 300-minute timeout; repeated Open-Meteo read timeouts were confirmed. Preserve that cache.
 
 | Milestone | Status |
 |---|---|
-| Public website development | Complete |
+| Website | Complete |
 | 40-location configuration | Complete |
-| Six candidate model architectures implemented | Complete (code only) |
-| Historical data collection | 405 / 1,400 location-month batches processed (28.9%); coverage QC pending |
-| Data preprocessing and quality control | Pending verification |
-| Train 24 candidate models | Pending |
-| Independent validation and selection | Pending |
-| Validated AI website integration | Pending |
-| Automated six-hour forecast updates | Pending |
-| Operational testing and monitoring | Pending |
+| Six architectures (Ridge, RF, XGBoost, LightGBM, MLP, LSTM) | Code committed; runtime verification pending |
+| Region 9 data collection | Pending verification |
+| QC and preprocessing | Pending |
+| 24 trained candidates | Pending |
+| Independent validation | Pending |
+| AI integration | Pending |
+| Six-hour updates and monthly retraining | Pending |
+| Operational tests | Pending |
 
-Run 3 reached 405 distinct location-month batches (11 full locations and 20 months for Buxton). The job was cancelled near its execution limit; GitHub confirmed a 9,642,434-byte checkpoint cache was saved. No fitted model artifacts were produced. Batch completion does not establish valid or complete hourly coverage.
+[Training code](research/train.py) now filters the six target locations and emits batch progress. LSTM uses 24-hour same-lead historical forecast sequences; operational availability and alignment must be verified before deployment. Raw fallback remains mandatory. No trained models claimed.
 
-[Run 3 logs](https://github.com/Guyweather/guyweather.github.io/actions/runs/47457101217)
-
-[Training workflows](https://github.com/Guyweather/guyweather.github.io/actions)
-
-Update this report after verified milestone changes. Count only completed milestones; do not count uploaded training code as fitted models. Keep raw GFS fallback until AI performance and deployment are verified.
+[Workflow runs](https://github.com/Guyweather/guyweather.github.io/actions)
