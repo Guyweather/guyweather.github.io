@@ -11,23 +11,38 @@ from torch import nn
 torch.set_num_threads(2)
 V=['temperature_2m','precipitation','relative_humidity_2m','wind_speed_10m']
 out=pathlib.Path('research/output');out.mkdir(parents=True,exist_ok=True)
+import hashlib, os
+cache=pathlib.Path('research/cache');cache.mkdir(parents=True,exist_ok=True)
 def fetch(host,endpoint,p):
+ key=hashlib.sha256(json.dumps([host,endpoint,p],sort_keys=True).encode()).hexdigest()
+ file=cache/(key+'.parquet')
+ if file.exists():return pd.read_parquet(file)
  for i in range(5):
-  r=requests.get('https://'+host+'.open-meteo.com/v1/'+endpoint,params=p,timeout=180)
-  if r.status_code in (429,500,502,503,504):time.sleep(60*(i+1));continue
-  r.raise_for_status();return pd.DataFrame(r.json()['hourly'])
- raise RuntimeError('API retry limit')
+  try:
+   r=requests.get('https://'+host+'.open-meteo.com/v1/'+endpoint,params=p,timeout=(30,90))
+   if r.status_code in (429,500,502,503,504):raise requests.exceptions.ConnectionError(str(r.status_code))
+   r.raise_for_status()
+   d=pd.DataFrame(r.json()['hourly'])
+   tmp=file.with_suffix('.tmp');d.to_parquet(tmp,index=False);tmp.replace(file)
+   return d
+  except (requests.exceptions.Timeout,requests.exceptions.ConnectionError) as e:
+   print('Retry',i+1,host,p['start_date'],str(e),flush=True)
+   if i==4:raise
+   time.sleep(15*2**i)
 frames=[]
 for loc in json.load(open('research/locations.json')):
- for year in (2024,2025,2026):
-  p=dict(latitude=loc['lat'],longitude=loc['lon'],start_date=f'{year}-01-01',end_date=f'{year}-12-31' if year<2026 else '2026-11-25',timezone='GMT',wind_speed_unit='kmh')
+ for start in pd.date_range('2024-01-01','2026-11-01',freq='MS'):
+  end=min(start+pd.offsets.MonthEnd(0),pd.Timestamp('2026-11-25'))
+  p=dict(latitude=loc['lat'],longitude=loc['lon'],start_date=str(start.date()),end_date=str(end.date()),timezone='GMT',wind_speed_unit='kmh')
   a=fetch('archive-api','archive',dict(p,models='era5',hourly=','.join(V)))
+  cols=[v+'_previous_day'+str(lead) for lead in range(1,8) for v in V]
+  b=fetch('previous-runs-api','forecast',dict(p,models='gfs_seamless',hourly=','.join(cols)))
   for lead in range(1,8):
-   cols=[v+'_previous_day'+str(lead) for v in V]
-   b=fetch('previous-runs-api','forecast',dict(p,models='gfs_seamless',hourly=','.join(cols))).rename(columns=dict(zip(cols,['f'+str(i) for i in range(4)])))
-   d=a.merge(b,on='time');d['lead']=lead;d['lat']=loc['lat'];d['lon']=loc['lon'];d['location']=loc['name'];frames.append(d)
-   time.sleep(1)
-  print(loc['name'],year,flush=True)
+   c=[v+'_previous_day'+str(lead) for v in V]
+   d=a.merge(b[['time']+c].rename(columns=dict(zip(c,['f'+str(i) for i in range(4)]))),on='time')
+   d['lead']=lead;d['lat']=loc['lat'];d['lon']=loc['lon'];d['location']=loc['name'];frames.append(d)
+  print(loc['name'],start.date(),flush=True)
+  time.sleep(.5)
 d=pd.concat(frames,ignore_index=True);d.to_parquet(out/'paired.parquet',index=False)
 t=pd.to_datetime(d.time);d['hs']=np.sin(2*np.pi*t.dt.hour/24);d['hc']=np.cos(2*np.pi*t.dt.hour/24);d['ds']=np.sin(2*np.pi*t.dt.dayofyear/365.25);d['dc']=np.cos(2*np.pi*t.dt.dayofyear/365.25)
 features=['f0','f1','f2','f3','lead','lat','lon','hs','hc','ds','dc']
