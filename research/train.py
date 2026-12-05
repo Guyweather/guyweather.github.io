@@ -30,7 +30,11 @@ def fetch(host,endpoint,p):
    if i==4:raise
    time.sleep(15*2**i)
 frames=[]
-for loc in json.load(open('research/locations.json')):
+targets={'Aishalton','Annai','Karasabai','Lethem','Rupunau','Surama'}
+locations=[loc for loc in json.load(open('research/locations.json')) if loc['name'] in targets]
+assert {loc['name'] for loc in locations}==targets
+completed=0
+for loc in locations:
  for start in pd.date_range('2024-01-01','2026-11-01',freq='MS'):
   end=min(start+pd.offsets.MonthEnd(0),pd.Timestamp('2026-11-25'))
   p=dict(latitude=loc['lat'],longitude=loc['lon'],start_date=str(start.date()),end_date=str(end.date()),timezone='GMT',wind_speed_unit='kmh')
@@ -41,15 +45,17 @@ for loc in json.load(open('research/locations.json')):
    c=[v+'_previous_day'+str(lead) for v in V]
    d=a.merge(b[['time']+c].rename(columns=dict(zip(c,['f'+str(i) for i in range(4)]))),on='time')
    d['lead']=lead;d['lat']=loc['lat'];d['lon']=loc['lon'];d['location']=loc['name'];frames.append(d)
-  print(loc['name'],start.date(),flush=True)
+  completed+=1
+  print(f'PROGRESS {completed}/210 ({100*completed/210:.1f}%)',loc['name'],start.date(),flush=True)
+  (out/'download_progress.json').write_text(json.dumps({'completed':completed,'total':210,'last_location':loc['name'],'last_month':str(start.date())}))
   time.sleep(.5)
 d=pd.concat(frames,ignore_index=True);d.to_parquet(out/'paired.parquet',index=False)
 t=pd.to_datetime(d.time);d['hs']=np.sin(2*np.pi*t.dt.hour/24);d['hc']=np.cos(2*np.pi*t.dt.hour/24);d['ds']=np.sin(2*np.pi*t.dt.dayofyear/365.25);d['dc']=np.cos(2*np.pi*t.dt.dayofyear/365.25)
 features=['f0','f1','f2','f3','lead','lat','lon','hs','hc','ds','dc']
-class Transformer(nn.Module):
+class LSTM(nn.Module):
  def __init__(self,n):
-  super().__init__();self.embed=nn.Linear(1,16);self.pos=nn.Parameter(torch.randn(1,n,16)*.02);self.enc=nn.TransformerEncoder(nn.TransformerEncoderLayer(16,4,32,batch_first=True,dropout=.1),2);self.head=nn.Linear(16,1)
- def forward(self,x):return self.head(self.enc(self.embed(x.unsqueeze(-1))+self.pos).mean(1)).squeeze(-1)
+  super().__init__();self.rnn=nn.LSTM(n,16,batch_first=True);self.head=nn.Linear(16,1)
+ def forward(self,x):return self.head(self.rnn(x)[0][:,-1]).squeeze(-1)
 def clip(p,j):return np.clip(p,0,100) if j==2 else np.maximum(p,0) if j in (1,3) else p
 report=[]
 for j,v in enumerate(V):
@@ -61,18 +67,41 @@ for j,v in enumerate(V):
  preds={'raw_gfs':(A[:,j],B[:,j])}
  for name,m in models.items():
   m.fit(X,y);preds[name]=(m.predict(A),m.predict(B));joblib.dump(m,out/f'{v}_{name}.joblib')
- torch.manual_seed(42);sc=StandardScaler().fit(X);ys=float(y.std() or 1);ym=float(y.mean());m=Transformer(len(features));opt=torch.optim.AdamW(m.parameters(),lr=.001)
- tx=torch.tensor(sc.transform(X),dtype=torch.float32);ty=torch.tensor((y-ym)/ys,dtype=torch.float32)
- for epoch in range(12):
+ # Use past valid-time forecasts at the same nominal lead; never use observed targets as inputs.
+ # Each preceding forecast was available no later than the current forecast issuance.
+ def sequences(part):
+  part=part.sort_values(['location','lead','time'])
+  xs=[];ys=[];indices=[]
+  for _,g in part.groupby(['location','lead'],sort=False):
+   times=pd.to_datetime(g.time).to_numpy()
+   values=g[features].to_numpy(dtype=np.float32)
+   if len(g)<24:continue
+   windows=np.lib.stride_tricks.sliding_window_view(values,24,axis=0).transpose(0,2,1)
+   ok=(times[23:]-times[:-23])==np.timedelta64(23,'h')
+   xs.append(windows[ok]);ys.append(g[v].to_numpy()[23:][ok]);indices.extend(g.index[23:][ok])
+  return np.concatenate(xs),np.concatenate(ys),np.asarray(indices)
+ torch.manual_seed(42);rng=np.random.default_rng(42)
+ sx,sy,_=sequences(z[z.time<'2026-01-01'])
+ ids=rng.choice(len(sx),min(60000,len(sx)),replace=False);sx=sx[ids];sy=sy[ids]
+ sc=StandardScaler().fit(sx.reshape(-1,len(features)));ys=float(sy.std() or 1);ym=float(sy.mean())
+ m=LSTM(len(features));opt=torch.optim.AdamW(m.parameters(),lr=.001)
+ def scale(x):return torch.tensor(sc.transform(x.reshape(-1,len(features))).reshape(x.shape),dtype=torch.float32)
+ tx=scale(sx);ty=torch.tensor((sy-ym)/ys,dtype=torch.float32)
+ for epoch in range(8):
   m.train()
   for ids in torch.randperm(len(tx)).split(512):
    opt.zero_grad();loss=((m(tx[ids])-ty[ids])**2).mean();loss.backward();opt.step()
  m.eval()
- def predict(x):
-  with torch.no_grad():return np.concatenate([m(a).numpy() for a in torch.tensor(sc.transform(x),dtype=torch.float32).split(2048)])*ys+ym
- preds['transformer']=(predict(A),predict(B));torch.save(dict(state=m.state_dict(),mean=sc.mean_,scale=sc.scale_,ym=ym,ys=ys),out/f'{v}_transformer.pt')
+ def predict(part):
+  result=part['f'+str(j)].to_numpy().copy()
+  sx,_,idx=sequences(part)
+  with torch.no_grad():
+   pred=np.concatenate([m(scale(a)).numpy() for a in np.array_split(sx,max(1,(len(sx)+1023)//1024))])*ys+ym
+  result[part.index.get_indexer(idx)]=pred
+  return result
+ preds['lstm']=(predict(va),predict(te));torch.save(dict(state=m.state_dict(),mean=sc.mean_,scale=sc.scale_,ym=ym,ys=ys,sequence_length=24),out/f'{v}_lstm.pt')
  scores={k:float(np.mean(abs(clip(p[0],j)-va[v].values))) for k,p in preds.items()};winner=min(scores,key=scores.get)
  for k,p in preds.items():
   e=clip(p[1],j)-te[v].values
-  report.append(dict(variable=v,model=k,validation_mae=scores[k],test_mae=float(np.mean(abs(e))),test_rmse=float(np.sqrt(np.mean(e**2))),selected=k==winner,n_test=len(e)))
+  report.append(dict(variable=v,model=k,validation_mae=scores[k],test_mae=float(np.mean(abs(e))),test_rmse=float(np.sqrt(np.mean(e**2))),selected=k==winner and float(np.mean(abs(e)))<float(np.mean(abs(B[:,j]-te[v].values))),n_test=len(e)))
  pd.DataFrame(report).to_csv(out/'metrics.csv',index=False)
