@@ -49,3 +49,28 @@ def litres(depth_mm,area_ha):
     if not all(math.isfinite(x) and x>=0 for x in (depth_mm,area_ha)):
         raise ValueError("Invalid area or depth")
     return depth_mm*area_ha*10000
+
+def stage_coefficient(age_days, durations, coefficients):
+    """FAO piecewise linear Kc; durations are initial, development, mid, late.
+    No extrapolation beyond the configured season.
+    """
+    if len(durations)!=4 or len(coefficients)!=3 or not all(math.isfinite(x) and x>0 for x in durations) or not all(math.isfinite(x) and x>=0 for x in coefficients):
+        raise ValueError("Invalid crop profile")
+    if not math.isfinite(age_days) or not 0<=age_days<sum(durations):
+        raise ValueError("Outside configured season")
+    a,b,c,d=durations
+    ki,km,ke=coefficients
+    if age_days<a: return ki
+    if age_days<a+b: return ki+(km-ki)*(age_days-a)/b
+    if age_days<a+b+c: return km
+    return km+(ke-km)*(age_days-a-b-c)/d
+
+def resize_root_zone(depletion, old_taw, new_taw, added_layer_depletion_fraction=None):
+    """Uniform depletion on contraction; explicit moisture for newly rooted soil."""
+    if not all(math.isfinite(x) for x in (depletion,old_taw,new_taw)) or not 0<=depletion<=old_taw or min(old_taw,new_taw)<=0:
+        raise ValueError("Invalid root storage")
+    if new_taw<=old_taw: return depletion*new_taw/old_taw
+    f=added_layer_depletion_fraction
+    if f is None or not math.isfinite(f) or not 0<=f<=1:
+        raise ValueError("New root layer moisture required")
+    return depletion+(new_taw-old_taw)*f
