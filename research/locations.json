@@ -1,0 +1,242 @@
+[
+  {
+    "name": "Mabaruma",
+    "region": "Region 1 — Barima-Waini",
+    "lat": 8.2,
+    "lon": -59.78
+  },
+  {
+    "name": "Moruca",
+    "region": "Region 1 — Barima-Waini",
+    "lat": 7.65,
+    "lon": -58.95
+  },
+  {
+    "name": "Port Kaituma",
+    "region": "Region 1 — Barima-Waini",
+    "lat": 7.73,
+    "lon": -59.88
+  },
+  {
+    "name": "Adventure",
+    "region": "Region 2 — Pomeroon-Supenaam",
+    "lat": 7.03,
+    "lon": -58.49
+  },
+  {
+    "name": "Anna Regina",
+    "region": "Region 2 — Pomeroon-Supenaam",
+    "lat": 7.27,
+    "lon": -58.48
+  },
+  {
+    "name": "Charity",
+    "region": "Region 2 — Pomeroon-Supenaam",
+    "lat": 7.4,
+    "lon": -58.6
+  },
+  {
+    "name": "Suddie",
+    "region": "Region 2 — Pomeroon-Supenaam",
+    "lat": 7.12,
+    "lon": -58.48
+  },
+  {
+    "name": "Leonora",
+    "region": "Region 3 — Essequibo Islands-West Demerara",
+    "lat": 6.86,
+    "lon": -58.31
+  },
+  {
+    "name": "Parika",
+    "region": "Region 3 — Essequibo Islands-West Demerara",
+    "lat": 6.87,
+    "lon": -58.43
+  },
+  {
+    "name": "Vreed-en-Hoop",
+    "region": "Region 3 — Essequibo Islands-West Demerara",
+    "lat": 6.807,
+    "lon": -58.195
+  },
+  {
+    "name": "Wales",
+    "region": "Region 3 — Essequibo Islands-West Demerara",
+    "lat": 6.68,
+    "lon": -58.22
+  },
+  {
+    "name": "Buxton",
+    "region": "Region 4 — Demerara-Mahaica",
+    "lat": 6.79,
+    "lon": -58.05
+  },
+  {
+    "name": "Georgetown",
+    "region": "Region 4 — Demerara-Mahaica",
+    "lat": 6.8013,
+    "lon": -58.1551
+  },
+  {
+    "name": "Mahaica",
+    "region": "Region 4 — Demerara-Mahaica",
+    "lat": 6.69,
+    "lon": -57.92
+  },
+  {
+    "name": "Timehri",
+    "region": "Region 4 — Demerara-Mahaica",
+    "lat": 6.5,
+    "lon": -58.25
+  },
+  {
+    "name": "Fort Wellington",
+    "region": "Region 5 — Mahaica-Berbice",
+    "lat": 6.4,
+    "lon": -57.6
+  },
+  {
+    "name": "Mahaicony",
+    "region": "Region 5 — Mahaica-Berbice",
+    "lat": 6.55,
+    "lon": -57.8
+  },
+  {
+    "name": "Rosignol",
+    "region": "Region 5 — Mahaica-Berbice",
+    "lat": 6.27,
+    "lon": -57.54
+  },
+  {
+    "name": "Black Bush Polder",
+    "region": "Region 6 — East Berbice-Corentyne",
+    "lat": 6.1,
+    "lon": -57.24
+  },
+  {
+    "name": "Corriverton",
+    "region": "Region 6 — East Berbice-Corentyne",
+    "lat": 5.88,
+    "lon": -57.17
+  },
+  {
+    "name": "New Amsterdam",
+    "region": "Region 6 — East Berbice-Corentyne",
+    "lat": 6.25,
+    "lon": -57.52
+  },
+  {
+    "name": "Rose Hall",
+    "region": "Region 6 — East Berbice-Corentyne",
+    "lat": 6.27,
+    "lon": -57.35
+  },
+  {
+    "name": "Skeldon",
+    "region": "Region 6 — East Berbice-Corentyne",
+    "lat": 5.88,
+    "lon": -57.13
+  },
+  {
+    "name": "Bartica",
+    "region": "Region 7 — Cuyuni-Mazaruni",
+    "lat": 6.4,
+    "lon": -58.62
+  },
+  {
+    "name": "Imbaimadai",
+    "region": "Region 7 — Cuyuni-Mazaruni",
+    "lat": 5.71,
+    "lon": -60.29
+  },
+  {
+    "name": "Issano",
+    "region": "Region 7 — Cuyuni-Mazaruni",
+    "lat": 6.13,
+    "lon": -59.66
+  },
+  {
+    "name": "Kamarang",
+    "region": "Region 7 — Cuyuni-Mazaruni",
+    "lat": 5.87,
+    "lon": -60.62
+  },
+  {
+    "name": "Kato",
+    "region": "Region 8 — Potaro-Siparuni",
+    "lat": 4.66,
+    "lon": -59.83
+  },
+  {
+    "name": "Mahdia",
+    "region": "Region 8 — Potaro-Siparuni",
+    "lat": 5.27,
+    "lon": -59.15
+  },
+  {
+    "name": "Orinduik",
+    "region": "Region 8 — Potaro-Siparuni",
+    "lat": 4.72,
+    "lon": -60.04
+  },
+  {
+    "name": "Paramakatoi",
+    "region": "Region 8 — Potaro-Siparuni",
+    "lat": 4.7,
+    "lon": -59.71
+  },
+  {
+    "name": "Aishalton",
+    "region": "Region 9 — Upper Takutu-Upper Essequibo",
+    "lat": 2.53,
+    "lon": -59.32
+  },
+  {
+    "name": "Annai",
+    "region": "Region 9 — Upper Takutu-Upper Essequibo",
+    "lat": 3.95,
+    "lon": -59.13
+  },
+  {
+    "name": "Karasabai",
+    "region": "Region 9 — Upper Takutu-Upper Essequibo",
+    "lat": 4.03,
+    "lon": -59.53
+  },
+  {
+    "name": "Lethem",
+    "region": "Region 9 — Upper Takutu-Upper Essequibo",
+    "lat": 3.38,
+    "lon": -59.8
+  },
+  {
+    "name": "Rupunau",
+    "region": "Region 9 — Upper Takutu-Upper Essequibo",
+    "lat": 2.85,
+    "lon": -59.25
+  },
+  {
+    "name": "Surama",
+    "region": "Region 9 — Upper Takutu-Upper Essequibo",
+    "lat": 4.13,
+    "lon": -59.06
+  },
+  {
+    "name": "Ituni",
+    "region": "Region 10 — Upper Demerara-Berbice",
+    "lat": 5.55,
+    "lon": -58.25
+  },
+  {
+    "name": "Kwakwani",
+    "region": "Region 10 — Upper Demerara-Berbice",
+    "lat": 5.28,
+    "lon": -58.05
+  },
+  {
+    "name": "Linden",
+    "region": "Region 10 — Upper Demerara-Berbice",
+    "lat": 6,
+    "lon": -58.3
+  }
+]
