@@ -1,0 +1,5 @@
+# Independent validation ledger — 2026-12-06
+
+- Reader: local pyarrow, duckdb, fastparquet and polars absent. Offline pip installs of pyarrow==18.1.0 and duckdb both returned no matching distribution. Head 948cc84e99b3bed47448a9216a008f81ee43baea had no push workflow runs. Next: verify public/free runner eligibility and artifact availability before isolated CI. Owner: validation.
+- Added paired_data_audit.py, CSV or Parquet read-only. Local pandas/NumPy synthetic execution of identical source passed six assertions (duplicates, invalid time, 42 groups, baseline MAE, count, missing hours). Actual artifact not audited; duplicate rows are flagged but metrics remain diagnostic, not promotion evidence. Next: persist tests, inspect real cache and add issuance alignment and paired AI prediction comparisons with AI owner.
+- Days 8–10: archive source/issuance semantics not yet verified. Keep raw. Next investigate NOAA public archive coverage and compare overlap with Open-Meteo previous runs. No retraining, deployment or artifact changes.
