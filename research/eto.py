@@ -4,7 +4,7 @@ import math
 def eto(tmin,tmax,rhmin,rhmax,wind10_kmh,latitude,elevation,day,rs=None):
     vals=[tmin,tmax,rhmin,rhmax,wind10_kmh,latitude,elevation,day]
     if not all(math.isfinite(x) for x in vals): raise ValueError("Missing input")
-    if not (-80<tmin<=tmax<65 and 0<=rhmin<=rhmax<=100 and wind10_kmh>=0 and abs(latitude)<66 and 1<=day<=366): raise ValueError("Invalid input")
+    if not (-80<tmin<=tmax<65 and 0<=rhmin<=rhmax<=100 and wind10_kmh>=0 and abs(latitude)<66 and -500<=elevation<=9000 and 1<=day<=366): raise ValueError("Invalid input")
     t=(tmin+tmax)/2
     esat=lambda x: .6108*math.exp(17.27*x/(x+237.3))
     es=(esat(tmin)+esat(tmax))/2
