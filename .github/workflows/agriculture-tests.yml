@@ -1,0 +1,27 @@
+name: Agricultural regression tests
+on:
+  push:
+    paths:
+      - 'research/eto.py'
+      - 'research/crop_water.py'
+      - 'research/test_eto.py'
+      - 'research/test_crop_water.py'
+      - '.github/workflows/agriculture-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agriculture-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run ET0 and crop water tests
+        working-directory: research
+        run: python -m unittest -v test_eto test_crop_water
