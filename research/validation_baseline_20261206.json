@@ -1,0 +1,1216 @@
+{
+  "source_run": 47694170169,
+  "source_job": 146223232180,
+  "holdout_start": "2026-06-01",
+  "holdout_end_exclusive": "2026-11-26",
+  "expected_hours_per_group": 25440,
+  "holdout_hours_per_group": 4272,
+  "qualification": "Raw baseline only; issuance and split provenance unverified",
+  "audit": {
+    "duplicate_rows": 0,
+    "invalid_time": 0,
+    "unexpected_locations": [],
+    "unexpected_leads": [],
+    "missing": {
+      "location": 0,
+      "lead": 0,
+      "time": 0,
+      "temperature_2m": 0,
+      "precipitation": 0,
+      "relative_humidity_2m": 0,
+      "wind_speed_10m": 0,
+      "f0": 21672,
+      "f1": 21672,
+      "f2": 21672,
+      "f3": 21672
+    },
+    "groups": [
+      {
+        "location": "Aishalton",
+        "lead": 1,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.5992275280898876,
+            "rmse": 1.9716951916660321
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13176498127340824,
+            "rmse": 0.4466767635395223
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.349485018726591,
+            "rmse": 11.406629175114652
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.5853932584269663,
+            "rmse": 3.2820959093317845
+          }
+        }
+      },
+      {
+        "location": "Aishalton",
+        "lead": 2,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.624438202247191,
+            "rmse": 2.026548975244287
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13663389513108612,
+            "rmse": 0.46518038464897926
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.145365168539326,
+            "rmse": 11.274795811865106
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 3.0274812734082395,
+            "rmse": 3.8437908975930877
+          }
+        }
+      },
+      {
+        "location": "Aishalton",
+        "lead": 3,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.6575374531835205,
+            "rmse": 2.097533998867359
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13679775280898873,
+            "rmse": 0.5812657311310085
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.39559925093633,
+            "rmse": 11.686666912366386
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 3.363506554307116,
+            "rmse": 4.2161149177886506
+          }
+        }
+      },
+      {
+        "location": "Aishalton",
+        "lead": 4,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.6838483146067416,
+            "rmse": 2.148127614270393
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13616573033707866,
+            "rmse": 0.4730048775987513
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.756554307116104,
+            "rmse": 12.195312846774847
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 3.3581226591760305,
+            "rmse": 4.209837495862879
+          }
+        }
+      },
+      {
+        "location": "Aishalton",
+        "lead": 5,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.5911282771535582,
+            "rmse": 2.0532181053202754
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.11844569288389513,
+            "rmse": 0.43868419190200947
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.544241573033707,
+            "rmse": 11.913732909344828
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 3.4400280898876403,
+            "rmse": 4.317198967946572
+          }
+        }
+      },
+      {
+        "location": "Aishalton",
+        "lead": 6,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.6514747191011236,
+            "rmse": 2.106325745478941
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.1275983146067416,
+            "rmse": 0.46278903307941166
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.493913857677903,
+            "rmse": 11.89872211689059
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 3.4220271535580524,
+            "rmse": 4.236924422036867
+          }
+        }
+      },
+      {
+        "location": "Aishalton",
+        "lead": 7,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.5861657303370786,
+            "rmse": 2.045680911886902
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.12593632958801498,
+            "rmse": 0.4442147892925417
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.40308988764045,
+            "rmse": 11.925152815076263
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 3.415660112359551,
+            "rmse": 4.286529232977251
+          }
+        }
+      },
+      {
+        "location": "Annai",
+        "lead": 1,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.8207162921348314,
+            "rmse": 2.169129794104173
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.15154494382022474,
+            "rmse": 0.7206134247050693
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.533005617977528,
+            "rmse": 11.916129738303242
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.1475655430711607,
+            "rmse": 2.6980338589646813
+          }
+        }
+      },
+      {
+        "location": "Annai",
+        "lead": 2,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7327715355805242,
+            "rmse": 2.101318250411657
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13927902621722846,
+            "rmse": 0.7280945837227757
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.337780898876405,
+            "rmse": 11.735328317163116
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.2626170411985016,
+            "rmse": 2.8407255133059874
+          }
+        }
+      },
+      {
+        "location": "Annai",
+        "lead": 3,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7066479400749064,
+            "rmse": 2.093625513376777
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13377808988764045,
+            "rmse": 0.713288462483174
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.724250936329588,
+            "rmse": 12.144822882464855
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.44190074906367,
+            "rmse": 3.0978683621989345
+          }
+        }
+      },
+      {
+        "location": "Annai",
+        "lead": 4,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7229634831460674,
+            "rmse": 2.120276751245615
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13806179775280897,
+            "rmse": 0.7409440784167344
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.837546816479401,
+            "rmse": 12.458357602722092
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.4994147940074907,
+            "rmse": 3.161342236744974
+          }
+        }
+      },
+      {
+        "location": "Annai",
+        "lead": 5,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.6492743445692886,
+            "rmse": 2.0604709972084243
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.1316011235955056,
+            "rmse": 0.709261894124398
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.626404494382022,
+            "rmse": 12.309275300640826
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.5818586142322095,
+            "rmse": 3.229831180871353
+          }
+        }
+      },
+      {
+        "location": "Annai",
+        "lead": 6,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.6656601123595505,
+            "rmse": 2.077935516621234
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.1308052434456929,
+            "rmse": 0.7058211675766397
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.51123595505618,
+            "rmse": 11.989871662028335
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.6550795880149813,
+            "rmse": 3.293602995639258
+          }
+        }
+      },
+      {
+        "location": "Annai",
+        "lead": 7,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.639115168539326,
+            "rmse": 2.0415286967063815
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13316947565543072,
+            "rmse": 0.7203843777355208
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.523174157303371,
+            "rmse": 12.218199953854068
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.71062734082397,
+            "rmse": 3.3842531636471036
+          }
+        }
+      },
+      {
+        "location": "Karasabai",
+        "lead": 1,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7956928838951312,
+            "rmse": 2.114044794525042
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.15646067415730336,
+            "rmse": 0.7378827642537611
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.908473782771535,
+            "rmse": 11.178968432104659
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.263389513108614,
+            "rmse": 2.944609593041277
+          }
+        }
+      },
+      {
+        "location": "Karasabai",
+        "lead": 2,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.8182584269662923,
+            "rmse": 2.144722859094409
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.14276685393258426,
+            "rmse": 0.7327718526355808
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.785346441947565,
+            "rmse": 11.034303424318415
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.224040262172285,
+            "rmse": 2.8803313213238595
+          }
+        }
+      },
+      {
+        "location": "Karasabai",
+        "lead": 3,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.818515917602996,
+            "rmse": 2.1451184675211703
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.1270365168539326,
+            "rmse": 0.694970899075492
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.942883895131086,
+            "rmse": 11.232539508954542
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.3041666666666667,
+            "rmse": 2.960197097142787
+          }
+        }
+      },
+      {
+        "location": "Karasabai",
+        "lead": 4,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.8522940074906367,
+            "rmse": 2.2040926352059906
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13249063670411984,
+            "rmse": 0.7080165627889794
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.295177902621722,
+            "rmse": 11.771515881241553
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.318235018726592,
+            "rmse": 2.9845101825865075
+          }
+        }
+      },
+      {
+        "location": "Karasabai",
+        "lead": 5,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7534644194756555,
+            "rmse": 2.121000311668383
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.12556179775280898,
+            "rmse": 0.6947199203925725
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.276685393258427,
+            "rmse": 11.750368549483422
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.316081460674157,
+            "rmse": 2.9807399070127585
+          }
+        }
+      },
+      {
+        "location": "Karasabai",
+        "lead": 6,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7994850187265916,
+            "rmse": 2.1513420164888037
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.12813670411985018,
+            "rmse": 0.6959453194328198
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.20552434456929,
+            "rmse": 11.518122018430812
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.39000468164794,
+            "rmse": 3.067514716440742
+          }
+        }
+      },
+      {
+        "location": "Karasabai",
+        "lead": 7,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.783005617977528,
+            "rmse": 2.139513665904418
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.12708333333333335,
+            "rmse": 0.6932172052343759
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.355571161048688,
+            "rmse": 11.833653131723421
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.4977762172284645,
+            "rmse": 3.2096001681985835
+          }
+        }
+      },
+      {
+        "location": "Lethem",
+        "lead": 1,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.2856507490636702,
+            "rmse": 1.661666422488421
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13267790262172283,
+            "rmse": 0.546168986484726
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.875,
+            "rmse": 10.68056357137802
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 5.627598314606741,
+            "rmse": 6.86392366170457
+          }
+        }
+      },
+      {
+        "location": "Lethem",
+        "lead": 2,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.2799625468164795,
+            "rmse": 1.699691534032403
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.13167134831460675,
+            "rmse": 0.5635565400053233
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.297518726591761,
+            "rmse": 10.150171582099853
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 6.837593632958801,
+            "rmse": 8.20909476686594
+          }
+        }
+      },
+      {
+        "location": "Lethem",
+        "lead": 3,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.2769662921348317,
+            "rmse": 1.6828113181768982
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.12027153558052436,
+            "rmse": 0.5428803745979363
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.747191011235955,
+            "rmse": 10.60913940672432
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 7.71694756554307,
+            "rmse": 9.001288401328729
+          }
+        }
+      },
+      {
+        "location": "Lethem",
+        "lead": 4,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.3115168539325843,
+            "rmse": 1.731783194775797
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.11963951310861422,
+            "rmse": 0.5434341660991653
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.959503745318353,
+            "rmse": 10.941162441921989
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 7.741409176029963,
+            "rmse": 9.05721836923539
+          }
+        }
+      },
+      {
+        "location": "Lethem",
+        "lead": 5,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.253815543071161,
+            "rmse": 1.6961849956080388
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.10517322097378277,
+            "rmse": 0.5255169561118354
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.697097378277153,
+            "rmse": 10.748246960973795
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 7.650117041198501,
+            "rmse": 8.978799024860672
+          }
+        }
+      },
+      {
+        "location": "Lethem",
+        "lead": 6,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.2975889513108614,
+            "rmse": 1.7484778023950331
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.11226591760299626,
+            "rmse": 0.5494293941681951
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.686563670411985,
+            "rmse": 10.748192514190345
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 7.587804307116105,
+            "rmse": 8.909427869540602
+          }
+        }
+      },
+      {
+        "location": "Lethem",
+        "lead": 7,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.2926498127340826,
+            "rmse": 1.730183413454989
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.10929307116104868,
+            "rmse": 0.5161506726276084
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 8.61118913857678,
+            "rmse": 10.750108874982153
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 7.711493445692884,
+            "rmse": 8.988476418911791
+          }
+        }
+      },
+      {
+        "location": "Rupunau",
+        "lead": 1,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.418235018726592,
+            "rmse": 1.7899970445438325
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.1154494382022472,
+            "rmse": 0.4983587294519619
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.459035580524345,
+            "rmse": 11.323459705424598
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 3.9058988764044944,
+            "rmse": 4.933046574062793
+          }
+        }
+      },
+      {
+        "location": "Rupunau",
+        "lead": 2,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.4427434456928838,
+            "rmse": 1.8361320993170185
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.10922284644194756,
+            "rmse": 0.40606359163244143
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.442649812734082,
+            "rmse": 11.403263134399712
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 4.605688202247191,
+            "rmse": 5.736723191642428
+          }
+        }
+      },
+      {
+        "location": "Rupunau",
+        "lead": 3,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.4776217228464419,
+            "rmse": 1.9083077783153917
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.10423689138576779,
+            "rmse": 0.40688998135717097
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.862125468164795,
+            "rmse": 11.891903502545658
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 5.265074906367041,
+            "rmse": 6.356544299437519
+          }
+        }
+      },
+      {
+        "location": "Rupunau",
+        "lead": 4,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.4983380149812735,
+            "rmse": 1.949557594105412
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.10426029962546816,
+            "rmse": 0.4033334880985248
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 10.100421348314606,
+            "rmse": 12.308600187542815
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 5.265051498127341,
+            "rmse": 6.359256465205832
+          }
+        }
+      },
+      {
+        "location": "Rupunau",
+        "lead": 5,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.4366104868913858,
+            "rmse": 1.8955731496154589
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.09487359550561797,
+            "rmse": 0.38093923449092487
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.880852059925093,
+            "rmse": 12.035965532192872
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 5.214606741573035,
+            "rmse": 6.287491669825682
+          }
+        }
+      },
+      {
+        "location": "Rupunau",
+        "lead": 6,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.5208567415730336,
+            "rmse": 1.9723029515224757
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.09597378277153559,
+            "rmse": 0.3810774690967488
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.9438202247191,
+            "rmse": 12.109557620647843
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 5.185767790262172,
+            "rmse": 6.281215306796693
+          }
+        }
+      },
+      {
+        "location": "Rupunau",
+        "lead": 7,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.4928604868913857,
+            "rmse": 1.9327813447443454
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.09892322097378278,
+            "rmse": 0.38712301947796623
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.926732209737828,
+            "rmse": 12.174305615864276
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 5.302902621722846,
+            "rmse": 6.417083137416046
+          }
+        }
+      },
+      {
+        "location": "Surama",
+        "lead": 1,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.8962312734082396,
+            "rmse": 2.2255122921581036
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.18810861423220973,
+            "rmse": 0.7416040667096557
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.381086142322097,
+            "rmse": 11.913330116173599
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.424063670411985,
+            "rmse": 2.9619742062519507
+          }
+        }
+      },
+      {
+        "location": "Surama",
+        "lead": 2,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.870435393258427,
+            "rmse": 2.221500214325263
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.1853932584269663,
+            "rmse": 0.8072210386526392
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.30126404494382,
+            "rmse": 11.816748017448166
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.1662219101123594,
+            "rmse": 2.675649226406843
+          }
+        }
+      },
+      {
+        "location": "Surama",
+        "lead": 3,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.8294709737827715,
+            "rmse": 2.1873899116225632
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.1753979400749064,
+            "rmse": 0.7481860085371729
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.326544943820224,
+            "rmse": 12.00903802900226
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.145856741573034,
+            "rmse": 2.652757645798203
+          }
+        }
+      },
+      {
+        "location": "Surama",
+        "lead": 4,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.8489232209737825,
+            "rmse": 2.2059398024390915
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.1653323970037453,
+            "rmse": 0.7145671930674118
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.39747191011236,
+            "rmse": 12.130184902456774
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.133192883895131,
+            "rmse": 2.6500892148080504
+          }
+        }
+      },
+      {
+        "location": "Surama",
+        "lead": 5,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7815543071161049,
+            "rmse": 2.1497582827279214
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.15781835205992512,
+            "rmse": 0.7079140640624244
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.290262172284644,
+            "rmse": 12.100817132776566
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.1702247191011232,
+            "rmse": 2.7135410893232654
+          }
+        }
+      },
+      {
+        "location": "Surama",
+        "lead": 6,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7815308988764047,
+            "rmse": 2.1557968842153263
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.15756086142322098,
+            "rmse": 0.7065222495707951
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.098314606741573,
+            "rmse": 11.836570480889456
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.1897940074906366,
+            "rmse": 2.7446858767075244
+          }
+        }
+      },
+      {
+        "location": "Surama",
+        "lead": 7,
+        "missing_hours": 0,
+        "extra_hours": 0,
+        "metrics": {
+          "temperature_2m": {
+            "n": 4272,
+            "mae": 1.7626638576779028,
+            "rmse": 2.126973087067303
+          },
+          "precipitation": {
+            "n": 4272,
+            "mae": 0.15852059925093634,
+            "rmse": 0.712653163772677
+          },
+          "relative_humidity_2m": {
+            "n": 4272,
+            "mae": 9.115870786516854,
+            "rmse": 11.944697395922168
+          },
+          "wind_speed_10m": {
+            "n": 4272,
+            "mae": 2.220692883895131,
+            "rmse": 2.7980581147437142
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "temperature_2m": 0,
+      "f0": 0,
+      "precipitation": 0,
+      "f1": 0,
+      "relative_humidity_2m": 0,
+      "f2": 0,
+      "wind_speed_10m": 0,
+      "f3": 0
+    }
+  }
+}
