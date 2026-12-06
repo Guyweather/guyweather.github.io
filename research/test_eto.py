@@ -22,6 +22,10 @@ class EToTests(unittest.TestCase):
                      (23,32,50,95,10,3,100,180,-1)]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 eto(*args)
+    def test_invalid_elevation(self):
+        for z in (-501,9001,50000):
+            with self.subTest(z=z), self.assertRaises(ValueError):
+                eto(23,32,50,95,10,3,z,180)
     def test_zero_radiation(self):
         self.assertGreaterEqual(eto(23,23,100,100,0,3,100,180,0)["eto_mm_day"],0)
 
