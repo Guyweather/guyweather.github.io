@@ -32,3 +32,14 @@ jobs:
           python research/paired_data_audit.py /tmp/weather-audit/paired.parquet > /tmp/audit.json
           cat /tmp/audit.json
           python -c "import json; d=json.load(open('/tmp/audit.json')); assert len(d['groups']) == 42"
+      - name: Chronological split diagnostic
+        run: |
+          PYTHONPATH=research python -c "import pandas as pd; from split_audit import split_missingness; d=pd.read_parquet('/tmp/weather-audit/paired.parquet'); s=split_missingness(d); assert s.rows.sum()==len(d); s.to_csv('/tmp/split-audit.csv',index=False); print(s.groupby('split',observed=True)[['rows','f0_missing','f1_missing','f2_missing','f3_missing']].sum().to_string())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-audit-reports
+          path: |
+            /tmp/audit.json
+            /tmp/split-audit.csv
+          if-no-files-found: error
+          retention-days: 7
