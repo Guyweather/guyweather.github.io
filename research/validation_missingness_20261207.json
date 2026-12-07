@@ -1,0 +1,33 @@
+{
+  "source_run": 47738254611,
+  "artifact_id": 16024094435,
+  "sha256": "2a85783a732c6aed9e40ad9d0820688adacb6cfa949a7c34f1caa2bc398bc6cf",
+  "rows": 1068480,
+  "monthly_groups": 1470,
+  "missing_month": "2024-01",
+  "missing_per_variable": 21672,
+  "missing_per_location_by_lead": [
+    444,
+    468,
+    492,
+    516,
+    540,
+    564,
+    588
+  ],
+  "splits": {
+    "train": {
+      "rows": 736848,
+      "missing_per_variable": 21672
+    },
+    "validation": {
+      "rows": 152208,
+      "missing_per_variable": 0
+    },
+    "test": {
+      "rows": 179424,
+      "missing_per_variable": 0
+    }
+  },
+  "limitations": "Monthly counts only; exact missing timestamps and cause not proven. Pattern consistent with archive start plus lead offset, not proof. Issuance and AI skill remain unverified."
+}
