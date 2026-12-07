@@ -7,4 +7,5 @@ for(const x of [b,a,e]) assert.deepEqual(v(x),[]);
 for(const x of [{...b,area_ha:''},{...b,efficiency_fraction:80},{...b,planting_date:'2026-02-30'},{...b,location:'Georgetown'},{...a,current_moisture:null},{...a,field_capacity:.1},{...a,groundwater_relevant:true},{...e,porosity:.1},{...e,bulk_density_g_cm3:NaN},{...e,organic_matter_fraction:undefined}]) assert.ok(v(x).length);
 assert.ok(v({...b,area_ha:1e308}).includes('area/efficiency conversion overflow'));
 assert.ok(v({...b,efficiency_fraction:Number.MIN_VALUE}).includes('area/efficiency conversion overflow'));
-console.log('15 irrigation input checks passed');
+assert.ok(v({...b,area_ha:1e-300,efficiency_fraction:1e-310}).includes('area/efficiency conversion overflow'));
+console.log('16 irrigation input checks passed');
