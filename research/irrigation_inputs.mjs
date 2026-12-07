@@ -1,0 +1,26 @@
+const locations=['Aishalton','Annai','Karasabai','Lethem','Rupunau','Surama'];
+const textures=['sand','loamy sand','sandy loam','loam','silt loam','silt','sandy clay loam','clay loam','silty clay loam','sandy clay','silty clay','clay'];
+export function validateIrrigationInputs(x) {
+ const errors=[];
+ if(!x || typeof x!=='object') return ['input required'];
+ const number=(k,min,max,strict=false)=>{if(!Number.isFinite(x[k]) || (strict?x[k]<=min:x[k]<min)||x[k]>max) errors.push(k);};
+ if(!['baseline','accurate','enhanced'].includes(x.mode)) errors.push('mode');
+ if(!locations.includes(x.location)) errors.push('location');
+ if(typeof x.crop_id!=='string'||!x.crop_id.trim()) errors.push('crop_id');
+ const date=x.planting_date;
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date) errors.push('planting_date');
+ number('area_ha',0,Infinity,true); number('efficiency_fraction',0,1,true);
+ if(x.mode==='accurate'||x.mode==='enhanced') {
+  if(!textures.includes(x.texture)) errors.push('texture');
+  for(const k of ['field_capacity','wilting_point','current_moisture']) number(k,0,1);
+  if(!(x.field_capacity>x.wilting_point)) errors.push('field_capacity > wilting_point');
+  number('conductivity_mm_h',0,Infinity); number('infiltration_mm_h',0,Infinity); number('soil_depth_m',0,Infinity,true); number('slope_percent',0,Infinity);
+  if(typeof x.groundwater_relevant!=='boolean') errors.push('groundwater_relevant');
+  if(x.groundwater_relevant===true) number('groundwater_depth_m',0,Infinity);
+ }
+ if(x.mode==='enhanced') {
+  number('bulk_density_g_cm3',0,Infinity,true); number('porosity',0,1,true); number('organic_matter_fraction',0,1);
+  if(x.porosity<x.field_capacity||x.porosity<x.current_moisture) errors.push('porosity below water content');
+ }
+ return errors;
+}
