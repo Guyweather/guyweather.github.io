@@ -72,3 +72,6 @@ Next integration task: implement and test machine-readable publication gates aga
 
 ### Committed regression verification — December 7, 09:50 Guyana time
 - Run 47825002174 job 146648906762 completed successfully; inspected job logs for actual regression results. Input validation CI wiring verified. No publication or model promotion. Next: align crop scheduler contract and build staged UI; AI actual paired prediction export and issuance audit remain blockers. Owner integration.
+
+### December 7 — irrigation conversion guard
+- Inspected four owner ledgers. Reproduced finite area 1e308 accepted by old validator despite overflow in litres conversion; added finite area*10000/efficiency guard in ee52ee6364cc6b25c4f7976ebae42eed152649eb. Re-executed fetched source and all 15 assertions in isolated JS runtime (first harness lacked console; rerun omitted logging). Test commit dd32b5183a59e23d1ca8e8ab5822c7b79f67097c. This is a necessary numeric guard, not a bound on actual scheduler output. CI pending; integration owner to inspect run and coordinate scheduler output validation. AI actual export, issuance, ET0 radiation and crop scheduler still pending. No deployment or raw changes.
