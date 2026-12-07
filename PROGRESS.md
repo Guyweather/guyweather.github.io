@@ -75,3 +75,6 @@ Next integration task: implement and test machine-readable publication gates aga
 
 ### December 7 — irrigation conversion guard
 - Inspected four owner ledgers. Reproduced finite area 1e308 accepted by old validator despite overflow in litres conversion; added finite area*10000/efficiency guard in ee52ee6364cc6b25c4f7976ebae42eed152649eb. Re-executed fetched source and all 15 assertions in isolated JS runtime (first harness lacked console; rerun omitted logging). Test commit dd32b5183a59e23d1ca8e8ab5822c7b79f67097c. This is a necessary numeric guard, not a bound on actual scheduler output. CI pending; integration owner to inspect run and coordinate scheduler output validation. AI actual export, issuance, ET0 radiation and crop scheduler still pending. No deployment or raw changes.
+
+### December 7 — 13:51 Guyana time: conversion guard CI verification
+- Inspected all four owner ledgers. Push run 47871070315, job 146810382409 completed successfully; inspected regression job logs. Conversion guard committed tests verified in CI. No duplicate jobs, retraining or deployment. AI actual prediction export and issuance provenance, ET0 radiation/elevation and crop scheduler remain pending; integration next align scheduler output contract and staged UI. Owner integration.
