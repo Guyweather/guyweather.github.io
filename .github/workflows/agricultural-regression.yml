@@ -7,6 +7,7 @@ on:
       - 'research/paddy.py'
       - 'research/test_*.py'
       - 'research/*publication_gate.mjs'
+      - 'research/*irrigation_inputs.mjs'
       - '.github/workflows/agricultural-regression.yml'
   workflow_dispatch:
 permissions:
@@ -31,3 +32,4 @@ jobs:
           cd research
           python -m unittest -v test_eto test_crop_water test_paddy
           node test_publication_gate.mjs
+          node test_irrigation_inputs.mjs
