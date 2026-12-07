@@ -10,7 +10,7 @@ export function validateIrrigationInputs(x) {
  const date=x.planting_date;
  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date) errors.push('planting_date');
  number('area_ha',0,Infinity,true); number('efficiency_fraction',0,1,true);
- if(!Number.isFinite(x.area_ha*10000/x.efficiency_fraction)) errors.push('area/efficiency conversion overflow');
+ if(!Number.isFinite(10000/x.efficiency_fraction)||!Number.isFinite(x.area_ha*10000/x.efficiency_fraction)) errors.push('area/efficiency conversion overflow');
  if(x.mode==='accurate'||x.mode==='enhanced') {
   if(!textures.includes(x.texture)) errors.push('texture');
   for(const k of ['field_capacity','wilting_point','current_moisture']) number(k,0,1);
