@@ -1,0 +1,33 @@
+name: Isolated agricultural and publication regression
+on:
+  push:
+    paths:
+      - 'research/eto.py'
+      - 'research/crop_water.py'
+      - 'research/paddy.py'
+      - 'research/test_*.py'
+      - 'research/*publication_gate.mjs'
+      - '.github/workflows/agricultural-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agricultural-regression
+  cancel-in-progress: true
+jobs:
+  regression:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cd research
+          python -m unittest -v test_eto test_crop_water test_paddy
+          node test_publication_gate.mjs
