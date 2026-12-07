@@ -11,4 +11,4 @@ export function eligible(row, approvals) {
  if (typeof row.model_version!=='string'||!row.model_version.trim()) return false;
  return Array.isArray(approvals)&&approvals.some(a=>a&&a.location===row.location&&a.variable===row.variable&&a.lead_day===row.lead_day&&a.model_version===row.model_version&&a.approved===true&&typeof a.evidence==='string'&&a.evidence.trim().length>0);
 }
-export function publication(raw,derived,approvals=[]) {return {raw,derived:Array.isArray(derived)?derived.filter(r=>eligible(r,approvals)):[]};}
+export function publication(raw,derived,approvals=[]) {const candidates=Array.isArray(derived)?derived.filter(r=>eligible(r,approvals)):[]; const key=r=>JSON.stringify([r.location,r.variable,Date.parse(r.issued_at),Date.parse(r.valid_at)]); const counts=new Map(); for(const r of candidates) counts.set(key(r),(counts.get(key(r))||0)+1); return {raw,derived:candidates.filter(r=>counts.get(key(r))===1)};}
