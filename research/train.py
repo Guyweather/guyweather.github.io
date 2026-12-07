@@ -7,6 +7,7 @@ from sklearn.pipeline import make_pipeline
 from xgboost import XGBRegressor
 from lightgbm import LGBMRegressor
 import torch
+from ai_sequence import contiguous_windows
 from torch import nn
 torch.set_num_threads(2)
 V=['temperature_2m','precipitation','relative_humidity_2m','wind_speed_10m']
@@ -77,11 +78,13 @@ for j,v in enumerate(V):
    values=g[features].to_numpy(dtype=np.float32)
    if len(g)<24:continue
    windows=np.lib.stride_tricks.sliding_window_view(values,24,axis=0).transpose(0,2,1)
-   ok=(times[23:]-times[:-23])==np.timedelta64(23,'h')
+   ok=contiguous_windows(times,24)
    xs.append(windows[ok]);ys.append(g[v].to_numpy()[23:][ok]);indices.extend(g.index[23:][ok])
-  return np.concatenate(xs),np.concatenate(ys),np.asarray(indices)
+  if not xs:return np.empty((0,24,len(features)),dtype=np.float32),np.empty(0),np.empty(0,dtype=int)
+  return np.concatenate(xs),np.concatenate(ys),np.asarray(indices,dtype=int)
  torch.manual_seed(42);rng=np.random.default_rng(42)
  sx,sy,_=sequences(z[z.time<'2026-01-01'])
+ if not len(sx):raise ValueError('No contiguous training sequences '+v)
  ids=rng.choice(len(sx),min(60000,len(sx)),replace=False);sx=sx[ids];sy=sy[ids]
  sc=StandardScaler().fit(sx.reshape(-1,len(features)));ys=float(sy.std() or 1);ym=float(sy.mean())
  m=LSTM(len(features));opt=torch.optim.AdamW(m.parameters(),lr=.001)
@@ -95,6 +98,7 @@ for j,v in enumerate(V):
  def predict(part):
   result=part['f'+str(j)].to_numpy().copy()
   sx,_,idx=sequences(part)
+  if not len(sx):return result
   with torch.no_grad():
    pred=np.concatenate([m(scale(a)).numpy() for a in np.array_split(sx,max(1,(len(sx)+1023)//1024))])*ys+ym
   result[part.index.get_indexer(idx)]=pred
