@@ -1,0 +1,12 @@
+import {preview} from './staged_irrigation_controller.mjs';
+const base={mode:'baseline',location:'Lethem',crop_id:'cassava',planting_date:'2026-12-01',area_ha:2,efficiency_fraction:.8};
+const fixture={fixture:true,location:'Lethem',mode:'baseline',days:[{date:'2026-12-08',net_mm:4,reason:'synthetic',uncertainty:'unknown',source:'fixture'}]};
+const check=(v)=>{if(!v)throw Error('assertion failed');};
+check(preview(base,fixture).schedule.days[0].total_litres===100000);
+check(preview({...base,area_ha:3},fixture).schedule.days[0].total_litres===150000);
+check(preview({...base,mode:'accurate'},{...fixture,mode:'accurate'}).schedule===null);
+check(preview({...base,mode:'enhanced'},{...fixture,mode:'enhanced'}).schedule===null);
+check(preview({...base,location:'Georgetown'},fixture).schedule===null);
+check(preview(base,{...fixture,fixture:false}).schedule===null);
+check(preview(base,null).schedule===null);
+check(preview(base,{...fixture,days:[{...fixture.days[0],net_mm:0}]}).schedule.days[0].no_irrigation);
