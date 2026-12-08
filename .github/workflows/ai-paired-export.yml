@@ -1,0 +1,40 @@
+name: Saved AI paired prediction export
+on:
+  push:
+    paths:
+      - '.github/workflows/ai-paired-export.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: saved-ai-paired-export
+  cancel-in-progress: false
+jobs:
+  export:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.4.6 pandas==3.1.2 pyarrow==26.0.1 joblib==1.6.0 scikit-learn==1.9.1 scipy==1.17.1 xgboost==3.2.0 lightgbm==4.7.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: weather-training-results
+          run-id: 47529963723
+          github-token: ${{ github.token }}
+          path: /tmp/weather-original
+      - run: python research/run_paired_export.py /tmp/weather-original /tmp/weather-pairs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-tabular-holdout-pairs
+          path: /tmp/weather-pairs/
+          if-no-files-found: error
+          retention-days: 14
