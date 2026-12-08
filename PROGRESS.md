@@ -92,3 +92,24 @@ Next integration task: implement and test machine-readable publication gates aga
 ### December 8 — staged schedule presentation contract
 - Inspected all four owner ledgers. Independent audit reports strict MAE improvement temperature 42/42, RH 42/42, wind 40/42, rainfall 0/42; issuance unverified, all 168 promotion labels blocked. Keep raw rainfall. LSTM export run 48042499199 job 147395141847 failed at Python execution after successful dependencies and both artifact downloads; AI owner to diagnose traceback and fix without retraining. ET0 owner still needs missing acquisition recovery. Crop series regression 48029557675 passed; root-zone series remains diagnostic, scheduler pending.
 - Implemented fixture-only schedule presentation contract 5930c2a0a5dbc1a2d9ce446320912bc0686a35e3 and tests 745782f14234f77637d8f34d30f9f1271f7261b0. Executed identical source and assertions in isolated JS: 11 passed, including all modes, dates, zero days, units, uncertainty and fixture isolation. No live UI or CI verification yet. Contract is provisional, not full input validation or crop scheduler; requires existing irrigation_inputs validator before UI connection. Next integration: staged UI and CI wiring; crop owner align date/net_mm/reason/uncertainty/source fields. No fixture publication, raw changes, retraining or derived deployment. Ledger read via generic contents endpoint returned plain text instead of JSON; dedicated fetch_file supplied blob SHA.
+
+### December 8 — staged schedule CI and acceptance ledger
+- Inspected all four owner logs at their actual paths. AI owner fixed LSTM duplicate lead projection (0f49ffaf5f07b37583ba04b31bf6c260af4f9255); actual rerun pending. ET0 acquisition recovery remains outstanding; crop scheduler pending. Independent audit intervals wholly below zero: temperature 42/42, RH 41/42, wind 36/42, rainfall 0/42; all promotion blocked by issuance.
+- Reproduced CI coverage omission by inspecting existing workflow: neither schedule path trigger nor test command present. Executed fetched staged schedule and committed assertions in isolated JS (11 checks passed). Added both trigger and command to existing free public regression workflow in 4c8b3f2f3736a3be919b6296920482a3ae20b152; push lookup {"workflow_runs":[{"id":48064172048,"name":"Isolated agricultural and publication regression","status":"in_progress","conclusion":null,"run_number":8,"jobs_url":"https://api.github.com/repos/Guyweather/guyweather.github.io/actions/runs/48064172048/jobs","logs_url":"https://api.github.com/repos/Guyweather/guyweather.github.io/actions/runs/48064172048/logs","workflow_id":443618120}]}. CI pass not yet claimed. No duplicate workflow or deployment. Next inspect CI and build staged three-mode form with input validator and fixture-only schedule adapter.
+
+### Fixed-weight acceptance checklist (integration proposal, December 8)
+Weights sum to 100; count only fully accepted items, not partial implementation. Do not change weights without documented scope revision. Scientific validation and deployment are separate gates.
+
+| Acceptance item | Weight | State / evidence |
+|---|---:|---|
+| Raw 40-location forecast preservation and operational smoke | 10 | Pending full smoke |
+| Historical paired data audit | 10 | Accepted: 47694170169 and 47738254611 |
+| All 24 saved model exports | 10 | Partial: 20 exported; LSTM fix awaiting CI |
+| Independent skill and issuance validation | 15 | Partial: audit 48016415116; issuance blocked |
+| ET0 complete acquisition and independent validation | 10 | Partial: 47968354005 failed |
+| Crop scheduler and physical/field validation | 15 | Partial: 48029557675 regression only |
+| Three-mode UI, input and schedule end-to-end | 15 | Partial: isolated input and schedule tests only |
+| Six-hour refresh and monthly retraining | 10 | Pending operational verification |
+| Promotion gates and publication smoke | 5 | Partial: isolated gates only; no derived deployment |
+
+Accepted weight: 10/100 under this conservative proposed checklist; not an estimate of effort expended. Owner integration maintains evidence; respective scientific owners must close their gates. No fixture publication.
