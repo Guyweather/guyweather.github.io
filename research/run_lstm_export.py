@@ -71,7 +71,7 @@ def main():
         f=tab/f'{v}.parquet'
         if hashlib.sha256(f.read_bytes()).hexdigest()!=original['variables'][v]['sha256']: raise ValueError('Tabular hash mismatch')
         pairs=pd.read_parquet(f)
-        z=pairs.merge(d[keys+FEATURES+[v]],on=keys,how='left',validate='one_to_one').reset_index(drop=True)
+        z=pairs.merge(d[list(dict.fromkeys(keys+FEATURES+[v]))],on=keys,how='left',validate='one_to_one').reset_index(drop=True)
         if not np.isfinite(z[FEATURES+[v]]).all().all() or not np.array_equal(z[v],z.observed) or not np.array_equal(z['f'+str(j)],z.raw_gfs): raise ValueError('Source alignment mismatch')
         # Original checkpoint contains NumPy scaling arrays; only load trusted original run.
         ck=torch.load(src/f'{v}_lstm.pt',map_location='cpu',weights_only=False)
