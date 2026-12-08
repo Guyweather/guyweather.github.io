@@ -1,0 +1,18 @@
+name: Crop series regression
+on:
+  push:
+    paths:
+      - 'research/crop_water.py'
+      - 'research/crop_registry.py'
+      - 'research/root_zone_series.py'
+      - 'research/test_root_zone_series.py'
+      - '.github/workflows/crop-series-regression.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd research && python3 -m unittest -v test_crop_water test_root_zone_series
