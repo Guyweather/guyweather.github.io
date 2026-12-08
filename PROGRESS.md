@@ -104,7 +104,7 @@ Weights sum to 100; count only fully accepted items, not partial implementation.
 |---|---:|---|
 | Raw 40-location forecast preservation and operational smoke | 10 | Pending full smoke |
 | Historical paired data audit | 10 | Accepted: 47694170169 and 47738254611 |
-| All 24 saved model exports | 10 | Partial: 20 exported; LSTM fix awaiting CI |
+| All 24 saved model exports | 10 | Accepted: 48004067864 and 48097762643; fallback flagged |
 | Independent skill and issuance validation | 15 | Partial: audit 48016415116; issuance blocked |
 | ET0 complete acquisition and independent validation | 10 | Partial: 47968354005 failed |
 | Crop scheduler and physical/field validation | 15 | Partial: 48029557675 regression only |
@@ -112,4 +112,8 @@ Weights sum to 100; count only fully accepted items, not partial implementation.
 | Six-hour refresh and monthly retraining | 10 | Pending operational verification |
 | Promotion gates and publication smoke | 5 | Partial: isolated gates only; no derived deployment |
 
-Accepted weight: 10/100 under this conservative proposed checklist; not an estimate of effort expended. Owner integration maintains evidence; respective scientific owners must close their gates. No fixture publication.
+Accepted weight: 20/100 under this conservative proposed checklist; not an estimate of effort expended. Owner integration maintains evidence; respective scientific owners must close their gates. No fixture publication.
+
+### December 8 — staged controller and all-model audit
+- Read all four owner ledgers; corrected crop path to research/CROP_WATER_PROGRESS.md and ET0 path to research/ETO_PROGRESS.md. All-model audit 48126334261 job 147690218934 completed successfully including pinned dependencies, audit and artifact upload; metrics and issuance not yet verified. LSTM export 48097762643 completes 24-model export gate; 1932 raw fallback rows per variable explicitly flagged. Strict accepted weight 20/100, not development effort.
+- Schedule adapter alone accepts incomplete soil inputs; composed existing validator and staged adapter in 8ae99082b4cd7a4a8ee89cb6aa2d0c1085022c12, tests 7a6ac3a58afe7f438765ba6da7cc30db654d7f1d. Executed fetched source plus controller and eight assertions in isolated JS: all passed (area change, missing soil, unsupported location, nonfixture/missing weather, zero day). No operational advisory, no live form. Next integration: wire controller tests into existing CI and build progressive form. ET0 owner recover failed acquisition; crop owner scheduler; validation owner inspect all-model metrics and issuance. No deployment or retraining.
