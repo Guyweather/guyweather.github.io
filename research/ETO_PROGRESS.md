@@ -7,3 +7,6 @@ Fetched eto.py and test_eto.py via GitHub connector (alternative to prior failed
 | Local day and radiation | Not yet verified | ET0 | Implement complete 24-hour Guyana day aggregation with explicit interval-end radiation conversion |
 | Historical ET0 skill | No paired radiation/elevation validation yet | ET0 + independent QC | Obtain GFS and ERA5 radiation and compare chronological holdout |
 | Publication | No independent skill evidence | Integration | Keep disabled until gates pass |
+
+## December 7 — real acquisition pilot
+Local curl attempts to elevation and ERA5 archive endpoints both failed DNS (exit 6). Alternative: committed six-site three-day acquisition pilot a7f9723dadb9538d70786d4ef4305348e39090dd and public standard runner workflow a255fe71f05c4fc51d030686c0fef488a80d8742. Requests elevation, ERA5 meteorology/radiation and GFS previous-day 1–7 radiation; checks hourly length and radiation units, retains raw response and request URL, uploads partial successes and failures. Pilot dates September 1–3 2025 chosen for bounded test, not holdout skill. Initial push workflow lookup returned no runs; execution and actual data not yet verified. Next inspect CI, resolve provider unsupported variables or units if necessary, then extend to chronological holdout and aggregate complete local days. No publication, no regression rerun this session. Owner ET0.
