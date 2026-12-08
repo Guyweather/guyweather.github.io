@@ -1,0 +1,47 @@
+name: Saved LSTM paired prediction export
+on:
+  push:
+    paths:
+      - '.github/workflows/ai-lstm-export.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: saved-lstm-export
+  cancel-in-progress: false
+jobs:
+  export:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.4.6 pandas==3.1.2 pyarrow==26.0.1
+      - run: python -m pip install torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with:
+          name: weather-training-results
+          run-id: 47529963723
+          github-token: ${{ github.token }}
+          path: /tmp/weather-original
+      - uses: actions/download-artifact@v4
+        with:
+          name: diagnostic-tabular-holdout-pairs
+          run-id: 48004067864
+          github-token: ${{ github.token }}
+          path: /tmp/weather-tabular
+      - run: python research/run_lstm_export.py /tmp/weather-original /tmp/weather-tabular /tmp/weather-lstm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-all-model-holdout-pairs
+          path: /tmp/weather-lstm/
+          if-no-files-found: error
+          retention-days: 14
