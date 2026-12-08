@@ -1,0 +1,40 @@
+name: GFS archive availability pilot
+on:
+  push:
+    paths:
+      - '.github/workflows/gfs-archive-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gfs-archive-pilot
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe public NOAA index archive
+        shell: python
+        run: |
+          import urllib.request, json
+          results = []
+          for date in ('20240101','20260101','20261101'):
+              for lead in (168,192,216,240):
+                  url = f'https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{date}/00/atmos/gfs.t00z.pgrb2.0p25.f{lead:03d}.idx'
+                  row = dict(issue=date+'T00:00Z',lead_hours=lead,url=url)
+                  try:
+                      with urllib.request.urlopen(url,timeout=12) as response:
+                          lines = response.read(2000000).decode().splitlines()
+                          row.update(status=response.status, records=len(lines), matches=[x for x in lines if any(s in x for s in (':TMP:2 m above ground:',':RH:2 m above ground:',':UGRD:10 m above ground:',':VGRD:10 m above ground:',':APCP:surface:'))])
+                  except Exception as exc:
+                      row['error']=str(exc)
+                  results.append(row)
+          with open('gfs-archive-pilot.json','w') as f:
+              json.dump(results,f,indent=2)
+          print(json.dumps(results))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gfs-archive-pilot
+          path: gfs-archive-pilot.json
+          retention-days: 7
