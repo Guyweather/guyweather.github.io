@@ -1,0 +1,26 @@
+name: ET0 acquisition pilot
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/eto-pilot.yml'
+      - 'research/eto_acquire_pilot.py'
+permissions:
+  contents: read
+concurrency:
+  group: eto-acquisition-pilot
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m py_compile research/eto_acquire_pilot.py
+      - run: python3 research/eto_acquire_pilot.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eto-pilot
+          path: research/eto_pilot/
+          retention-days: 7
