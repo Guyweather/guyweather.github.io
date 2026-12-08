@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/ai-lstm-export.yml'
+      - 'research/run_lstm_export.py'
   workflow_dispatch:
 permissions:
   contents: read
