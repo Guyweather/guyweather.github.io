@@ -1,5 +1,19 @@
 """Pilot acquisition: raw provider responses, no publication or inferred issuance."""
-import json, pathlib, urllib.parse, urllib.request, time
+import json, pathlib, urllib.parse, urllib.request, urllib.error, time
+
+def fetch_json(url):
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 2:
+                raise
+        time.sleep(15 * (attempt + 1))
+
 targets={"Aishalton","Annai","Karasabai","Lethem","Rupunau","Surama"}
 def main():
     out=pathlib.Path("research/eto_pilot"); out.mkdir(exist_ok=True)
@@ -16,7 +30,7 @@ def main():
         for label,base,params in requests:
             url=base+"?"+urllib.parse.urlencode(params)
             try:
-                with urllib.request.urlopen(url,timeout=60) as response: data=json.load(response)
+                data=fetch_json(url)
                 if data.get("error"): raise ValueError(data)
                 if label=="elevation":
                     assert len(data["elevation"])==1 and data["elevation"][0] is not None
