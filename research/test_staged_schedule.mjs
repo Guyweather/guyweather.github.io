@@ -1,0 +1,15 @@
+import {stageSchedule} from './staged_schedule.mjs';
+const input={mode:'baseline',location:'Lethem',area_ha:2,efficiency_fraction:0.8};
+const row={date:'2026-12-08',net_mm:4,reason:'fixture deficit',uncertainty:'not calibrated',source:'synthetic'};
+const env={fixture:true,mode:'baseline',location:'Lethem',days:[row,{...row,date:'2026-12-09',net_mm:0}]};
+let n=0;const check=(x)=>{if(!x)throw Error('assertion failed');n++};
+const reject=(i,e)=>{let failed=false;try{stageSchedule(i,e)}catch{failed=true}check(failed)};
+const r=stageSchedule(input,env);
+check(r.advisory===false&&r.conditional&&r.fixture);
+check(r.days[0].gross_mm===5&&r.days[0].litres_ha===50000&&r.days[0].total_litres===100000);
+check(r.days[1].no_irrigation&&r.days[1].total_litres===0);
+reject(input,{...env,fixture:false});reject(input,{...env,location:'Annai'});
+reject(input,{...env,days:[row,row]});reject(input,{...env,days:[{...row,uncertainty:''}]});
+reject(input,{...env,days:[{...row,net_mm:-1}]});reject({...input,efficiency_fraction:0},env);
+for(const mode of ['accurate','enhanced'])check(!stageSchedule({...input,mode},{...env,mode}).conditional);
+console.log(n+' staged schedule checks passed');
