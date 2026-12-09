@@ -131,7 +131,7 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
             raise ValueError("Invalid rainfall bounds")
         # Conservative scenario; runoff must correspond to low rainfall.
         result = threshold_irrigation_day(row["eto"], row["kc"], low,
-            depletion, taw, row["p"], efficiency, row["max_gross_mm"],
+            depletion, taw, row["p"], efficiency, infiltration_limited_gross(row["max_gross_mm"], row["infiltration_limit_mm"], low, row["runoff_low"], efficiency) if "infiltration_limit_mm" in row else row["max_gross_mm"],
             row["runoff_low"], row["capillary"])
         gross = result["gross_irrigation_mm"]
         net = result["net_irrigation_mm"]
@@ -144,3 +144,13 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
         depletion = result["depletion"]
         previous = day
     return output
+
+
+def infiltration_limited_gross(gross_limit, infiltration_limit, rain, runoff, efficiency):
+    """Diagnostic daily net infiltration budget, after effective rainfall.
+    Explicit daily capacity in mm, not an hourly hydraulic rate.
+    """
+    v=(gross_limit,infiltration_limit,rain,runoff,efficiency)
+    if not all(math.isfinite(x) for x in v) or min(v)<0 or runoff>rain or not 0<efficiency<=1:
+        raise ValueError('Invalid infiltration inputs')
+    return min(gross_limit,max(0,infiltration_limit-(rain-runoff))/efficiency)
