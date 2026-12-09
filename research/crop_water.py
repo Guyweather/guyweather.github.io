@@ -74,3 +74,34 @@ def resize_root_zone(depletion, old_taw, new_taw, added_layer_depletion_fraction
     if f is None or not math.isfinite(f) or not 0<=f<=1:
         raise ValueError("New root layer moisture required")
     return depletion+(new_taw-old_taw)*f
+
+def threshold_irrigation_day(eto, kc, rain, depletion, taw, p, efficiency,
+                             max_gross_mm, runoff, capillary):
+    """Diagnostic candidate for a daily bucket; no field advisory.
+    Capacity is an explicit daily gross application limit. Rain precedes ET.
+    """
+    if not math.isfinite(max_gross_mm) or max_gross_mm < 0:
+        raise ValueError("Invalid application capacity")
+    args = (eto, kc, rain, depletion, taw, p, efficiency)
+    dry = root_zone_day(*args, runoff=runoff, capillary=capillary)
+    needed = max(0, depletion - rain + runoff - capillary + kc*eto - p*taw)
+    gross = min(max_gross_mm, needed/efficiency) if dry["threshold_exceeded"] else 0
+    result = root_zone_day(*args, irrigation=gross, runoff=runoff, capillary=capillary)
+    return dict(result, gross_irrigation_mm=gross, net_irrigation_mm=gross*efficiency,
+                diagnostic_only=True, threshold_without_irrigation=dry["threshold_exceeded"])
+
+def _threshold_fixture_tests():
+    import random
+    rng = random.Random(42)
+    for _ in range(1000):
+        taw = rng.uniform(20,200)
+        d = rng.uniform(0,taw)
+        rain = rng.uniform(0,30)
+        e = rng.uniform(.4,1)
+        cap = rng.uniform(0,30)
+        x = threshold_irrigation_day(5,1,rain,d,taw,.5,e,cap,0,0)
+        assert 0 <= x["gross_irrigation_mm"] <= cap
+        assert math.isclose(taw-d+rain+x["net_irrigation_mm"],
+                            taw-x["depletion"]+x["actual_etc"]+x["deep_percolation"], abs_tol=1e-9)
+    assert threshold_irrigation_day(5,1,0,48,100,.5,.5,20,0,0)["gross_irrigation_mm"] == 6
+    assert threshold_irrigation_day(5,1,20,48,100,.5,.5,20,0,0)["gross_irrigation_mm"] == 0
