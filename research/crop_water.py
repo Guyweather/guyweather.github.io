@@ -105,3 +105,42 @@ def _threshold_fixture_tests():
                             taw-x["depletion"]+x["actual_etc"]+x["deep_percolation"], abs_tol=1e-9)
     assert threshold_irrigation_day(5,1,0,48,100,.5,.5,20,0,0)["gross_irrigation_mm"] == 6
     assert threshold_irrigation_day(5,1,20,48,100,.5,.5,20,0,0)["gross_irrigation_mm"] == 0
+
+
+def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
+    """Diagnostic fixed-root daily schedule; explicit conservative rain per day.
+    Input dates are local ISO dates; no field advice or inferred soil inputs.
+    """
+    from datetime import date, timedelta
+    if not days or not math.isfinite(area_ha) or area_ha <= 0:
+        raise ValueError("Nonempty weather and positive area required")
+    previous = None
+    depletion = initial_depletion
+    output = []
+    taw = days[0]["taw"]
+    for row in days:
+        day = date.fromisoformat(row["date"])
+        if previous is not None and day != previous + timedelta(days=1):
+            raise ValueError("Weather must be consecutive")
+        if row["taw"] != taw:
+            raise ValueError("Dynamic roots require explicit layer balance")
+        if not row["source"]:
+            raise ValueError("Weather provenance required")
+        low, high = row["rain_low"], row["rain_high"]
+        if not 0 <= low <= row["rain"] <= high or not math.isfinite(high):
+            raise ValueError("Invalid rainfall bounds")
+        # Conservative scenario; runoff must correspond to low rainfall.
+        result = threshold_irrigation_day(row["eto"], row["kc"], low,
+            depletion, taw, row["p"], efficiency, row["max_gross_mm"],
+            row["runoff_low"], row["capillary"])
+        gross = result["gross_irrigation_mm"]
+        net = result["net_irrigation_mm"]
+        output.append(dict(result, date=day.isoformat(), source=row["source"],
+            rain_low=low, rain_high=high, gross_litres_per_ha=litres(gross,1),
+            net_litres_per_ha=litres(net,1), gross_total_litres=litres(gross,area_ha),
+            net_total_litres=litres(net,area_ha),
+            reason="threshold risk" if gross else ("capacity unavailable" if result["threshold_without_irrigation"] else "no irrigation needed"),
+            actionable=False))
+        depletion = result["depletion"]
+        previous = day
+    return output
