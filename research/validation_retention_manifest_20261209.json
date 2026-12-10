@@ -1,0 +1,19 @@
+{
+  "artifact_id": 16197511721,
+  "run_id": 48126334261,
+  "files": {
+    "metrics.csv": {
+      "bytes": 421410,
+      "rows": 2016,
+      "sha256": "09908fc60bea408394c96e3923850ddcbb5b9540c1be4de0a2a7dc2b8c27a891"
+    },
+    "selected_test.csv": {
+      "bytes": 39156,
+      "rows": 168,
+      "sha256": "d1072994b264ce2fcf654a10147b30be0cc71ea27df84bef35e99a675109d403"
+    }
+  },
+  "status": "Local ZIP CRC and CSV parsing passed; full repository retention pending. Issuance unverified; no promotion.",
+  "owner": "validation",
+  "next": "Retain exact CSV bytes through authenticated artifact retrieval on free public CI; verify hashes before commit. Local git DNS failed."
+}
