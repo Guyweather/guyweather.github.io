@@ -1,0 +1,17 @@
+name: ET0 daily regression
+on:
+  push:
+    paths:
+      - research/eto.py
+      - research/eto_daily.py
+      - research/test_eto*.py
+      - .github/workflows/eto-daily-regression.yml
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd research && python3 -m unittest -v test_eto test_eto_daily
