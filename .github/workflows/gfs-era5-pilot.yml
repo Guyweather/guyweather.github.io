@@ -1,0 +1,82 @@
+name: Independent GFS ERA5 pairing pilot
+on:
+  push:
+    paths: ['.github/workflows/gfs-era5-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: gfs-era5-pilot
+  cancel-in-progress: false
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48669844701
+          name: gfs-explicit-cycle-points
+      - name: Pair actual observations with exact UTC windows
+        shell: python
+        run: |
+          import json, datetime as dt, urllib.request, urllib.parse, math, hashlib, time
+          from collections import defaultdict
+          raw=open('gfs-point-pilot.json','rb').read()
+          assert hashlib.sha256(raw).hexdigest()=='b3788a47a6c859f475af9c57e42a827742431d86187641469f156a6e78a12115'
+          rows=json.loads(raw)
+          sites={s['name']:s for s in json.load(open('research/locations.json'))}
+          variables=['temperature_2m','relative_humidity_2m','wind_speed_10m','wind_direction_10m','precipitation']
+          obs={}
+          for name in sorted({r['site'] for r in rows}):
+              s=sites[name]
+              q=dict(latitude=s['lat'],longitude=s['lon'],start_date='2026-01-01',end_date='2026-01-11',hourly=','.join(variables),models='era5',timezone='GMT',wind_speed_unit='ms',precipitation_unit='mm')
+              url='https://archive-api.open-meteo.com/v1/archive?'+urllib.parse.urlencode(q)
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(url,timeout=45) as response: data=response.read()
+                      break
+                  except Exception:
+                      if attempt==2: raise
+                      time.sleep(5*(attempt+1))
+              d=json.loads(data); h=d['hourly']; assert len(h['time'])==264 and len(set(h['time']))==264
+              assert all(len(h[v])==264 for v in variables)
+              obs[name]={'source':url,'sha256':hashlib.sha256(data).hexdigest(),'response':d}
+              print('ERA5 retrieved',name,flush=True)
+          pairs=[]
+          for r in rows:
+              h=obs[r['site']]['response']['hourly']
+              lookup={dt.datetime.fromisoformat(t):i for i,t in enumerate(h['time'])}
+              valid=dt.datetime.fromisoformat(r['valid'].replace('Z',''))
+              i=lookup[valid]; field=r['field']; x=r['value']
+              if ':TMP:' in field: y=h['temperature_2m'][i]; x-=273.15
+              elif ':RH:' in field: y=h['relative_humidity_2m'][i]
+              elif ':UGRD:' in field or ':VGRD:' in field:
+                  speed=h['wind_speed_10m'][i]; angle=math.radians(h['wind_direction_10m'][i])
+                  y=-speed*(math.sin(angle) if ':UGRD:' in field else math.cos(angle))
+              elif ':APCP:' in field:
+                  n=r['end_step']-r['start_step']; assert n>0
+                  # Open-Meteo hourly precipitation is the preceding-hour sum.
+                  y=sum(h['precipitation'][lookup[valid-dt.timedelta(hours=k)]] for k in range(n))
+              else: raise ValueError(field)
+              assert math.isfinite(x) and math.isfinite(y)
+              pairs.append(dict(r,forecast_comparable=x,era5=y,error=x-y))
+          assert len(pairs)==360
+          json.dump(obs,open('era5-pilot-source.json','w'),indent=2)
+          json.dump(pairs,open('gfs-era5-pairs.json','w'),indent=2)
+          groups=defaultdict(list)
+          for r in pairs: groups[(r['field'],r['end_step']-r['start_step'])].append(r['error'])
+          for k,e in sorted(groups.items()):
+              print(k,len(e),'MAE',sum(map(abs,e))/len(e),'RMSE',math.sqrt(sum(x*x for x in e)/len(e)))
+          print('paired',len(pairs),'single cycle diagnostic only; no promotion')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gfs-era5-pilot-pairs
+          path: |
+            gfs-point-pilot.json
+            era5-pilot-source.json
+            gfs-era5-pairs.json
+          retention-days: 14
