@@ -1,0 +1,37 @@
+name: Retain verified GFS ERA5 pilot
+on:
+  push:
+    paths:
+      - '.github/workflows/retain-gfs-era5-pilot.yml'
+permissions:
+  actions: read
+  contents: write
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gfs-era5-pilot-pairs
+          run-id: 48751043008
+          github-token: ${{ github.token }}
+          path: research/validation_retained/20261211
+      - name: Verify immutable source bytes
+        run: |
+          cd research/validation_retained/20261211
+          sha256sum -c <<'EOF'
+          b3788a47a6c859f475af9c57e42a827742431d86187641469f156a6e78a12115  gfs-point-pilot.json
+          484b647305603411cc350843c5633992120bf20e3c7979e75d7d9544db2ebbd4  era5-pilot-source.json
+          59becac2eabc72bee58e69dd9473e6bda5c6eb4cf203166fcc279f6a6a3121d4  gfs-era5-pairs.json
+          EOF
+      - name: Retain research-only evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/validation_retained/20261211/{gfs-point-pilot,era5-pilot-source,gfs-era5-pairs}.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Retain verified single-cycle GFS ERA5 research evidence"
+          git pull --rebase origin main
+          git push origin HEAD:main
