@@ -31,3 +31,9 @@ def aggregate_day(day, weather, radiation=None):
     return dict(tmin=min(temps), tmax=max(temps), rhmin=min(humidity),
                 rhmax=max(humidity), wind10_kmh=sum(winds)/24,
                 day=day.timetuple().tm_yday, rs=rs)
+
+
+def daily_eto(day, weather, radiation, latitude, elevation, source):
+    from eto import eto
+    result = eto(latitude=latitude, elevation=elevation, **aggregate_day(day, weather, radiation))
+    return dict(result, date=day.isoformat(), weather_source=source, contract_version=1, validated=False, publication_allowed=False)
