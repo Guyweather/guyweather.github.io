@@ -108,7 +108,7 @@ def _threshold_fixture_tests():
 
 
 def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
-    """Diagnostic fixed-root daily schedule; explicit conservative rain per day.
+    """Diagnostic daily schedule with explicit root-layer moisture; explicit conservative rain per day.
     Input dates are local ISO dates; no field advice or inferred soil inputs.
     """
     from datetime import date, timedelta
@@ -122,8 +122,10 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
         day = date.fromisoformat(row["date"])
         if previous is not None and day != previous + timedelta(days=1):
             raise ValueError("Weather must be consecutive")
-        if row["taw"] != taw:
-            raise ValueError("Dynamic roots require explicit layer balance")
+        old_storage = taw - depletion
+        depletion = resize_root_zone(depletion, taw, row["taw"], row.get("added_layer_depletion_fraction"))
+        taw = row["taw"]
+        root_storage_change = taw - depletion - old_storage
         if not row["source"]:
             raise ValueError("Weather provenance required")
         low, high = row["rain_low"], row["rain_high"]
@@ -136,7 +138,8 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
         gross = result["gross_irrigation_mm"]
         net = result["net_irrigation_mm"]
         output.append(dict(result, date=day.isoformat(), source=row["source"],
-            rain_low=low, rain_high=high, gross_litres_per_ha=litres(gross,1),
+            rain_low=low, rain_high=high, root_storage_change_mm=root_storage_change,
+            start_depletion_mm=depletion, taw_mm=taw, gross_litres_per_ha=litres(gross,1),
             net_litres_per_ha=litres(net,1), gross_total_litres=litres(gross,area_ha),
             net_total_litres=litres(net,area_ha),
             reason="threshold risk" if gross else ("capacity unavailable" if result["threshold_without_irrigation"] else "no irrigation needed"),
