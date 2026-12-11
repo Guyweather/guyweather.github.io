@@ -1,0 +1,14 @@
+import {fields,parseForm} from './staged_farmer_form.mjs';
+import {preview} from './staged_irrigation_controller.mjs';
+const check=(x)=>{if(!x)throw Error('form regression');};
+const v={location:'Lethem',crop_id:'cassava',planting_date:'2026-12-01',area_ha:'2',efficiency_fraction:'.8',texture:'loam',field_capacity:'.3',wilting_point:'.1',current_moisture:'.2',conductivity_mm_h:'5',infiltration_mm_h:'4',soil_depth_m:'1',slope_percent:'0',groundwater_relevant:'false',bulk_density_g_cm3:'1.3',porosity:'.5',organic_matter_fraction:'.02'};
+const fixture={fixture:true,location:'Lethem',days:[{date:'2026-12-09',net_mm:4,reason:'synthetic',uncertainty:'unknown',source:'fixture'}]};
+for(const mode of ['baseline','accurate','enhanced'])check(preview(parseForm(mode,v),{...fixture,mode}).schedule.days[0].total_litres===100000);
+check(fields('baseline').length===5);
+check(!fields('accurate').includes('porosity'));
+check(fields('enhanced',true).includes('groundwater_depth_m'));
+check(preview(parseForm('accurate',{...v,current_moisture:''}),{...fixture,mode:'accurate'}).schedule===null);
+check(preview(parseForm('accurate',{...v,groundwater_relevant:'true'}),{...fixture,mode:'accurate'}).schedule===null);
+check(preview(parseForm('accurate',{...v,groundwater_relevant:''}),{...fixture,mode:'accurate'}).schedule===null);
+check(!('texture' in parseForm('baseline',v)));
+check(preview(parseForm('baseline',v),{...fixture,mode:'baseline',fixture:false}).schedule===null);
