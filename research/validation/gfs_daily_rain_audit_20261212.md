@@ -1,0 +1,6 @@
+# GFS daily rainfall audit — 2026-12-12
+Owner: Data Quality and Validation. Source artifact 16620079420, run 48983441597. ZIP SHA256 f9ca741768f393cf712f30b98c68b3086807c231d675906af32148206f579717; raw JSON SHA256 2c54730ecb659f7da0fd112a8c031fbc8d722ee1b8508b79f78ebe090cda7497.
+
+Executed Python standard-library audit on downloaded actual JSON: filter APCP surface, start_step=0; group by site and issue; sort by lead; require 12 groups and leads 24,48,...,240, units kg m**-2, nondecreasing totals. Difference successive cumulative values starting at zero. Assert sum of ten differences equals final cumulative value within 1e-9. PASS: 120 daily intervals, range 0–2.0625 mm, all 12 conservation checks passed. These are issue-relative 24-hour intervals, not UTC calendar days. Do not add six-hour overlapping records. Two cycles are not a skill sample.
+
+Ledger: raw artifact permanent retention pending (validation owner; expires Dec 26); ERA5 pairing pending (validation owner; match exact issue-relative intervals and verify accumulation semantics); training provenance and uncertainty pending (validation + AI owner). No promotion, retraining or new CI job. Next: retain raw JSON and pair ERA5, preserving source hashes. Integration retains existing gates.
