@@ -157,3 +157,24 @@ def infiltration_limited_gross(gross_limit, infiltration_limit, rain, runoff, ef
     if not all(math.isfinite(x) for x in v) or min(v)<0 or runoff>rain or not 0<efficiency<=1:
         raise ValueError('Invalid infiltration inputs')
     return min(gross_limit,max(0,infiltration_limit-(rain-runoff))/efficiency)
+
+
+def continuous_paddy_balance(days, initial, bund, target, efficiency, gross_capacity):
+    """Research-only daily pond balance; no field advice. Losses must not overlap."""
+    vals=(initial,bund,target,efficiency,gross_capacity)
+    if not all(math.isfinite(x) for x in vals) or not (0<=initial<=bund and 0<=target<=bund and 0<efficiency<=1 and gross_capacity>=0):
+        raise ValueError('invalid pond parameters')
+    storage=initial
+    results=[]
+    for rain, etc, seepage in days:
+        if not all(math.isfinite(x) and x>=0 for x in (rain,etc,seepage)):
+            raise ValueError('invalid daily flux')
+        start=storage
+        net=min(gross_capacity*efficiency,max(0,target+etc+seepage-start-rain))
+        available=start+rain+net
+        et=min(etc,available)
+        loss=min(seepage,available-et)
+        overflow=max(0,available-et-loss-bund)
+        storage=available-et-loss-overflow
+        results.append(dict(start=start,end=storage,rain=rain,net=net,gross=net/efficiency,et=et,seepage=loss,overflow=overflow,unmet_et=etc-et,advice_allowed=False))
+    return results
