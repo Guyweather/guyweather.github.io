@@ -11,7 +11,7 @@ concurrency:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,8 +26,9 @@ jobs:
           sites = [s for s in json.load(open('research/locations.json')) if s['name'] in {'Aishalton','Annai','Karasabai','Lethem','Rupunau','Surama'}]
           assert len(sites)==6
           rows=[]
-          for lead in (24,48,72,96,120,144,168,192,216,240):
-              url=f'https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20260101/00/atmos/gfs.t00z.pgrb2.0p25.f{lead:03d}'
+          for cycle in (dt.datetime(2026,2,1,6), dt.datetime(2026,3,1,12)):
+            for lead in (24,48,72,96,120,144,168,192,216,240):
+              url=f'https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{cycle:%Y%m%d}/{cycle:%H}/atmos/gfs.t{cycle:%H}z.pgrb2.0p25.f{lead:03d}'
               with urllib.request.urlopen(url+'.idx',timeout=30) as res:
                   idx=res.read().decode().splitlines()
               wanted=(':TMP:2 m above ground:',':RH:2 m above ground:',':UGRD:10 m above ground:',':VGRD:10 m above ground:',':APCP:surface:')
@@ -46,25 +47,25 @@ jobs:
                   with tempfile.TemporaryFile() as f:
                       f.write(data); f.seek(0); g=ec.codes_grib_new_from_file(f)
                       try:
-                          assert ec.codes_get(g,'dataDate')==20260101 and ec.codes_get(g,'dataTime')==0
+                          assert ec.codes_get(g,'dataDate')==int(cycle.strftime('%Y%m%d')) and ec.codes_get(g,'dataTime')==int(cycle.strftime('%H%M'))
                           assert ec.codes_get(g,'endStep')==lead
                           assert ec.codes_get(g,'stepUnits')==1
-                          valid=dt.datetime(2026,1,1)+dt.timedelta(hours=lead)
+                          valid=cycle+dt.timedelta(hours=lead)
                           assert ec.codes_get(g,'validityDate')==int(valid.strftime('%Y%m%d'))
                           assert ec.codes_get(g,'validityTime')==int(valid.strftime('%H%M'))
                           for s in sites:
                               p=ec.codes_grib_find_nearest(g,s['lat'],s['lon']%360)[0]
                               assert math.isfinite(p['value']) and p['distance']<25
-                              rows.append(dict(site=s['name'],issue='2026-01-01T00:00:00Z',valid=valid.isoformat()+'Z',lead_hours=lead,field=matches[0],start_step=ec.codes_get(g,'startStep'),end_step=lead,units=ec.codes_get(g,'units'),grid=ec.codes_get(g,'gridType'),grid_lat=p['lat'],grid_lon=p['lon'],value=p['value'],index=line,source=url,sha256=hashlib.sha256(data).hexdigest()))
+                              rows.append(dict(site=s['name'],issue=cycle.isoformat()+'Z',valid=valid.isoformat()+'Z',lead_hours=lead,field=matches[0],start_step=ec.codes_get(g,'startStep'),end_step=lead,units=ec.codes_get(g,'units'),grid=ec.codes_get(g,'gridType'),grid_lat=p['lat'],grid_lon=p['lon'],value=p['value'],index=line,source=url,sha256=hashlib.sha256(data).hexdigest()))
                       finally: ec.codes_release(g)
                   found.update(matches)
               assert found==set(wanted), (lead,found)
               print('verified lead',lead,'rows',len(rows),flush=True)
-              with open('gfs-point-pilot.json','w') as f: json.dump(rows,f,indent=2)
-          assert len(rows)>=300
+              with open('gfs-point-expansion.json','w') as f: json.dump(rows,f,indent=2)
+          assert len(rows)==720 and len({(r['site'],r['issue'],r['lead_hours'],r['field'],r['start_step']) for r in rows})==720
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gfs-explicit-cycle-points
-          path: gfs-point-pilot.json
+          name: gfs-explicit-cycle-expansion
+          path: gfs-point-expansion.json
           retention-days: 14
