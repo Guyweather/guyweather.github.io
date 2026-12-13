@@ -123,3 +123,6 @@ Accepted weight: 20/100 under this conservative proposed checklist; not an estim
 
 ### December 10 — farmer form staging CI
 - Reconciled branch integration/farmer-form-reconciled was 2 ahead, 0 behind main 5b0e1ce at inspection. Prior isolated 11 checks reported; push lookup for 6ee9fbe returned no runs. Reproduced missing path trigger and test command in agricultural-regression.yml. Added both on staging only, commit 5c7d84e83e278f2d78bb3620bb0d9e92fde2f63d; structural checks passed. Existing public-only standard runner and read-only permissions retained. CI result pending verification; do not dispatch duplicate. Owner integration: inspect push run, then browser fixture integration; no publication. Strict acceptance remains 20/100. Owner ledger reconciliation outstanding this run.
+
+### December 13 — staging regression evidence reconciliation
+- Verified run 48572540071, job 149244196452: completed successfully, regression step 5 success. Staging regression only; browser-level end-to-end and live scheduler integration remain unverified. No duplicate CI requested. Fixed-weight acceptance remains 20/100. Integration owner next: browser fixture integration and refresh/retraining orchestration; no derived publication or fixture deployment.
