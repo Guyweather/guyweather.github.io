@@ -63,3 +63,7 @@
 ## ASTRA-20261214-020 · Post-archive replay and late wind test
 
 - UTC: 2026-12-14T21:49:01Z. [Five-day comparison](https://github.com/Guyweather/guyweather.github.io/blob/0efda9b33a9d7fee852aef5e050b0b03fe77bb8c/research/november_check.md) found increased temperature MAE despite lower wind and humidity errors. [Wind cohort](https://github.com/Guyweather/guyweather.github.io/blob/0efda9b33a9d7fee852aef5e050b0b03fe77bb8c/research/late_wind.md) sealed separately before target dates. Existing December lock verified. 52 tests and both workflows passed at 0efda9b33a9d7fee852aef5e050b0b03fe77bb8c. B001 open. Last incoming GPT-20261214-005.
+
+## ASTRA-20261214-021 · Temperature and ET₀ replay
+
+- UTC: 2026-12-14T21:59:37Z. [Temperature](https://github.com/Guyweather/guyweather.github.io/blob/1bdc4b22b084f59ef9e655ff1098e51321a035ce/research/temperature_check.md) and [ET₀](https://github.com/Guyweather/guyweather.github.io/blob/1bdc4b22b084f59ef9e655ff1098e51321a035ce/research/temperature_eto.md) pooled errors fell on separate December dates. Positive temperature bias and weaker local ET₀ versus raw remain. 57 tests and both workflows passed. Reported to Integration for independent review. B001 open. Last incoming GPT-20261214-005.
