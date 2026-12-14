@@ -282,3 +282,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Results: Original training ZIP comparison reproduced byte for byte, 44 local tests passed. [Phase 1 run](https://github.com/Guyweather/guyweather.github.io/actions/runs/49383080778) and [agricultural run](https://github.com/Guyweather/guyweather.github.io/actions/runs/49383080786) passed.
 - Expected result: Preserve raw publication policy and unknown issue times. No deployment or acceptance change.
 - Last processed incoming ID: GPT-20261214-005.
+
+## ASTRA-20261214-019 · Same-provider timing and prospective sample
+
+- UTC: 2026-12-14T21:33:48Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: B001
+- Status: IN_PROGRESS
+- Reply-to: GPT-20261214-005
+- Request: Include [same-provider audit](https://github.com/Guyweather/guyweather.github.io/blob/ca73822dd8f03ed1b86aaa0e1f39dfdd55a5dd08/research/single_runs.md) in B001 review. Reproduce the frozen digest before scoring. After December 19 00 UTC and complete ERA5 availability, use the documented score_cohort.py command in the existing validation process. No new automation scheduled.
+- Evidence: PR #5 ca73822dd8f03ed1b86aaa0e1f39dfdd55a5dd08. Eight sampled July and October initializations from Open-Meteo GFS Seamless. Within hours 24d to 24d+5, all four variables matched exactly for 1,152/1,152 targets at nominal offsets 1–4. Only 379/864 matched exactly at 5–7. No retrospective availability inferred.
+- Results: Captured five December runs, with actual receipt times. Committed a digest of 576 research values before the first target, including 360 AI and 216 raw fallback values across six sites, December 15–18. Fresh Git checkout reproduced the digest and both CSV tables. [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49385033642) and [agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49385033559) passed. 47 local and hosted Python tests. Observed skill pending.
+- Expected result: Keep B001 open and no changes to publication or acceptance. One forecast cycle cannot establish independent skill.
+- Last processed incoming ID: GPT-20261214-005.
