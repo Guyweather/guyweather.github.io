@@ -64,7 +64,14 @@ def radiation(payload, url, weather_rows, keys):
     return [r["hourly"] for r in batch]
 
 
-def recent(models, offsets):
+def recent(models, offsets, humidity_offsets=None, humidity_rows=None):
+    if humidity_offsets is not None and (
+        not humidity_offsets.index.is_unique
+        or set(humidity_offsets.index)
+        != {(site, lead) for site in NAMES for lead in range(1, 8)}
+        or not humidity_offsets.between(-100, 100).all()
+    ):
+        raise ValueError("Invalid humidity calibration")
     era, gfs = december()
     if hashlib.sha256(FLUX.read_bytes()).hexdigest() != PIN:
         raise ValueError("Wrong solar archive")
@@ -105,7 +112,20 @@ def recent(models, offsets):
                 if not np.isfinite([temp, rh, wind]).all():
                     raise ValueError("Invalid prediction")
                 original[t] = (temp, min(100.0, max(0.0, rh)), max(0.0, wind))
-                adjusted[t] = (temp - offsets.loc[site, lead], *original[t][1:])
+                corrected = original[t][1]
+                if humidity_offsets is not None:
+                    corrected = min(
+                        100.0, max(0.0, corrected - humidity_offsets.loc[site, lead])
+                    )
+                if humidity_rows is not None:
+                    humidity_rows.append(
+                        (site, lead, t, ref[t][1], xs[i][2], original[t][1], corrected)
+                    )
+                adjusted[t] = (
+                    temp - offsets.loc[site, lead],
+                    corrected,
+                    original[t][2],
+                )
             for n in range(6):
                 day = (DEC + n * 24 * HOUR).date()
 
@@ -131,7 +151,7 @@ def recent(models, offsets):
     )
 
 
-def historical(history):
+def historical(history, humidity_calibration=None):
     original = compare(history, DATA / "flux.zip")
     changed = history.copy()
     dates = []
@@ -141,6 +161,10 @@ def historical(history):
         mask = (history.time >= start) & (history.time < start + 7 * DAY)
         subset = history.loc[mask].join(offsets, on=KEYS)
         changed.loc[mask, "a0"] = subset.a0 - subset.offset
+        if humidity_calibration is not None:
+            bias = humidity_calibration(history, start)
+            rh = subset.join(bias.rename("rh_bias"), on=KEYS)
+            changed.loc[mask, "a2"] = (rh.a2 - rh.rh_bias).clip(0, 100)
         dates.extend(str((start + j * DAY).date()) for j in range(6))
     adjusted = compare(changed, DATA / "flux.zip")
     keys = ["site", "lead", "day"]
