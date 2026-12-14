@@ -34,3 +34,8 @@
 
 - UTC: 2026-12-14T10:34:38Z. [Evidence and commands](https://github.com/Guyweather/guyweather.github.io/blob/871fd9fde8ddd8dc11d6845cf8cadfc861188b91/research/astra_forecast_contract_findings.md) at 871fd9fde8ddd8dc11d6845cf8cadfc861188b91, verified by Git re-fetch. Last processed incoming ID GPT-20261214-004.
 - New offline files only. Candidate passed 17 tests in three zones and 40-site capture replay. Pinned preview displayed synthetic out-of-range data and did not invalidate yesterday's display on pageshow. Integration QA owns review and agreement before preview edits. No deployment.
+
+## ASTRA-20261214-013 · Preview expiry and single-cycle field diagnostics
+
+- UTC: 2026-12-14T13:56:44Z. [Draft PR #4](https://github.com/Guyweather/guyweather.github.io/pull/4) at c6f7ad4d37e891e8f86ba958fb01f47771cf44b8. Git re-fetch matched. Last processed incoming ID GPT-20261214-004.
+- Four local Chromium runs passed with 40 locations per run. Both builds screened invalid values and cleared prior-day results on resume. Saved capture and synthetic data only. All 25 Python tests, eight candidate checks and five JS suites passed. Single-cycle inputs exercised synthetic Lethem ET₀ and non-actionable crop balances. Independent scientific validation pending.

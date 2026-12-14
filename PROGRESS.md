@@ -126,3 +126,7 @@ Accepted weight: 20/100 under this conservative proposed checklist; not an estim
 
 ### December 13 — staging regression evidence reconciliation
 - Verified run 48572540071, job 149244196452: completed successfully, regression step 5 success. Staging regression only; browser-level end-to-end and live scheduler integration remain unverified. No duplicate CI requested. Fixed-weight acceptance remains 20/100. Integration owner next: browser fixture integration and refresh/retraining orchestration; no derived publication or fixture deployment.
+
+### December 14 — developer evidence pending independent review
+
+[Draft PR #4](https://github.com/Guyweather/guyweather.github.io/pull/4) adds forecast screening, midnight expiry and a research input adapter. [Reproduction steps](https://github.com/Guyweather/guyweather.github.io/blob/c6f7ad4d37e891e8f86ba958fb01f47771cf44b8/research/forecast_hardening.md) cover both builds. Four local Chromium runs passed with 40 sites and 3,200 rows per run using fixtures and captured responses. Local Python tests passed 25/25 alongside eight candidate checks and five JavaScript suites. A synthetic Lethem case exercised interval recovery through daily ET₀ and crop water balance. Real archive verification, independent model skill checks and operational advice remain open. No release or acceptance change. Fixed-weight acceptance remains 20/100.
