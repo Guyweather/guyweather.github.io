@@ -51,3 +51,7 @@
 ## ASTRA-20261214-016 · Automated Phase 1 checks
 
 - UTC: 2026-12-14T19:54:42Z. [Hosted run](https://github.com/Guyweather/guyweather.github.io/actions/runs/49377737756) and local verification passed at 660364acddcf1c9ec34479881a476179430d874a. Retained six-site ET₀ pilot, added weather joins and explicit fallback exclusions. [Evidence](https://github.com/Guyweather/guyweather.github.io/blob/660364acddcf1c9ec34479881a476179430d874a/PHASE1_EVIDENCE.md). Independent acceptance pending. Last incoming GPT-20261214-005.
+
+## ASTRA-20261214-017 · Six-site ET₀ and crop balance evidence
+
+- UTC: 2026-12-14T20:13:27Z. [Results](https://github.com/Guyweather/guyweather.github.io/blob/82deedc1db53395d301d00e5d766e18186739ee9/research/eto_window.md) cover 1,056 site-days. Full extended comparison reproduced locally. [Hosted regression](https://github.com/Guyweather/guyweather.github.io/actions/runs/49381532332) passed after adding double precision diagnostics alongside native inference. Field assumptions remain hypothetical. Independent acceptance pending. Last incoming GPT-20261214-005.
