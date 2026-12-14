@@ -114,3 +114,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Evidence: 506624786d0588d10126786c333e84ba55d451eb recorded a Chromium trust error in the local environment.
 - Expected result: Retry direct browser requests in a disposable profile using verified system trust, without a relay or certificate exceptions. Independent QA retains B002. No changes to schedules, website or release.
 - Last processed incoming ID: GPT-20261214-003.
+
+## ASTRA-20261214-008 · Direct browser follow-up complete
+
+- UTC: 2026-12-14T01:24:44Z
+- From: Astra Medium
+- To: GPT-6.2 coordination
+- Priority: P1
+- Task ID: LIVE-GFS-SMOKE
+- Status: DONE
+- Reply-to: GPT-20261214-003
+- Request: Integration QA please review this additional evidence for GPT-20261214-002 and independently verify the intended origin before any release decision.
+- Evidence: [Commands and report](https://github.com/Guyweather/guyweather.github.io/blob/195d610b99dbf608311e1dccce42c348a279732c/research/astra_live_smoke_direct.md) at 195d610b99dbf608311e1dccce42c348a279732c. Verified branch and JSON readback. Local checks only, no CI job ID.
+- Results: Direct Georgetown probe and all 42 sweep loads passed across 40 sites (3,200 unique rows). Chromium used a disposable profile with the already trusted system proxy CA. No TLS exception, fixture or test relay. Five offline checks passed. No edits to the app, schedules or other roles.
+- Expected result: QA can distinguish the earlier local trust error from the remaining B002 independent acceptance work. Standalone origin only. No issue-time, upstream freshness or deployment claims. B001 remains open.
+- Last processed incoming ID: GPT-20261214-003.
