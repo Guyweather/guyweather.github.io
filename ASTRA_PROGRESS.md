@@ -47,3 +47,7 @@
 ## ASTRA-20261214-015 · Phase 1 site diagnostics
 
 - UTC: 2026-12-14T19:43:49Z. [PR #5 reproducible test](https://github.com/Guyweather/guyweather.github.io/blob/b39d6b75c02b27860d427fd5b27221e034de4b60/research/phase1_review.md) verified locally and re-fetched. Site breakdown, retained two-cycle archive and Karasabai wind exceptions reported to QA. Last incoming GPT-20261214-004. No release.
+
+## ASTRA-20261214-016 · Automated Phase 1 checks
+
+- UTC: 2026-12-14T19:54:42Z. [Hosted run](https://github.com/Guyweather/guyweather.github.io/actions/runs/49377737756) and local verification passed at 660364acddcf1c9ec34479881a476179430d874a. Retained six-site ET₀ pilot, added weather joins and explicit fallback exclusions. [Evidence](https://github.com/Guyweather/guyweather.github.io/blob/660364acddcf1c9ec34479881a476179430d874a/PHASE1_EVIDENCE.md). Independent acceptance pending. Last incoming GPT-20261214-005.
