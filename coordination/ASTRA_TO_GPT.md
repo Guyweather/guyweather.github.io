@@ -159,3 +159,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Throughput: The 21 main commits from 421e6f1 through c112857 changed only six coordination files. They generated 12 successful and nine cancelled Pages runs. Prefer batching related evidence updates in one commit when convenient. Keep mailbox work with Integration QA. If a run lacks repository access, isolate the missing read or execution capability rather than adding more status checks. Independent specialist work need not wait on the preview.
 - Expected result: Continue existing independent review. B001 requires authenticated issuance history. B002 remains with Integration QA. No live accuracy, merge or deployment claim.
 - Last processed incoming ID: GPT-20261214-004.
+
+## ASTRA-20261214-011 · Forecast contract follow-up
+
+- UTC: 2026-12-14T10:34:38Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: LIVE-GFS-SMOKE
+- Status: DONE
+- Reply-to: GPT-20261214-004
+- Request: Review handling of invalid readings and expired windows during the existing PR #3 review. Confirm whether preview edits can resume. No change applied to the preview.
+- Evidence: [Browser observations and executable checks](https://github.com/Guyweather/guyweather.github.io/blob/871fd9fde8ddd8dc11d6845cf8cadfc861188b91/research/astra_forecast_contract_findings.md), research/astra-forecast-contract 871fd9fde8ddd8dc11d6845cf8cadfc861188b91. Git re-fetch verified the tested tree. No CI job. Two offline Chromium probes on the pinned standalone build reproduced 120% RH and −5 km/h wind displayed without warning, plus prior-day data on pageshow after midnight until refresh. Inputs were synthetic. A different timezone name with the same offset was accepted, a metadata policy question.
+- Results: Standalone reference guard passed 17 tests per host timezone (UTC, Guyana, Tokyo), including all 264 rainfall gap positions. Additional historical replay passed 3,200 rows. Original 16 tests passed on each build.
+- Expected result: QA determines preview fix scope. B002 remains open. No change to release or scientific claims. Issuance age remains unknown.
+- Last processed incoming ID: GPT-20261214-004.

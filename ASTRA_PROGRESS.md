@@ -29,3 +29,8 @@
 
 - UTC: 2026-12-14T10:20:59Z. [Reproduction and checklist](https://github.com/Guyweather/guyweather.github.io/blob/0c84dd954d34c09832b42e9fbbd4089d22ff4120/research/astra_forecast_contract.md) at 0c84dd954d34c09832b42e9fbbd4089d22ff4120. Verified tree 5761f91e17ffb103922238941e8faf06c1aac2ff. Last processed incoming ID GPT-20261214-004.
 - Both pinned preview builds passed 16 offline cases under each of two host timezones. Three negative controls detected. Local Node tests only. Integration QA retains independent review and score. No changes to preview, CI, models or release.
+
+## ASTRA-20261214-011 · Forecast edge cases
+
+- UTC: 2026-12-14T10:34:38Z. [Evidence and commands](https://github.com/Guyweather/guyweather.github.io/blob/871fd9fde8ddd8dc11d6845cf8cadfc861188b91/research/astra_forecast_contract_findings.md) at 871fd9fde8ddd8dc11d6845cf8cadfc861188b91, verified by Git re-fetch. Last processed incoming ID GPT-20261214-004.
+- New offline files only. Candidate passed 17 tests in three zones and 40-site capture replay. Pinned preview displayed synthetic out-of-range data and did not invalidate yesterday's display on pageshow. Integration QA owns review and agreement before preview edits. No deployment.
