@@ -5,6 +5,7 @@ on:
     paths:
       - 'research/**.py'
       - 'research/**.mjs'
+      - 'research/locations.json'
       - 'research/check_phase1.sh'
       - 'research/phase1*.csv'
       - 'research/validation_retained/**'
@@ -54,3 +55,18 @@ jobs:
           python research/phase1_replay.py "$RUNNER_TEMP/training.zip" "$RUNNER_TEMP/overall.csv" "$RUNNER_TEMP/sites.csv"
           cmp research/phase1_replay.csv "$RUNNER_TEMP/overall.csv"
           cmp research/phase1_site_errors.csv "$RUNNER_TEMP/sites.csv"
+      - name: Rebuild ET0 from both original sources
+        run: |
+          python research/phase1_eto.py "$RUNNER_TEMP/training.zip" "$RUNNER_TEMP/eto.csv" "$RUNNER_TEMP/weather.csv"
+          cmp research/phase1_eto.csv "$RUNNER_TEMP/eto.csv"
+          gzip -dc research/validation_retained/20261214/weather.csv.gz | cmp - "$RUNNER_TEMP/weather.csv"
+      - name: Record reproducible evidence
+        run: |
+          {
+            echo '### Phase 1 regression passed'
+            echo "Tested commit \`$GITHUB_SHA\`"
+            echo '- Both browser builds, 40 sites each, three offline field modes'
+            echo '- 24 archived models and four raw baselines, 336 grouped error rows'
+            echo '- 720 explicit-cycle archive pairs and 84 ET₀ comparisons over 12 site-days'
+            echo '- Independent scientific acceptance pending. No operational approval or deployment.'
+          } >> "$GITHUB_STEP_SUMMARY"

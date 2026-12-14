@@ -31,3 +31,9 @@ if [[ -n ${ARCHIVE:-} ]]; then
 else
   echo "Historical replay skipped. Set ARCHIVE to the pinned original training ZIP."
 fi
+if [[ -n ${ARCHIVE:-} ]]; then
+  python research/phase1_eto.py "$ARCHIVE" "$work/eto.csv" "$work/weather.csv"
+  cmp research/phase1_eto.csv "$work/eto.csv"
+  gzip -dc research/validation_retained/20261214/weather.csv.gz | cmp - "$work/weather.csv"
+  echo "ET0 inputs and results reproduced"
+fi
