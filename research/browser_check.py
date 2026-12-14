@@ -106,6 +106,7 @@ with sync_playwright() as pw:
                 bulk_density_g_cm3='1.3',porosity='.5',organic_matter_fraction='.02')
     for mode in ['baseline','accurate','enhanced']:
         el('#mode').select_option(mode)
+        assert el('#save-field').is_hidden()
         el('#farm button').click()
         assert el('#feedback').inner_text().startswith('Check ')
         el('[name=crop_id]').select_option('cassava_first_year')
@@ -117,7 +118,17 @@ with sync_playwright() as pw:
                 el('[name='+key+']').fill(value)
         el('#farm button').click()
         assert 'No irrigation schedule has been issued' in el('#feedback').inner_text(),el('#feedback').inner_text()
+        with page.expect_download() as transfer:
+            el('#save-field').click()
+        payload=json.loads(transfer.value.path().read_text())
+        assert payload['version']==1 and payload['field']['mode']==mode
+        assert payload['field']['location']=='Lethem' and payload['field']['area_ha']==2
+        assert ('porosity' in payload['field']) == (mode=='enhanced')
+        assert ('texture' in payload['field']) == (mode!='baseline')
+        if os.getenv('FIELD_TEST_DIR'):
+            transfer.value.save_as(Path(os.environ['FIELD_TEST_DIR'])/(mode+'.json'))
     el('[name=groundwater_relevant]').select_option('true')
+    assert el('#save-field').is_hidden() and not el('#save-field').get_attribute('href')
     el('#farm button').click()
     assert 'Depth to groundwater' in el('#feedback').inner_text()
     if snapshot:

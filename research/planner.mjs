@@ -49,7 +49,13 @@ for (const [k, title] of Object.entries(labels)) {
   label.append(el);
   $("inputs").append(label);
 }
+const saveField = $("save-field");
+function clearExport() {
+  saveField.hidden = true;
+  saveField.removeAttribute("href");
+}
 function syncFields() {
+  clearExport();
   const active = fields(
     mode.value,
     form.elements.groundwater_relevant.value === "true",
@@ -77,7 +83,13 @@ form.onsubmit = (e) => {
     ...Object.fromEntries(new FormData(form)),
     location: locations[+$("place").value].name,
   });
+  clearExport();
   const errors = validateIrrigationInputs(input);
+  if (!errors.length) {
+    saveField.href = "data:application/json;charset=utf-8," +
+      encodeURIComponent(JSON.stringify({version: 1, field: input}));
+    saveField.hidden = false;
+  }
   for (const key of errors)
     form.elements[key]?.setAttribute("aria-invalid", "true");
   message.textContent = errors.length
