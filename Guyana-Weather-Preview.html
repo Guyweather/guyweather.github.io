@@ -546,6 +546,8 @@
       const token = ++seq;
       data = [];
       $("result").hidden = true;
+      for (const id of ["day", "rows", "chart", "summary", "heading"])
+        $(id).replaceChildren();
       $("status").textContent = "Retrieving numerical forecasts…";
       const l = locations[+$("place").value];
       const q = new URLSearchParams({
@@ -560,12 +562,14 @@
       });
       try {
         const res = await fetch("https://api.open-meteo.com/v1/forecast?" + q, {
+          cache: "no-store",
           signal: AbortSignal.timeout(20000),
         });
         if (!res.ok) throw Error("HTTP " + res.status);
         const j = await res.json(),
           h = j.hourly;
         if (
+          !h ||
           j.utc_offset_seconds !== -14400 ||
           !Array.isArray(h.time) ||
           vars.some(
@@ -595,6 +599,13 @@
         const date = ["year", "month", "day"]
           .map((k) => today.find((p) => p.type === k).value)
           .join("-");
+        // Require the exact request window, including two hours after the last sample.
+        const start = h.time.indexOf(date + "T00:00");
+        if (h.time.length && h.time.at(-1).slice(0, 10) < date)
+          throw Error("Outdated forecast dates");
+        if (start > 24) throw Error("Outdated forecast dates");
+        if (start !== 24 || h.time.length !== 264)
+          throw Error("Incomplete forecast window");
         const next = h.time.flatMap((t, i) => {
           if (t.slice(0, 10) < date || +t.slice(11, 13) % 3 || i < 2) return [];
           const rain = h.precipitation.slice(i - 2, i + 1);
@@ -630,14 +641,17 @@
           l.name +
           " · Retrieved " +
           new Date().toLocaleString("en-GB", { timeZone: "America/Guyana" }) +
-          " (Guyana time)";
+          " (Guyana time)" +
+          (next.some((r) => r.values.some((x) => !Number.isFinite(x)))
+            ? " · Partial forecast. Missing values appear as dashes."
+            : "");
         render();
       } catch (e) {
         if (token === seq)
           $("status").textContent =
             "Forecast unavailable: " +
             e.message +
-            ". Check internet access and retry. No simulated values are shown.";
+            ". Use Refresh forecast to retry. No simulated values are shown.";
       }
     }
     $("place").onchange = load;
