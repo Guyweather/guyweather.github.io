@@ -1,0 +1,1617 @@
+{
+  "scope": "Inline Integration QA request executed in implementation session. No independent sign-off.",
+  "date_utc": "2026-12-14",
+  "harness": "195d610b99dbf608311e1dccce42c348a279732c",
+  "tls_verified": true,
+  "relay": false,
+  "site_sweeps": {
+    "3": {
+      "commit": "60e45fff36bcbda9bc8a19c1ab3200a20a391dd7",
+      "source": "local standalone",
+      "html_sha256": "fcbda09bb8cd48a0e77323a06937b88c4c98fec4de9382c974eb675b8bd4689f",
+      "original_log_sha256": "5745925ffda3df0c9cef9ecaa143d204841fa0369014caa3579be0e73e6e985b",
+      "results": [
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mabaruma",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Adventure",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Port Kaituma",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Moruca",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Suddie",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Charity",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Anna Regina",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Vreed-en-Hoop",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Parika",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Leonora",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahaica",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Buxton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Wales",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahaicony",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Timehri",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Fort Wellington",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Corriverton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rosignol",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Black Bush Polder",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Skeldon",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "New Amsterdam",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rose Hall",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Issano",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Bartica",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Imbaimadai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahdia",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kamarang",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kato",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Orinduik",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Paramakatoi",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Annai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Karasabai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Aishalton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rupunau",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Surama",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Lethem",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kwakwani",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Linden",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Ituni",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        }
+      ]
+    },
+    "4": {
+      "commit": "c6f7ad4d37e891e8f86ba958fb01f47771cf44b8",
+      "source": "local standalone",
+      "html_sha256": "ddd8047485e1a38f75a956987bee1069af0e4ba755ecc480dc3bddfffc352d37",
+      "original_log_sha256": "6659359f5cbdd66f89d6ebda9dfc45c8456be6053a2cd72582d813847127e0eb",
+      "results": [
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Port Kaituma",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Moruca",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mabaruma",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Charity",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Anna Regina",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Adventure",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Parika",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Leonora",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Suddie",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Buxton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Wales",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Vreed-en-Hoop",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Timehri",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Fort Wellington",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahaica",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rosignol",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Black Bush Polder",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahaicony",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "New Amsterdam",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rose Hall",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Corriverton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Imbaimadai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Bartica",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Skeldon",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kamarang",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kato",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Issano",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Orinduik",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Paramakatoi",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahdia",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Annai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Karasabai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Aishalton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rupunau",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Surama",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Lethem",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kwakwani",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Linden",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Ituni",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        }
+      ]
+    },
+    "5": {
+      "commit": "6f15b53bb58f8f962d9b6e2c69a93d32a8514c01",
+      "source": "local standalone",
+      "html_sha256": "fb0cc678ac1a6b034fa1b09409d79640ecbb2a97a7315b8a2fdbdbd96bc3c238",
+      "original_log_sha256": "bca226c4c3ecf93868250629ebd3043712c83625e9896f866ae4f1b005c58b66",
+      "results": [
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mabaruma",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Moruca",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Port Kaituma",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Anna Regina",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Adventure",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Charity",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Parika",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Suddie",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Leonora",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Buxton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Vreed-en-Hoop",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Wales",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Fort Wellington",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahaica",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Timehri",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahaicony",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Black Bush Polder",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rosignol",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rose Hall",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Corriverton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "New Amsterdam",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Imbaimadai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Skeldon",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Bartica",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kato",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Issano",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kamarang",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Paramakatoi",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahdia",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Orinduik",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Karasabai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Aishalton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Annai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Surama",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Lethem",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rupunau",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Linden",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Ituni",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kwakwani",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        }
+      ]
+    },
+    "home": {
+      "commit": "3969ad7bd46e3676f1999fa162b19cdeb4e4c330",
+      "source": "https://guyweather.github.io/index.html",
+      "html_sha256": "ddbdd2cd7ef58ede8a3f45320ec450bf8defa1a7bedbb903a150497a30b996ad",
+      "original_log_sha256": "2cc704ff5390f10295b2b3280052edb054a3467f95c4f2185f552bacdcc672ae",
+      "results": [
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Georgetown",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Moruca",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mabaruma",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Port Kaituma",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Anna Regina",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Charity",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Adventure",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Leonora",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Parika",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Suddie",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Vreed-en-Hoop",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Buxton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Wales",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahaica",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Fort Wellington",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Timehri",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahaicony",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rosignol",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Black Bush Polder",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "New Amsterdam",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Corriverton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rose Hall",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Bartica",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Skeldon",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Imbaimadai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kamarang",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Issano",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kato",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Mahdia",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Orinduik",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Paramakatoi",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Karasabai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Annai",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Aishalton",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Surama",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Rupunau",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Lethem",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Kwakwani",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Linden",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        },
+        {
+          "site": "Ituni",
+          "transport": "Chromium",
+          "visible_error": false,
+          "hidden": false,
+          "day": "2026-12-14",
+          "rendered": 80,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "offline_logs": {
+    "3": [
+      "60e45fff36bcbda9bc8a19c1ab3200a20a391dd7",
+      "--fixture modular",
+      "Forecast coverage passed 40",
+      "Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed",
+      "Dates, variables, input modes, groundwater and outage passed",
+      "--fixture standalone",
+      "Forecast coverage passed 40",
+      "Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed",
+      "Dates, variables, input modes, groundwater and outage passed",
+      "../all.json modular",
+      "Forecast coverage passed 40",
+      "Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed",
+      "Dates, variables, input modes, groundwater and outage passed",
+      "../all.json standalone",
+      "Forecast coverage passed 40",
+      "Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed",
+      "Dates, variables, input modes, groundwater and outage passed",
+      ".....................",
+      "----------------------------------------------------------------------",
+      "Ran 21 tests in 0.213s",
+      "",
+      "OK",
+      "8 candidate gate checks passed",
+      "16 irrigation input checks passed",
+      "17 publication gate checks passed",
+      "Rain and UTC safeguards passed",
+      "11 staged schedule checks passed"
+    ],
+    "4": [
+      "c6f7ad4d37e891e8f86ba958fb01f47771cf44b8",
+      "--fixture modular",
+      "Forecast coverage passed 40",
+      "Metadata, physical bounds, midnight expiry and retry passed",
+      "Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed",
+      "Dates, variables, input modes, groundwater and outage passed",
+      "--fixture standalone",
+      "Forecast coverage passed 40",
+      "Metadata, physical bounds, midnight expiry and retry passed",
+      "Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed",
+      "Dates, variables, input modes, groundwater and outage passed",
+      "../all.json modular",
+      "Forecast coverage passed 40",
+      "Metadata, physical bounds, midnight expiry and retry passed",
+      "Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed",
+      "Dates, variables, input modes, groundwater and outage passed",
+      "../all.json standalone",
+      "Forecast coverage passed 40",
+      "Metadata, physical bounds, midnight expiry and retry passed",
+      "Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed",
+      "Dates, variables, input modes, groundwater and outage passed",
+      ".........................",
+      "----------------------------------------------------------------------",
+      "Ran 25 tests in 0.136s",
+      "",
+      "OK",
+      "8 candidate gate checks passed",
+      "16 irrigation input checks passed",
+      "17 publication gate checks passed",
+      "Rain and UTC safeguards passed",
+      "11 staged schedule checks passed"
+    ]
+  }
+}
