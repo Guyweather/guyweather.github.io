@@ -1,6 +1,17 @@
 """Reproduce retained artifact metrics. Diagnostic use only, no issuance claims."""
 
+import os
 import sys, tempfile, zipfile, hashlib
+
+# Keep the command-line replay on a common x86 CPU path. Different oneDNN
+# kernels can round float32 LSTM outputs differently at CSV precision.
+# Do not change the calling application's environment on library import.
+if __name__ == "__main__":
+    os.environ["ONEDNN_MAX_CPU_ISA"] = "AVX2"
+    os.environ["ATEN_CPU_CAPABILITY"] = "avx2"
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+
 from pathlib import Path
 import numpy as np
 import pandas as pd

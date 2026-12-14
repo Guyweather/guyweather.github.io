@@ -11,7 +11,7 @@ import json
 from math import isfinite
 from pathlib import Path
 
-from ai_promotion import MODELS
+from ai_promotion import MODELS, LOCATIONS
 from forecast_features import FEATURES, VARIABLES, UNITS, vector
 
 
@@ -123,6 +123,38 @@ class Shadow:
         self.root, self.pins = root, dict(pins)
         self.receipts = frozenset(receipts)
         self.cache = {}
+
+    def forecast(self, rows, as_of):
+        """Apply Phase 1 exclusions before any model is loaded.
+
+        The raw feed is always separate. No shadow result is actionable.
+        predict() remains available for research comparisons of excluded models.
+        """
+        feed = Shadow(self.root, {}, ())
+        result = {}
+        for variable in VARIABLES:
+            raw = feed.predict(rows, as_of, variable)
+            result[variable] = raw
+            if raw["raw"] is None:
+                continue
+            site = rows[-1].get("location")
+            lead = rows[-1].get("previous_day")
+            if variable == "precipitation":
+                raw["reason"] = "raw rainfall"
+            elif (
+                type(site) is not str
+                or site not in LOCATIONS
+                or type(lead) is not int
+                or not 1 <= lead <= 7
+            ):
+                raw["reason"] = "outside correction scope"
+            elif (
+                site == "Karasabai" and variable == "wind_speed_10m" and lead in (5, 6)
+            ):
+                raw["reason"] = "raw wind at excluded site and lead"
+            else:
+                result[variable] = self.predict(rows, as_of, variable)
+        return result
 
     def predict(self, rows, as_of, variable):
         if variable not in VARIABLES:

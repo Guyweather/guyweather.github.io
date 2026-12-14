@@ -56,3 +56,25 @@ Omit ARCHIVE to skip only the expensive historical replay. The script explicitly
 [Site results](phase1_site_errors.csv) contain one row per site, nominal previous-day lead, split and variable. Model columns are MAE, including the documented LSTM boundary fallback. The choice minimizes pooled validation MAE including raw GFS. Positive mae_reduction means lower error than raw GFS, in the variable's units. Each cell has 3,624 validation or 4,272 test hours. The held-out test period did not determine model choice.
 
 Temperature and humidity improved in all 42 site/lead combinations on both splits. The wind MLP improved in 42 validation and 40 test combinations. At Karasabai nominal days 5 and 6, test MAE increased by 0.0612 and 0.0102 km/h respectively. Retain raw wind there pending new evidence. Raw hourly rainfall had the lowest test MAE in all 42 combinations. No new model choice was fitted to these exceptions. These are descriptive differences against ERA5 without significance testing. The two-cycle archive does not establish issuance history for the training table. Independent validation is outstanding.
+
+## Reproduction handoff for Integration and QA
+
+The December 14 branch includes a [local Python version list](phase1_requirements.txt) and [SHA-256 manifest](phase1_inputs.sha256). Tested locally with Python 3.12.16, Node 24.24.0, Chromium 133.0.6943.0 and Linux Bash with gzip and sha256sum. The public [Actions job](../.github/workflows/phase1-checks.yml) uses Node 22, Python 3.12 and the Chromium build from Playwright 1.62.0. For disconnected testing, pre-stage the Linux wheels, Chromium with system dependencies, Node and original ZIP on the test machine. In a clean Python 3.12 virtual environment, set WHEELHOUSE, ARCHIVE and CHROME_BIN to their absolute locations.
+
+```sh
+set -eo pipefail
+python -m pip install --no-index --find-links "$WHEELHOUSE" -r research/phase1_requirements.txt
+sha256sum -c research/phase1_inputs.sha256
+echo "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723  $ARCHIVE" | sha256sum -c -
+ARCHIVE="$ARCHIVE" CHROME_BIN="$CHROME_BIN" bash research/check_phase1.sh
+```
+
+Training artifact 15943989706 is available from the original workflow until 5 March 2027 according to GitHub at inspection. The per-model digests are in [the replay table](phase1_replay.csv). The original [ET₀ artifact 16131695092](https://github.com/Guyweather/guyweather.github.io/actions/runs/47976891210) and the three-day matching weather subset are retained in this branch. The full run regenerates the weather extract from the training ZIP and compares it byte for byte after decompression. Skipping the large archive still runs the ET₀ pilot from the two retained inputs.
+
+The pilot uses Open-Meteo ERA5 and GFS Seamless previous runs at six Guyana sites for September 1–3, 2025 UTC. Only September 1 and 2 are complete Guyana days. Temperature, humidity and wind use UTC hours 04 through 03 the next morning. Shortwave radiation uses preceding-hour means ending at 05 through 04 UTC. Requested coordinates and common elevation are checked. Provider grids may differ. The reconstructed ERA5 and GFS ET₀ both use the project FAO-56 implementation, so differences measure input sensitivity. No station observations or independent ET₀ reference implementation are available in this pilot. All 84 comparisons are in the training period, span only 12 distinct site-days and have no verified issue timestamps. No AI prediction is used in this comparison.
+
+Shadow.forecast is the policy-aware offline interface. It bypasses the model loader for rain, days beyond seven, non-Region 9 sites and Karasabai wind on nominal days 5 and 6. Shadow.predict remains a research comparison method. The public website continues to show raw forecasts only. The historical previous-day offsets do not prove the underlying GFS issuance, data availability or native grid. Never generate operational receipts from these rows. B001 stays open pending independently reconciled origin data and a prospective evaluation. B002 requires separate deployed-origin verification.
+
+### CPU portability
+
+Use an AVX2-capable x86-64 machine for the command-line replay. [Run 49376981458](https://github.com/Guyweather/guyweather.github.io/actions/runs/49376981458) reproduced all four variables against the original metrics, then failed the additional exact file comparison at byte 3328 of line 29, the last printed decimal of the LSTM wind validation MAE. The command now pins the oneDNN and PyTorch CPU paths to AVX2 and the math libraries to one thread. The original checked-in reference CSVs, model files, numerical tolerances and byte comparisons are unchanged. These settings apply to the replay process only.

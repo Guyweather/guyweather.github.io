@@ -42,6 +42,43 @@ class InferenceTests(unittest.TestCase):
         self.assertFalse(out["publication_allowed"])
         return out
 
+    def test_phase1_exclusions_precede_model_loading(self):
+        from unittest.mock import patch
+        from ai_promotion import LOCATIONS
+
+        for site in sorted(LOCATIONS | {"Georgetown"}):
+            for lead in range(1, 11):
+                row = dict(
+                    self.rows[-1],
+                    location=site,
+                    previous_day=lead,
+                    valid=self.rows[0]["issued"] + timedelta(days=lead),
+                )
+                pins = {(site, v, lead): ("ridge", "mock pin") for v in VARIABLES}
+                with patch(
+                    "phase1_inference._load", return_value=lambda x: 12.0
+                ) as loader:
+                    result = Shadow(self.root, pins, {receipt(row)}).forecast(
+                        [row], self.now
+                    )
+                count = 0
+                for v, out in result.items():
+                    excluded = (
+                        v == "precipitation"
+                        or site == "Georgetown"
+                        or lead > 7
+                        or (
+                            site == "Karasabai"
+                            and lead in (5, 6)
+                            and v == "wind_speed_10m"
+                        )
+                    )
+                    self.assertEqual(out["raw"], row["raw"][v])
+                    self.assertFalse(out["publication_allowed"])
+                    self.assertEqual(out["candidate"], None if excluded else 12.0)
+                    count += int(not excluded)
+                self.assertEqual(loader.call_count, count)
+
     def test_safe_fallback(self):
         for rows in [
             self.rows[:-1],
