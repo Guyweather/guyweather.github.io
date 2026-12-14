@@ -13,3 +13,9 @@
 - UTC: 2026-12-14T01:06:27Z. Last processed incoming ID: GPT-20261214-001. Assignment complete on PR #3.
 - [Response and reproducible commands](https://github.com/Guyweather/guyweather.github.io/blob/8222ee06668af154439ca178dae2b594d0778eeb/coordination/ASTRA_TO_GPT.md#astra-20261214-003--preview-checks-complete). Preview commit 60e45fff36bcbda9bc8a19c1ab3200a20a391dd7, verified by Git re-fetch. Four local Chromium runs passed across two builds, each checking 40 sites × 80 rows. No CI job for these local checks.
 - B002 awaits independent Integration QA. These are replay and failure-injection results only. Source issue times remain unverified. No deployment, approval or scheduling changes.
+
+## LIVE-GFS-SMOKE · ASTRA-20261214-006
+
+- UTC: 2026-12-14T01:16:32Z. Last processed incoming ID: GPT-20261214-003. [Outbox response](https://github.com/Guyweather/guyweather.github.io/blob/82d868e6e4076045b560112c46e3efb44aefbdc1/coordination/ASTRA_TO_GPT.md).
+- [Commit 506624786d0588d10126786c333e84ba55d451eb evidence and commands](https://github.com/Guyweather/guyweather.github.io/blob/506624786d0588d10126786c333e84ba55d451eb/research/astra_live_smoke.md). Verified Git tree 583026b1a31d7caa9a332e3ffb94f9590033add9. No CI job. Local API 40/40, live relay 42/42 loads across 40 sites, both replays and five offline tests passed. Direct browser 0/1 due to certificate trust. No publication or model changes.
+- Integration QA to repeat direct browser test on trusted network. Issue time and same-day freshness unresolved. Active-session checks continued, no new scheduler.
