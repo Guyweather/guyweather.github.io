@@ -22,9 +22,11 @@ The wind exceptions were Karasabai on nominal days five and six. Raw wind is ret
 
 ### What changed for agricultural planning
 
-The pilot now uses archived GFS temperature, humidity, wind and radiation together to calculate reference evapotranspiration (ET₀). Previously the radiation comparison held other weather inputs at ERA5 values. Across 84 comparisons, the mean absolute difference from ERA5-derived ET₀ was **0.689 mm/day**. These represent only 12 distinct site-days in September 2025, within the training period. This is an integration test. It cannot establish irrigation accuracy or crop outcomes.
+The original two-day pilot has been extended to **176 complete days across all six sites**. From June 2 through November 24, 2026, AI-corrected weather inputs reduced the mean absolute error of reference evapotranspiration (ET₀) from 1.225 to 0.644 mm/day against ERA5-derived ET₀. The comparison covers 7,392 pairs over 1,056 distinct site-days. Error fell for 41 of 42 site and forecast-offset combinations. Surama at the first offset was slightly worse.
 
-[ET₀ comparisons](research/phase1_eto.csv) · [Archive checksums](research/phase1_inputs.sha256)
+The scheduler passed 59,136 daily balance checks using recorded weather inputs and hypothetical field parameters. Field performance and irrigation savings remain unverified. This historical evaluation does not establish that each input was available at forecast time.
+
+[Methods, uncertainty and limitations](research/eto_window.md) · [All 42 comparisons](research/eto_window.csv) · [Initial pilot](research/phase1_eto.csv)
 
 ### What must happen before release
 
