@@ -23,6 +23,20 @@ LOCK = HERE / "prospective_lock.json"
 FAMILIES = {0: "lstm", 2: "lstm", 3: "mlp"}
 
 
+def vector(row, idx, site, valid, lead):
+    h = math.tau * valid.hour / 24
+    d = math.tau * valid.timetuple().tm_yday / 365.25
+    return [row[k][idx] for k in VARIABLES] + [
+        lead,
+        SITES[site]["lat"],
+        SITES[site]["lon"],
+        math.sin(h),
+        math.cos(h),
+        math.sin(d),
+        math.cos(d),
+    ]
+
+
 def window(runs, site, lead, offset):
     """Separate research adapter for sampled six-hour blocks, days 1 through 4."""
     if site not in NAMES or lead not in range(1, 5) or offset not in range(6):
@@ -42,20 +56,7 @@ def window(runs, site, lead, offset):
         idx = 24 * lead + valid.hour % 6
         if row["time"][idx] != valid.strftime("%Y-%m-%dT%H:%M"):
             raise ValueError("Misaligned history")
-        h = math.tau * valid.hour / 24
-        d = math.tau * valid.timetuple().tm_yday / 365.25
-        vectors.append(
-            [row[k][idx] for k in VARIABLES]
-            + [
-                lead,
-                SITES[site]["lat"],
-                SITES[site]["lon"],
-                math.sin(h),
-                math.cos(h),
-                math.sin(d),
-                math.cos(d),
-            ]
-        )
+        vectors.append(vector(row, idx, site, valid, lead))
     if not vectors:
         raise ValueError("No timely forecast")
     return last, vectors
@@ -131,10 +132,14 @@ def forecasts(path):
 
 def score(rows, references):
     """References map (site, UTC valid ISO string, variable) to matching ERA5 units."""
-    import pandas as pd
-
     if seal(rows) != json.loads(LOCK.read_text()):
         raise ValueError("Predictions differ from lock")
+    return paired_errors(rows, references)
+
+
+def paired_errors(rows, references):
+    import pandas as pd
+
     records = []
     for r in rows:
         key = r["site"], r["valid"], r["variable"]

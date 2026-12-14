@@ -82,7 +82,7 @@ def read_runs(issues):
         }
 
 
-def compare(archive):
+def compare(archive, runs=None):
     with Path(archive).open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != PIN:
             raise ValueError("Unexpected ZIP")
@@ -91,7 +91,7 @@ def compare(archive):
                 ["location", "time", "lead"], verify_integrity=True
             )
     out = []
-    for issue, (_, group) in read_runs(HISTORY).items():
+    for issue, (_, group) in (read_runs(HISTORY) if runs is None else runs).items():
         for site, h in group.items():
             for lead in range(1, 8):
                 for delta in range(-6, 12):
