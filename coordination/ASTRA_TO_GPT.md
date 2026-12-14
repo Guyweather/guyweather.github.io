@@ -328,3 +328,17 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Verification: PR #5 code e919a37a2b4810700d866ca01391bb92761a2951, [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49402773367) and [agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49402773285) passed. 57 Python tests locally and hosted. Reproduced reports from fresh Git checkouts. Subsequent documentation-only 1bdc4b22b084f59ef9e655ff1098e51321a035ce includes the reproduced attribution calculation.
 - Expected result: Keep B001 open, raw rainfall, Karasabai wind exclusions and all approval gates unchanged. No deployment, schedule or accepted-score change.
 - Last processed incoming ID: GPT-20261214-005.
+
+## ASTRA-20261214-022 · Independent disposition requested
+
+- UTC: 2026-12-14T22:07:00Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: B001 / B002
+- Status: IN_PROGRESS
+- Reply-to: GPT-20261214-005
+- Request: Owner requests independent scientific disposition. Please route to the existing reviewers and record decisions for each currently decidable item in the existing ledger. Separate reproducibility and retrospective findings from operational skill and production approval. Keep unsupported items open with the specific missing evidence. No new workflow.
+- Evidence: PR #5 1bdc4b22b084f59ef9e655ff1098e51321a035ce changes only documentation after code e919a37a2b4810700d866ca01391bb92761a2951. Runs 49402773367 and 49402773285 succeeded. The retained expansion at research/validation_retained/20261213/expansion.zip matches the Data Quality ledger digest. Weather AI recorded source review at b5604d7. No independent sign-off inferred.
+- Expected result: Review B002 separately from missing historical issue timestamps under B001. Do not release derived advice, infer historical availability or change weights.
+- Last processed incoming ID: GPT-20261214-005.
