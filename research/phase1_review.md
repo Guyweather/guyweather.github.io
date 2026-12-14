@@ -42,3 +42,17 @@ Both builds also passed a prior 40-site capture locally. This optional capture i
 ## Independent review needed
 
 Shadow.predict receives chronologically ordered forecast rows, a UTC decision time and a variable. Supply trusted local model pins scoped to site, variable and nominal lead, and independent issuance receipts to Shadow. A receipt binds the exact record to prior review. Computing one locally proves no provenance. Test pins and receipts are synthetic. No production pins or receipts are distributed. The original paired archive cannot supply B001 evidence. Missing evidence or unavailable models withhold the candidate, retaining valid raw data separately. The public rolling feed and NOAA field input are distinct sources. No AI substitution in field calculations. Check source equivalence, leakage, site and lead skill, deployed browser behavior and independent water balances before release.
+
+## One-command offline check and site breakdown
+
+With the dependencies above, run from the repository root on Linux.
+
+```sh
+ARCHIVE=/absolute/path/weather-training-results.zip CHROME_BIN=/absolute/path/chromium bash research/check_phase1.sh
+```
+
+Omit ARCHIVE to skip only the expensive historical replay. The script explicitly reports the skip. It checks the retained [two-cycle archive](validation_retained/20261213/expansion.zip) against the SHA-256 recorded for [run 49054524986](https://github.com/Guyweather/guyweather.github.io/actions/runs/49054524986), then checks the 720 record pairs, regressions, both offline browser builds and field exports. With ARCHIVE set it reproduces and compares both CSVs byte for byte. See prior portability warning. Inspect any numerical differences before changing expectations.
+
+[Site results](phase1_site_errors.csv) contain one row per site, nominal previous-day lead, split and variable. Model columns are MAE, including the documented LSTM boundary fallback. The choice minimizes pooled validation MAE including raw GFS. Positive mae_reduction means lower error than raw GFS, in the variable's units. Each cell has 3,624 validation or 4,272 test hours. The held-out test period did not determine model choice.
+
+Temperature and humidity improved in all 42 site/lead combinations on both splits. The wind MLP improved in 42 validation and 40 test combinations. At Karasabai nominal days 5 and 6, test MAE increased by 0.0612 and 0.0102 km/h respectively. Retain raw wind there pending new evidence. Raw hourly rainfall had the lowest test MAE in all 42 combinations. No new model choice was fitted to these exceptions. These are descriptive differences against ERA5 without significance testing. The two-cycle archive does not establish issuance history for the training table. Independent validation is outstanding.

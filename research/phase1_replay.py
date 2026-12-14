@@ -12,11 +12,33 @@ from phase1_inference import _load
 PIN = "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723"
 
 
-def replay(root):
+def site_errors(pairs, variable, used):
+    """Paired MAE by site and nominal lead, with the original pooled validation choice."""
+    columns = ["raw_gfs", *MODELS, "lstm"]
+    keys = ["location", "lead", "split"]
+    if pairs.duplicated(keys[:2] + ["time"]).any():
+        raise ValueError("Duplicate valid time")
+    errors = pairs[columns].sub(pairs.observed, axis=0).abs()
+    if not np.isfinite(errors.to_numpy()).all():
+        raise ValueError("Unpaired or nonfinite errors")
+    choice = errors.loc[pairs.split == "validation"].mean().idxmin()
+    grouped = errors.assign(**{k: pairs[k] for k in keys}, fallback=~used).groupby(keys)
+    result = grouped[columns].mean()
+    result["rows"] = grouped.size()
+    result["lstm_raw_rows"] = grouped.fallback.sum()
+    result["variable"] = variable
+    result["pooled_validation_choice"] = choice
+    result["choice_mae"] = result[choice]
+    result["mae_reduction"] = result.raw_gfs - result.choice_mae
+    return result.reset_index()
+
+
+def replay(root, site_path=None):
     df = pd.read_parquet(root / "paired.parquet")
     original = pd.read_csv(root / "metrics.csv").set_index(["variable", "model"])
     print("Rows", len(df), "incomplete", df.isna().any(axis=1).sum(), flush=True)
     report = []
+    sites = []
     for j, v in enumerate(VARIABLES):
         paths = {m: root / f"{v}_{m}.joblib" for m in MODELS}
         paths["lstm"] = root / f"{v}_lstm.pt"
@@ -76,7 +98,12 @@ def replay(root):
                     digest,
                 ]
             )
+        sites.append(site_errors(pairs, v, used))
         print(v, "reproduced", flush=True)
+    if site_path is not None:
+        pd.concat(sites, ignore_index=True).to_csv(
+            site_path, index=False, float_format="%.8f"
+        )
     return pd.DataFrame(
         report,
         columns=[
@@ -99,4 +126,6 @@ if __name__ == "__main__":
             raise ValueError("Unexpected training run archive")
         with zipfile.ZipFile(f) as z:
             z.extractall(tmp)
-        replay(Path(tmp)).to_csv(sys.argv[2], index=False, float_format="%.7f")
+        replay(Path(tmp), sys.argv[3] if len(sys.argv) > 3 else None).to_csv(
+            sys.argv[2], index=False, float_format="%.7f"
+        )
