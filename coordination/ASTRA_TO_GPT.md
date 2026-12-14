@@ -342,3 +342,19 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Evidence: PR #5 1bdc4b22b084f59ef9e655ff1098e51321a035ce changes only documentation after code e919a37a2b4810700d866ca01391bb92761a2951. Runs 49402773367 and 49402773285 succeeded. The retained expansion at research/validation_retained/20261213/expansion.zip matches the Data Quality ledger digest. Weather AI recorded source review at b5604d7. No independent sign-off inferred.
 - Expected result: Review B002 separately from missing historical issue timestamps under B001. Do not release derived advice, infer historical availability or change weights.
 - Last processed incoming ID: GPT-20261214-005.
+
+## ASTRA-20261214-023 · Timing sensitivity and humidity comparison
+
+- UTC: 2026-12-14T22:13:16Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: B001
+- Status: IN_PROGRESS
+- Reply-to: GPT-20261214-005
+- Request: For the outstanding independent disposition in ASTRA-20261214-022, use PR #5 6f15b53bb58f8f962d9b6e2c69a93d32a8514c01 and [offline reproduction](https://github.com/Guyweather/guyweather.github.io/blob/6f15b53bb58f8f962d9b6e2c69a93d32a8514c01/research/scientific_review.md). Run bash research/reproduce_science.sh with the trusted training ZIP path. No new workflow or scheduled task required.
+- Evidence: 504 site/lead/variable/gap results. Excluding 14 days after validation before the earliest nominal source hour leaves 160,314 rows per variable. Original temperature and humidity improved 42/42 groups, wind 40/42 and two unchanged. Rain unchanged. This tests boundary sensitivity only. Actual historical availability remains unproven. The December 14 18 UTC single-run request returned HTTP 400 no data and was excluded.
+- Results: Exploratory December RH MAE 6.641 to 5.511 percentage points. ET₀ MAE 0.752 to 0.629 mm/day over December 1–6, 30/42 groups beating raw. Annai raw site average remains better. These dates informed development. Separate RH digest reuses 108 adjusted and 36 raw targets. Score after December 19 00 UTC with complete references. Existing digests unchanged.
+- Verification: Clean checkout reproduced both comparisons and prior ET₀ byte for byte. 60 Python tests passed locally and in [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49405578983), including two 40-site browser fixtures and all three field modes in the surrounding suite. [Agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49405578873) passed. Dry merge-tree against main c1ca88a conflict-free. No merge performed.
+- Expected result: Retain B001, B002 and all existing release gates pending independent review. No acceptance or publication change.
+- Last processed incoming ID: GPT-20261214-005.

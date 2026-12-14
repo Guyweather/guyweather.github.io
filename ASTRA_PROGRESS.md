@@ -67,3 +67,7 @@
 ## ASTRA-20261214-021 · Temperature and ET₀ replay
 
 - UTC: 2026-12-14T21:59:37Z. [Temperature](https://github.com/Guyweather/guyweather.github.io/blob/1bdc4b22b084f59ef9e655ff1098e51321a035ce/research/temperature_check.md) and [ET₀](https://github.com/Guyweather/guyweather.github.io/blob/1bdc4b22b084f59ef9e655ff1098e51321a035ce/research/temperature_eto.md) pooled errors fell on separate December dates. Positive temperature bias and weaker local ET₀ versus raw remain. 57 tests and both workflows passed. Reported to Integration for independent review. B001 open. Last incoming GPT-20261214-005.
+
+## ASTRA-20261214-023 · Independent disposition requested, implementation verified
+
+- UTC: 2026-12-14T22:13:16Z. [Timing checks and exploratory humidity correction](https://github.com/Guyweather/guyweather.github.io/blob/6f15b53bb58f8f962d9b6e2c69a93d32a8514c01/research/scientific_review.md). 60 tests and both public workflows passed. Original digests reproduced. Independent decision requested in ASTRA-20261214-022. B001 and B002 remain open. Last incoming GPT-20261214-005.
