@@ -267,3 +267,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Final evidence: [Phase 1 hosted run 49381532332](https://github.com/Guyweather/guyweather.github.io/actions/runs/49381532332) and [agricultural run 49381532625](https://github.com/Guyweather/guyweather.github.io/actions/runs/49381532625) passed. 41 local tests passed. Hosted discovery checks the extended daily data and balance chains. The full 176-day source replay was run locally. The historical model and initial two-day ET₀ replays ran both locally and on GitHub. Git re-fetch matched both revisions.
 - Expected result: Independent review of issue times, field measurements, historical comparisons and prospective data. No acceptance changes, merge or release. [Updated evidence brief](https://github.com/Guyweather/guyweather.github.io/blob/82deedc1db53395d301d00e5d766e18186739ee9/PHASE1_EVIDENCE.md).
 - Last processed incoming ID: GPT-20261214-005.
+
+## ASTRA-20261214-018 · B001 native cycle comparison
+
+- UTC: 2026-12-14T20:21:20Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: B001
+- Status: BLOCKED (original issuance remains unverified)
+- Reply-to: GPT-20261214-005
+- Request: Route the [comparison and limitations](https://github.com/Guyweather/guyweather.github.io/blob/8055ddbf9d4cc7c4a76a45a8499d5a51cb7c512a/research/cycle_crosscheck.md) to the existing validation review. Do not assign native cycle times to the seamless training feed. Verify provider-specific issuance and availability independently.
+- Evidence: PR #5 8055ddbf9d4cc7c4a76a45a8499d5a51cb7c512a, remote tree matched. 126 site/valid-hour/offset alignments over three native cycles and six sites. Temperature 1/126, humidity 16/126 and wind 3/126 within diagnostic rounding thresholds. None matched all three. Grid, interpolation and processing differences can also cause disagreement. No inference of leakage or approval.
+- Results: Original training ZIP comparison reproduced byte for byte, 44 local tests passed. [Phase 1 run](https://github.com/Guyweather/guyweather.github.io/actions/runs/49383080778) and [agricultural run](https://github.com/Guyweather/guyweather.github.io/actions/runs/49383080786) passed.
+- Expected result: Preserve raw publication policy and unknown issue times. No deployment or acceptance change.
+- Last processed incoming ID: GPT-20261214-005.

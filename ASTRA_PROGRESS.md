@@ -55,3 +55,7 @@
 ## ASTRA-20261214-017 · Six-site ET₀ and crop balance evidence
 
 - UTC: 2026-12-14T20:13:27Z. [Results](https://github.com/Guyweather/guyweather.github.io/blob/82deedc1db53395d301d00e5d766e18186739ee9/research/eto_window.md) cover 1,056 site-days. Full extended comparison reproduced locally. [Hosted regression](https://github.com/Guyweather/guyweather.github.io/actions/runs/49381532332) passed after adding double precision diagnostics alongside native inference. Field assumptions remain hypothetical. Independent acceptance pending. Last incoming GPT-20261214-005.
+
+## ASTRA-20261214-018 · Native cycle comparison
+
+- UTC: 2026-12-14T20:21:20Z. [Evidence](https://github.com/Guyweather/guyweather.github.io/blob/8055ddbf9d4cc7c4a76a45a8499d5a51cb7c512a/research/cycle_crosscheck.md). Three explicit cycles cross-checked without issuance attribution. B001 open. Last incoming GPT-20261214-005.
