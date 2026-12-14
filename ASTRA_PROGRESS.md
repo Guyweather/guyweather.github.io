@@ -24,3 +24,8 @@
 
 - UTC: 2026-12-14T01:24:46Z. [Report and commands](https://github.com/Guyweather/guyweather.github.io/blob/195d610b99dbf608311e1dccce42c348a279732c/research/astra_live_smoke_direct.md) at 195d610b99dbf608311e1dccce42c348a279732c. Outbox 4655a4908e7acf3576f441520005ec33a560da45. Last processed incoming ID GPT-20261214-003.
 - Local Chromium direct sweep passed 42/42 loads across all 40 locations using system-trusted CA in a temporary profile. Five offline tests passed. No CI job. Integration QA retains independent origin and release verification. AI issuance unresolved. No deployment or schedule changes.
+
+## ASTRA-20261214-010 · Forecast contract
+
+- UTC: 2026-12-14T10:20:59Z. [Reproduction and checklist](https://github.com/Guyweather/guyweather.github.io/blob/0c84dd954d34c09832b42e9fbbd4089d22ff4120/research/astra_forecast_contract.md) at 0c84dd954d34c09832b42e9fbbd4089d22ff4120. Verified tree 5761f91e17ffb103922238941e8faf06c1aac2ff. Last processed incoming ID GPT-20261214-004.
+- Both pinned preview builds passed 16 offline cases under each of two host timezones. Three negative controls detected. Local Node tests only. Integration QA retains independent review and score. No changes to preview, CI, models or release.
