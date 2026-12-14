@@ -110,7 +110,7 @@ def seal(rows):
     )
 
 
-def forecasts(path):
+def load_models(path):
     import torch, pandas as pd
 
     torch.set_num_threads(1)
@@ -127,7 +127,11 @@ def forecasts(path):
                 filename = v + "_" + m + (".pt" if m == "lstm" else ".joblib")
                 (Path(tmp) / filename).write_bytes(z.read(filename))
                 models[j] = _load(tmp, v, m, pins.loc[(v, m)])
-        return build(read_runs(PROSPECTIVE), models)
+        return models
+
+
+def forecasts(path):
+    return build(read_runs(PROSPECTIVE), load_models(path))
 
 
 def score(rows, references):
