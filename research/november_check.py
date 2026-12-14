@@ -17,7 +17,13 @@ LABELS = [t.strftime("%Y-%m-%dT%H:%M") for t in HOURS]
 
 def batch(record, model, control=False):
     start = START - 120 * HOUR if control else START
-    labels = [(start + i * HOUR).strftime("%Y-%m-%dT%H:%M") for i in range(120)]
+    return validated_batch(record, model, start, 120)
+
+
+def validated_batch(record, model, start, count):
+    if model not in ("era5", "gfs_seamless"):
+        raise ValueError("Unknown model")
+    labels = [(start + i * HOUR).strftime("%Y-%m-%dT%H:%M") for i in range(count)]
     era = model == "era5"
     host = (
         "archive-api.open-meteo.com/v1/archive"
@@ -42,7 +48,7 @@ def batch(record, model, control=False):
                 timezone="GMT",
                 wind_speed_unit="kmh",
                 start_date=str(start.date()),
-                end_date=str((start + 119 * HOUR).date()),
+                end_date=str((start + (count - 1) * HOUR).date()),
             )
         )
     )
@@ -65,7 +71,7 @@ def batch(record, model, control=False):
             raise ValueError("Site, units or time mismatch")
         for key in units:
             vals = x["hourly"][key]
-            if len(vals) != 120 or any(
+            if len(vals) != count or any(
                 type(v) not in (int, float) or not math.isfinite(v) for v in vals
             ):
                 raise ValueError("Invalid series")
