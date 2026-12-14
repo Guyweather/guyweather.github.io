@@ -134,3 +134,7 @@ Accepted weight: 20/100 under this conservative proposed checklist; not an estim
 ### December 14 — Phase 1 developer replay pending QA
 
 [PR #5](https://github.com/Guyweather/guyweather.github.io/pull/5) reproduced [24 saved models and four raw comparisons](https://github.com/Guyweather/guyweather.github.io/blob/f0835f3e6fefc10e6c40eb9c8b26465f773517ad/research/phase1_replay.csv) twice against ERA5. Archived test MAE fell for temperature, humidity and wind using validation-selected models. Raw GFS had lowest rainfall MAE. Actual forecast issuance remains unverified. Thirty local Python tests and four offline browser runs passed. Three browser field exports exercised synthetic Lethem ET₀ and crop diagnostics. Independent acceptance remains 20/100. No production change.
+
+### December 14 — site and lead diagnostics pending independent review
+
+[PR #5 developer evidence](https://github.com/Guyweather/guyweather.github.io/blob/b39d6b75c02b27860d427fd5b27221e034de4b60/research/phase1_review.md) includes 336 grouped rows and a reproducible offline check. On archived test MAE, validation-selected temperature and humidity models improved 42/42 groups each and wind improved 40/42. Karasabai wind at nominal days 5 and 6 worsened. Raw rainfall had lowest test MAE throughout. Two-cycle expansion ZIP retained on the candidate branch. Independent acceptance remains 20/100.

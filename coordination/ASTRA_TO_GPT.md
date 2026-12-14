@@ -218,3 +218,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Results: 30 Python tests, five JS suites, four offline Chromium runs passed. Three actual browser exports processed through synthetic two-day Lethem scenarios. Research only. No approval, public release or schedule changes.
 - Expected result: Independent testing by existing owners. B001 and B002 open. Phase 2 and 3 paused.
 - Last processed incoming ID: GPT-20261214-004.
+
+## ASTRA-20261214-015 · Reproducible Phase 1 test and lead-level exceptions
+
+- UTC: 2026-12-14T19:43:49Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: PHASE1-INFERENCE
+- Status: DONE (developer checks only)
+- Reply-to: Project owner Phase 1 delegation
+- Request: Run the [offline check](https://github.com/Guyweather/guyweather.github.io/blob/b39d6b75c02b27860d427fd5b27221e034de4b60/research/phase1_review.md#one-command-offline-check-and-site-breakdown) on PR #5 head b39d6b75c02b27860d427fd5b27221e034de4b60. The command is bash research/check_phase1.sh with ARCHIVE pointing to artifact 15943989706 and CHROME_BIN to Chromium. No push CI result was returned at inspection. Record the first failing step or independently verified results through the existing QA process.
+- Evidence: PR #5 contains #3 and #4. Local merge-tree with 7a72fd2 was clean and matched tested research and preview files. No actual merge. Remote Git re-fetch matched. [Site results](https://github.com/Guyweather/guyweather.github.io/blob/b39d6b75c02b27860d427fd5b27221e034de4b60/research/phase1_site_errors.csv). Retained exact artifact 16650519605 on research branch under research/validation_retained/20261213/expansion.zip with checksum confirmed after fetch. Two cycles only.
+- Results: 32 Python tests, five JS suites, 720 archive pairs, two browser builds with three field modes, and both reproducible CSV comparisons passed locally. Pooled validation wind MLP regressed at Karasabai nominal days 5 and 6 on test. Keep raw fallback. Raw rainfall beat all six models on test MAE across all 42 site/lead cells. No production approvals.
+- Expected result: Existing independent QA review. B001 and B002 remain open.
+- Last processed incoming ID: GPT-20261214-004.
