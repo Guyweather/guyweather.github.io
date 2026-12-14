@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Guyana Weather with AI</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef5f4;
+      color: #17343d;
+      font: 16px system-ui;
+    }
+    main {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 14px;
+    }
+    header {
+      background: #103d46;
+      color: white;
+      padding: 28px;
+      border-radius: 18px;
+    }
+    h1 {
+      margin: 0;
+    }
+    section {
+      background: white;
+      padding: 20px;
+      border-radius: 18px;
+      margin-top: 12px;
+    }
+    select,
+    button {
+      font: inherit;
+      padding: 12px;
+      border: 1px solid #a8c5c5;
+      border-radius: 9px;
+    }
+    select {
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+      background: #fff;
+      color: #103d46;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 16px 0;
+    }
+    .choices button {
+      padding: 10px 2px;
+      font-size: clamp(11px, 2vw, 16px);
+    }
+    .choices b {
+      display: block;
+      font-size: 28px;
+    }
+    .active {
+      background: #d4efea;
+      border: 2px solid #17676a;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 10px;
+      text-align: right;
+      border-bottom: 1px solid #ddd;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    small {
+      color: #52666b;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+    }
+    a {
+      color: #17676a;
+    }
+    #inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input,
+    select {
+      font: inherit;
+      width: 100%;
+      padding: 12px;
+      background: white;
+      border: 1px solid #7b9997;
+      border-radius: 9px;
+      color: inherit;
+      margin-top: 6px;
+    }
+    [aria-invalid="true"] {
+      border: 2px solid #b13e25;
+    }
+    button:hover {
+      background: #e4f4ef;
+    }
+    form button,
+    #refresh {
+      background: #146560;
+      color: white;
+    }
+    form button:hover,
+    #refresh:hover {
+      background: #103d46;
+    }
+    h1 {
+      font-size: clamp(24px, 5vw, 38px);
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      margin: 6px 0 14px;
+    }
+    body {
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(120deg, #0d3340, #12605d);
+    }
+    main {
+      margin: 0 auto;
+    }
+    #farm small {
+      display: block;
+      margin: 12px 0;
+    }
+    @media (max-width: 500px) {
+      section,
+      header {
+        padding: 14px;
+      }
+      main {
+        padding: 9px;
+      }
+      .choices {
+        grid-template-columns: 1fr 1fr;
+      }
+      .choices button {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Guyana Weather with AI</h1>
+      <p>40 locations · 10 regions · 10-day outlook</p>
+      <small style="color: #c7e6e3"
+        >GFS forecast · Local AI corrections are off pending validation</small
+      >
+    </header>
+    <section>
+      <label for="place">Choose your location</label
+      ><select id="place"></select>
+      <div class="choices" id="choices"></div>
+      <button id="refresh">Refresh forecast</button>
+      <p id="status" role="status">Loading…</p>
+      <div id="result" hidden>
+        <label for="day">Forecast date (Guyana time)</label
+        ><select id="day"></select>
+        <h2 id="heading"></h2>
+        <div id="summary"></div>
+        <div id="chart"></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Local time</th>
+                <th>🌡️ °C</th>
+                <th>🌧️ mm / 3h</th>
+                <th>💨 km/h</th>
+                <th>💧 %</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section>
+      <small>REGION 9 &nbsp; / &nbsp; RESEARCH PREVIEW</small>
+      <h2>Irrigation planner</h2>
+      <p id="coverage"></p>
+      <form id="farm" hidden novalidate>
+        <label
+          >Input level<select id="mode">
+            <option value="baseline">Baseline</option>
+            <option value="accurate">Accurate (Advanced)</option>
+            <option value="enhanced">Enhanced</option>
+          </select></label
+        >
+        <small
+          >Use fractions for efficiency and soil water content. For example,
+          enter 0.8 for 80% efficiency. Changing location clears the
+          form.</small
+        >
+        <div id="inputs"></div>
+        <button>Check field inputs</button>
+        <p id="feedback" role="status"></p>
+      </form>
+      <small
+        >Input checks only. Reference evapotranspiration (ET₀), watering amounts
+        and dates are withheld pending validation.</small
+      >
+    </section>
+    <section>
+      <small
+        >Data: <a href="https://open-meteo.com/">Open-Meteo</a>, NOAA GFS model,
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        Non-commercial API limits apply. Temperature, wind and humidity are
+        sampled at the displayed time; precipitation is summed over the
+        preceding three hours. Coordinates are approximate. Forecasts are not
+        observations or official warnings. Missing values appear as
+        dashes.</small
+      >
+    </section>
+  </main>
+  <script>
+    const locations = [
+      {
+        name: "Mabaruma",
+        region: "Region 1 \u2014 Barima-Waini",
+        lat: 8.2,
+        lon: -59.78,
+      },
+      {
+        name: "Moruca",
+        region: "Region 1 \u2014 Barima-Waini",
+        lat: 7.65,
+        lon: -58.95,
+      },
+      {
+        name: "Port Kaituma",
+        region: "Region 1 \u2014 Barima-Waini",
+        lat: 7.73,
+        lon: -59.88,
+      },
+      {
+        name: "Adventure",
+        region: "Region 2 \u2014 Pomeroon-Supenaam",
+        lat: 7.03,
+        lon: -58.49,
+      },
+      {
+        name: "Anna Regina",
+        region: "Region 2 \u2014 Pomeroon-Supenaam",
+        lat: 7.27,
+        lon: -58.48,
+      },
+      {
+        name: "Charity",
+        region: "Region 2 \u2014 Pomeroon-Supenaam",
+        lat: 7.4,
+        lon: -58.6,
+      },
+      {
+        name: "Suddie",
+        region: "Region 2 \u2014 Pomeroon-Supenaam",
+        lat: 7.12,
+        lon: -58.48,
+      },
+      {
+        name: "Leonora",
+        region: "Region 3 \u2014 Essequibo Islands-West Demerara",
+        lat: 6.86,
+        lon: -58.31,
+      },
+      {
+        name: "Parika",
+        region: "Region 3 \u2014 Essequibo Islands-West Demerara",
+        lat: 6.87,
+        lon: -58.43,
+      },
+      {
+        name: "Vreed-en-Hoop",
+        region: "Region 3 \u2014 Essequibo Islands-West Demerara",
+        lat: 6.807,
+        lon: -58.195,
+      },
+      {
+        name: "Wales",
+        region: "Region 3 \u2014 Essequibo Islands-West Demerara",
+        lat: 6.68,
+        lon: -58.22,
+      },
+      {
+        name: "Buxton",
+        region: "Region 4 \u2014 Demerara-Mahaica",
+        lat: 6.79,
+        lon: -58.05,
+      },
+      {
+        name: "Georgetown",
+        region: "Region 4 \u2014 Demerara-Mahaica",
+        lat: 6.8013,
+        lon: -58.1551,
+      },
+      {
+        name: "Mahaica",
+        region: "Region 4 \u2014 Demerara-Mahaica",
+        lat: 6.69,
+        lon: -57.92,
+      },
+      {
+        name: "Timehri",
+        region: "Region 4 \u2014 Demerara-Mahaica",
+        lat: 6.5,
+        lon: -58.25,
+      },
+      {
+        name: "Fort Wellington",
+        region: "Region 5 \u2014 Mahaica-Berbice",
+        lat: 6.4,
+        lon: -57.6,
+      },
+      {
+        name: "Mahaicony",
+        region: "Region 5 \u2014 Mahaica-Berbice",
+        lat: 6.55,
+        lon: -57.8,
+      },
+      {
+        name: "Rosignol",
+        region: "Region 5 \u2014 Mahaica-Berbice",
+        lat: 6.27,
+        lon: -57.54,
+      },
+      {
+        name: "Black Bush Polder",
+        region: "Region 6 \u2014 East Berbice-Corentyne",
+        lat: 6.1,
+        lon: -57.24,
+      },
+      {
+        name: "Corriverton",
+        region: "Region 6 \u2014 East Berbice-Corentyne",
+        lat: 5.88,
+        lon: -57.17,
+      },
+      {
+        name: "New Amsterdam",
+        region: "Region 6 \u2014 East Berbice-Corentyne",
+        lat: 6.25,
+        lon: -57.52,
+      },
+      {
+        name: "Rose Hall",
+        region: "Region 6 \u2014 East Berbice-Corentyne",
+        lat: 6.27,
+        lon: -57.35,
+      },
+      {
+        name: "Skeldon",
+        region: "Region 6 \u2014 East Berbice-Corentyne",
+        lat: 5.88,
+        lon: -57.13,
+      },
+      {
+        name: "Bartica",
+        region: "Region 7 \u2014 Cuyuni-Mazaruni",
+        lat: 6.4,
+        lon: -58.62,
+      },
+      {
+        name: "Imbaimadai",
+        region: "Region 7 \u2014 Cuyuni-Mazaruni",
+        lat: 5.71,
+        lon: -60.29,
+      },
+      {
+        name: "Issano",
+        region: "Region 7 \u2014 Cuyuni-Mazaruni",
+        lat: 6.13,
+        lon: -59.66,
+      },
+      {
+        name: "Kamarang",
+        region: "Region 7 \u2014 Cuyuni-Mazaruni",
+        lat: 5.87,
+        lon: -60.62,
+      },
+      {
+        name: "Kato",
+        region: "Region 8 \u2014 Potaro-Siparuni",
+        lat: 4.66,
+        lon: -59.83,
+      },
+      {
+        name: "Mahdia",
+        region: "Region 8 \u2014 Potaro-Siparuni",
+        lat: 5.27,
+        lon: -59.15,
+      },
+      {
+        name: "Orinduik",
+        region: "Region 8 \u2014 Potaro-Siparuni",
+        lat: 4.72,
+        lon: -60.04,
+      },
+      {
+        name: "Paramakatoi",
+        region: "Region 8 \u2014 Potaro-Siparuni",
+        lat: 4.7,
+        lon: -59.71,
+      },
+      {
+        name: "Aishalton",
+        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
+        lat: 2.53,
+        lon: -59.32,
+      },
+      {
+        name: "Annai",
+        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
+        lat: 3.95,
+        lon: -59.13,
+      },
+      {
+        name: "Karasabai",
+        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
+        lat: 4.03,
+        lon: -59.53,
+      },
+      {
+        name: "Lethem",
+        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
+        lat: 3.38,
+        lon: -59.8,
+      },
+      {
+        name: "Rupunau",
+        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
+        lat: 2.85,
+        lon: -59.25,
+      },
+      {
+        name: "Surama",
+        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
+        lat: 4.13,
+        lon: -59.06,
+      },
+      {
+        name: "Ituni",
+        region: "Region 10 \u2014 Upper Demerara-Berbice",
+        lat: 5.55,
+        lon: -58.25,
+      },
+      {
+        name: "Kwakwani",
+        region: "Region 10 \u2014 Upper Demerara-Berbice",
+        lat: 5.28,
+        lon: -58.05,
+      },
+      {
+        name: "Linden",
+        region: "Region 10 \u2014 Upper Demerara-Berbice",
+        lat: 6.0,
+        lon: -58.3,
+      },
+    ];
+    const $ = (id) => document.getElementById(id);
+    const vars = [
+      ["🌡️", "Temperature", "°C", "temperature_2m"],
+      ["🌧️", "Rainfall", "mm", "precipitation"],
+      ["💨", "Wind", "km/h", "wind_speed_10m"],
+      ["💧", "Humidity", "%", "relative_humidity_2m"],
+    ];
+    let selected = 0,
+      data = [],
+      seq = 0;
+    for (const region of new Set(locations.map((x) => x.region))) {
+      const g = document.createElement("optgroup");
+      g.label = region;
+      locations.forEach((x, i) => {
+        if (x.region === region) g.append(new Option(x.name, i));
+      });
+      $("place").append(g);
+    }
+    $("place").value = locations.findIndex((x) => x.name === "Georgetown");
+    vars.forEach((v, i) => {
+      const b = document.createElement("button");
+      b.innerHTML = `<b>${v[0]}</b>${v[1]}`;
+      b.onclick = () => {
+        selected = i;
+        render();
+      };
+      $("choices").append(b);
+    });
+    function render() {
+      [...$("choices").children].forEach((b, i) => {
+        b.classList.toggle("active", i === selected);
+        b.setAttribute("aria-pressed", i === selected);
+      });
+      if (!data.length) return;
+      const rows = data.filter((r) => r.t.slice(0, 10) === $("day").value);
+      const v = vars[selected];
+      $("heading").textContent = v[0] + " " + v[1];
+      const fmt = (x) => (Number.isFinite(x) ? x.toFixed(1) : "—");
+      $("rows").innerHTML = rows
+        .map(
+          (r) =>
+            `<tr><td>${r.t.slice(11)}</td>${r.values.map((x) => `<td>${fmt(x)}</td>`).join("")}</tr>`,
+        )
+        .join("");
+      const vals = rows.map((r) => r.values[selected]).filter(Number.isFinite);
+      $("summary").textContent = vals.length
+        ? `Displayed samples: ${fmt(Math.min(...vals))}–${fmt(Math.max(...vals))} ${v[2]}`
+        : "No values available";
+      const max = Math.max(1, ...vals),
+        min = selected === 1 ? 0 : Math.min(0, ...vals);
+      $("chart").innerHTML =
+        '<svg viewBox="0 0 640 180" role="img" aria-label="Selected forecast chart">' +
+        rows
+          .map((r, i) => {
+            const x = r.values[selected];
+            if (!Number.isFinite(x)) return "";
+            const h = (120 * (x - min)) / (max - min || 1);
+            return `<rect x="${20 + i * 77}" y="${145 - h}" width="48" height="${h}" fill="#177b78"/><text x="${44 + i * 77}" y="${140 - h}" text-anchor="middle" font-size="12">${fmt(x)}</text><text x="${44 + i * 77}" y="165" text-anchor="middle" font-size="12">${r.t.slice(11)}</text>`;
+          })
+          .join("") +
+        "</svg>";
+    }
+    async function load() {
+      const token = ++seq;
+      data = [];
+      $("result").hidden = true;
+      for (const id of ["day", "rows", "chart", "summary", "heading"])
+        $(id).replaceChildren();
+      $("status").textContent = "Retrieving numerical forecasts…";
+      const l = locations[+$("place").value];
+      const q = new URLSearchParams({
+        latitude: l.lat,
+        longitude: l.lon,
+        hourly: vars.map((v) => v[3]).join(","),
+        models: "gfs_seamless",
+        timezone: "America/Guyana",
+        forecast_days: 10,
+        past_days: 1,
+        wind_speed_unit: "kmh",
+      });
+      try {
+        const res = await fetch("https://api.open-meteo.com/v1/forecast?" + q, {
+          cache: "no-store",
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!res.ok) throw Error("HTTP " + res.status);
+        const j = await res.json(),
+          h = j.hourly;
+        if (
+          !h ||
+          j.utc_offset_seconds !== -14400 ||
+          !Array.isArray(h.time) ||
+          vars.some(
+            (v) => !Array.isArray(h[v[3]]) || h[v[3]].length !== h.time.length,
+          )
+        )
+          throw Error("Unexpected hourly format");
+        const units = ["°C", "mm", "km/h", "%"];
+        if (vars.some((v, i) => j.hourly_units?.[v[3]] !== units[i]))
+          throw Error("Unexpected units");
+        for (const [i, t] of h.time.entries()) {
+          const stamp = Date.parse(t + "Z");
+          if (
+            !Number.isFinite(stamp) ||
+            new Date(stamp).toISOString().slice(0, 16) !== t ||
+            !t.endsWith(":00") ||
+            (i && stamp - Date.parse(h.time[i - 1] + "Z") !== 3600000)
+          )
+            throw Error("Hourly timestamps are incomplete");
+        }
+        const today = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "America/Guyana",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).formatToParts(new Date());
+        const date = ["year", "month", "day"]
+          .map((k) => today.find((p) => p.type === k).value)
+          .join("-");
+        // Require the exact request window, including two hours after the last sample.
+        const start = h.time.indexOf(date + "T00:00");
+        if (h.time.length && h.time.at(-1).slice(0, 10) < date)
+          throw Error("Outdated forecast dates");
+        if (start > 24) throw Error("Outdated forecast dates");
+        if (start !== 24 || h.time.length !== 264)
+          throw Error("Incomplete forecast window");
+        const next = h.time.flatMap((t, i) => {
+          if (t.slice(0, 10) < date || +t.slice(11, 13) % 3 || i < 2) return [];
+          const rain = h.precipitation.slice(i - 2, i + 1);
+          return [
+            {
+              t,
+              values: [
+                h.temperature_2m[i],
+                rain.every((x) => Number.isFinite(x) && x >= 0)
+                  ? rain.reduce((a, b) => a + b, 0)
+                  : null,
+                h.wind_speed_10m[i],
+                h.relative_humidity_2m[i],
+              ],
+            },
+          ];
+        });
+        if (token !== seq) return;
+        if (
+          next.length !== 80 ||
+          next[0].t !== date + "T00:00" ||
+          !next.some((r) => r.values.some(Number.isFinite))
+        )
+          throw Error("No forecast records");
+        data = next;
+        $("day").replaceChildren(
+          ...[...new Set(data.map((r) => r.t.slice(0, 10)))].map(
+            (t) => new Option(t, t),
+          ),
+        );
+        $("result").hidden = false;
+        $("status").textContent =
+          l.name +
+          " · Retrieved " +
+          new Date().toLocaleString("en-GB", { timeZone: "America/Guyana" }) +
+          " (Guyana time)" +
+          (next.some((r) => r.values.some((x) => !Number.isFinite(x)))
+            ? " · Partial forecast. Missing values appear as dashes."
+            : "");
+        render();
+      } catch (e) {
+        if (token === seq)
+          $("status").textContent =
+            "Forecast unavailable: " +
+            e.message +
+            ". Use Refresh forecast to retry. No simulated values are shown.";
+      }
+    }
+    $("place").onchange = load;
+    $("refresh").onclick = load;
+    $("day").onchange = render;
+    render();
+    load();
+  </script>
+  <script type="module">
+const REGION9 = Object.freeze(['Aishalton','Annai','Karasabai','Lethem','Rupunau','Surama']);
+function eligible(row, approvals) {
+ if (!row || row.variable==='precipitation' || !REGION9.includes(row.location)) return false;
+ const units={temperature_2m:'°C',precipitation:'mm',relative_humidity_2m:'%',wind_speed_10m:'km/h'};
+ if (!Object.hasOwn(units,row.variable) || row.unit!==units[row.variable]) return false;
+ if (!Number.isInteger(row.lead_day)||row.lead_day<1||row.lead_day>7||!Number.isFinite(row.value)) return false;
+ if (row.variable!=='temperature_2m'&&row.value<0 || row.variable==='relative_humidity_2m'&&row.value>100) return false;
+ const utcHour = t => typeof t==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:00:00(?:\.000)?Z$/.test(t) &&
+   Number.isFinite(Date.parse(t)) && new Date(t).toISOString()===t.replace(/(?:\.000)?Z$/,'.000Z');
+ if (!utcHour(row.issued_at)||!utcHour(row.valid_at)) return false;
+ const hours=(Date.parse(row.valid_at)-Date.parse(row.issued_at))/3600000;
+ if (!Number.isFinite(hours)||hours<=0||Math.ceil(hours/24)!==row.lead_day) return false;
+ if (typeof row.model_version!=='string'||!row.model_version.trim()) return false;
+ return Array.isArray(approvals)&&approvals.some(a=>a&&a.location===row.location&&a.variable===row.variable&&a.lead_day===row.lead_day&&a.model_version===row.model_version&&a.approved===true&&typeof a.evidence==='string'&&a.evidence.trim().length>0);
+}
+function publication(raw,derived,approvals=[]) {const candidates=Array.isArray(derived)?derived.filter(r=>eligible(r,approvals)):[]; const key=r=>JSON.stringify([r.location,r.variable,Date.parse(r.issued_at),Date.parse(r.valid_at)]); const counts=new Map(); for(const r of candidates) counts.set(key(r),(counts.get(key(r))||0)+1); return {raw,derived:candidates.filter(r=>counts.get(key(r))===1)};}
+
+const supportedSites=['Aishalton','Annai','Karasabai','Lethem','Rupunau','Surama'];
+const textures=['sand','loamy sand','sandy loam','loam','silt loam','silt','sandy clay loam','clay loam','silty clay loam','sandy clay','silty clay','clay'];
+function validateIrrigationInputs(x) {
+ const errors=[];
+ if(!x || typeof x!=='object') return ['input required'];
+ const number=(k,min,max,strict=false)=>{if(!Number.isFinite(x[k]) || (strict?x[k]<=min:x[k]<min)||x[k]>max) errors.push(k);};
+ if(!['baseline','accurate','enhanced'].includes(x.mode)) errors.push('mode');
+ if(!supportedSites.includes(x.location)) errors.push('location');
+ if(typeof x.crop_id!=='string'||!x.crop_id.trim()) errors.push('crop_id');
+ const date=x.planting_date;
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date) errors.push('planting_date');
+ number('area_ha',0,Infinity,true); number('efficiency_fraction',0,1,true);
+ if(!Number.isFinite(10000/x.efficiency_fraction)||!Number.isFinite(x.area_ha*10000/x.efficiency_fraction)) errors.push('area/efficiency conversion overflow');
+ if(x.mode==='accurate'||x.mode==='enhanced') {
+  if(!textures.includes(x.texture)) errors.push('texture');
+  for(const k of ['field_capacity','wilting_point','current_moisture']) number(k,0,1);
+  if(!(x.field_capacity>x.wilting_point)) errors.push('field_capacity > wilting_point');
+  number('conductivity_mm_h',0,Infinity); number('infiltration_mm_h',0,Infinity); number('soil_depth_m',0,Infinity,true); number('slope_percent',0,Infinity);
+  if(typeof x.groundwater_relevant!=='boolean') errors.push('groundwater_relevant');
+  if(x.groundwater_relevant===true) number('groundwater_depth_m',0,Infinity);
+ }
+ if(x.mode==='enhanced') {
+  number('bulk_density_g_cm3',0,Infinity,true); number('porosity',0,1,true); number('organic_matter_fraction',0,1);
+  if(x.porosity<x.field_capacity||x.porosity<x.current_moisture) errors.push('porosity below water content');
+ }
+ return errors;
+}
+
+// Staged form schema and parser; no operational advisory or fixture publication.
+const base=['location','crop_id','planting_date','area_ha','efficiency_fraction'];
+const soil=['texture','field_capacity','wilting_point','current_moisture','conductivity_mm_h','infiltration_mm_h','soil_depth_m','slope_percent','groundwater_relevant'];
+const enhanced=['bulk_density_g_cm3','porosity','organic_matter_fraction'];
+function fields(mode, groundwater=false){
+ if(!['baseline','accurate','enhanced'].includes(mode)) throw Error('Invalid mode');
+ return [...base,...(mode==='baseline'?[]:[...soil,...(groundwater?['groundwater_depth_m']:[])]),...(mode==='enhanced'?enhanced:[])];
+}
+function parseForm(mode, values){
+ const relevant=values.groundwater_relevant==='true';
+ const out={mode};
+ for(const key of fields(mode,relevant)){
+ const v=values[key];
+ if(key==='groundwater_relevant'){if(v==='true'||v==='false')out[key]=relevant;}
+ else if(['location','crop_id','planting_date','texture'].includes(key))out[key]=v;
+ else if(typeof v==='string'&&v.trim()!=='')out[key]=Number(v);
+ }
+ return out;
+}
+
+
+
+
+
+const labels = {
+  crop_id: "Crop",
+  planting_date: "Planting date",
+  area_ha: "Area (ha)",
+  efficiency_fraction: "Irrigation efficiency (0–1)",
+  texture: "Soil texture",
+  field_capacity: "Field capacity (m³/m³)",
+  wilting_point: "Wilting point (m³/m³)",
+  current_moisture: "Current moisture (m³/m³)",
+  conductivity_mm_h: "Hydraulic conductivity (mm/h)",
+  infiltration_mm_h: "Infiltration rate (mm/h)",
+  soil_depth_m: "Soil depth (m)",
+  slope_percent: "Slope (%)",
+  groundwater_relevant: "Does groundwater affect the root zone?",
+  groundwater_depth_m: "Depth to groundwater (m)",
+  bulk_density_g_cm3: "Bulk density (g/cm³)",
+  porosity: "Porosity (0–1)",
+  organic_matter_fraction: "Organic matter (0–1)",
+};
+const options = {
+  crop_id: {
+    cassava_first_year: "Cassava · first year",
+    field_maize: "Field maize",
+    tomato: "Tomato",
+    cabbage: "Cabbage",
+  },
+  groundwater_relevant: { true: "Yes", false: "No" },
+  texture: Object.fromEntries(textures.map((v) => [v, v])),
+};
+const form = $("farm"),
+  mode = $("mode"),
+  message = $("feedback");
+for (const [k, title] of Object.entries(labels)) {
+  const label = document.createElement("label");
+  label.textContent = title;
+  const el = document.createElement(options[k] ? "select" : "input");
+  el.name = k;
+  if (options[k]) {
+    el.add(new Option("Choose…", ""));
+    for (const [v, t] of Object.entries(options[k])) el.add(new Option(t, v));
+  } else {
+    el.type = k === "planting_date" ? "date" : "number";
+    el.step = "any";
+  }
+  label.append(el);
+  $("inputs").append(label);
+}
+function syncFields() {
+  const active = fields(
+    mode.value,
+    form.elements.groundwater_relevant.value === "true",
+  );
+  for (const k of Object.keys(labels)) {
+    const el = form.elements[k];
+    el.parentElement.hidden = el.disabled = !active.includes(k);
+    el.removeAttribute("aria-invalid");
+  }
+  message.textContent = "";
+}
+function changePlace() {
+  const name = locations[+$("place").value].name;
+  form.reset();
+  form.hidden = !REGION9.includes(name);
+  $("coverage").textContent = form.hidden
+    ? "Field input checks are available for Aishalton, Annai, Karasabai, Lethem, Rupunau and Surama."
+    : "Check your field data for " + name + ". Inputs stay on this device.";
+  syncFields();
+}
+form.oninput = syncFields;
+form.onsubmit = (e) => {
+  e.preventDefault();
+  const input = parseForm(mode.value, {
+    ...Object.fromEntries(new FormData(form)),
+    location: locations[+$("place").value].name,
+  });
+  const errors = validateIrrigationInputs(input);
+  for (const key of errors)
+    form.elements[key]?.setAttribute("aria-invalid", "true");
+  message.textContent = errors.length
+    ? "Check " +
+      errors.map((k) => labels[k] || k.replaceAll("_", " ")).join(", ") +
+      "."
+    : "Input checks passed. No irrigation schedule has been issued.";
+};
+$("place").addEventListener("change", changePlace);
+changePlace();
+
+</script>
+</html>

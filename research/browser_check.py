@@ -1,0 +1,176 @@
+"""Run from repo root with Playwright Chromium. Optional captured Open-Meteo
+40-point response in locations.json order. Use --fixture for offline CI.
+Replay fixes the browser date to the response window. No fixtures are published.
+"""
+from copy import deepcopy
+from datetime import datetime, timedelta
+import json
+import os
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
+from playwright.sync_api import sync_playwright
+
+places = json.loads(Path('research/locations.json').read_text())
+def fixture(i):
+    hours = range(264)
+    start = datetime(2026, 12, 12)
+    return dict(utc_offset_seconds=-14400,
+                hourly_units=dict(temperature_2m="°C", precipitation="mm",
+                                  wind_speed_10m="km/h", relative_humidity_2m="%"),
+                hourly=dict(time=[(start+timedelta(hours=h)).isoformat(timespec="minutes") for h in hours],
+                            temperature_2m=[20+i/10+h%5 for h in hours],
+                            precipitation=[(i+h)%4 for h in hours],
+                            wind_speed_10m=[10+i%8]*264, relative_humidity_2m=[70+i%10]*264))
+
+
+snapshot = None
+if len(sys.argv)>1:
+    snapshot = ([fixture(i) for i in range(40)] if sys.argv[1]=='--fixture'
+                else json.loads(Path(sys.argv[1]).read_text()))
+    assert len(snapshot)==len(places)==40
+origin = 'https://preview.invalid/'
+errors = []
+
+
+def serve(route):
+    path = urlsplit(route.request.url).path.lstrip('/')
+    if path == 'preview.html' or path.startswith('research/') and path.endswith('.mjs') and '..' not in path:
+        route.fulfill(path=path, content_type='text/html' if path.endswith('html') else 'text/javascript')
+    else:
+        route.abort()
+
+
+def replay(route):
+    query = parse_qs(urlsplit(route.request.url).query)
+    assert query['models'] == ['gfs_seamless']
+    i, = [i for i,p in enumerate(places) if all(float(query[k][0]) == p[v]
+            for k,v in [('latitude','lat'),('longitude','lon')])]
+    route.fulfill(json=snapshot[i])
+
+
+with sync_playwright() as pw:
+    proxy = {'server':os.environ['HTTPS_PROXY']} if 'HTTPS_PROXY' in os.environ else None
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROME_BIN'),proxy=proxy)
+    page = browser.new_page(viewport={'width':375,'height':820})
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.route(origin+'**', serve)
+    api = 'https://api.open-meteo.com/**'
+    if snapshot:
+        day = snapshot[0]['hourly']['time'][24][:10]
+        page.clock.set_fixed_time(datetime.fromisoformat(day+'T16:00:00+00:00'))
+        page.route(api, replay)
+    page.goto(os.getenv('PREVIEW_URL',origin+'preview.html'))
+    el=page.locator
+    assert el('#place option').all_text_contents()==[p['name'] for p in places]
+    for i,p in enumerate(places):
+        if not snapshot and p['name'] not in ('Georgetown','Lethem'):
+            continue
+        if el('#place').input_value()!=str(i):
+            el('#place').select_option(str(i))
+        el('#status').filter(has_not_text='Retrieving').wait_for(timeout=25000)
+        assert el('#status').inner_text().startswith(p['name']+' · Retrieved'), el('#status').inner_text()
+        assert el('#day option').count()==10 and el('#rows tr').count()==8
+        assert el('#farm').is_visible()==p['region'].startswith('Region 9 ')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if snapshot:
+            h=snapshot[i]['hourly']
+            # Compare every displayed timestamp and all four values, including days 8–10.
+            rows=page.evaluate("""() => Array.from(document.querySelector('#day').options, o=>{
+              const day=document.querySelector('#day');
+              day.value=o.value;
+              day.dispatchEvent(new Event('change'));
+              return Array.from(document.querySelectorAll('#rows tr'), r=>
+                [day.value,...Array.from(r.cells, c=>c.textContent)]);
+            }).flat()""")
+            assert len(rows)==80
+            for row,k in zip(rows,range(24,264,3),strict=True):
+                assert row[0]+'T'+row[1]==h['time'][k]
+                raw=[h['temperature_2m'][k],sum(h['precipitation'][k-2:k+1]),
+                     h['wind_speed_10m'][k],h['relative_humidity_2m'][k]]
+                assert all(abs(float(a)-b)<.051 for a,b in zip(row[2:],raw,strict=True)),(p,row,raw)
+        assert 'Local AI corrections are off' in el('header').inner_text()
+        assert 'withheld pending validation' in el('main').inner_text()
+    print('Forecast coverage passed',len(places) if snapshot else 2,flush=True)
+    for j in range(10):
+        el('#day').select_option(index=j)
+        assert el('#rows tr').count()==8
+    for button in el('#choices button').all():
+        button.click()
+        assert button.get_attribute('aria-pressed')=='true'
+    if snapshot:
+        el('#place').select_option(label='Lethem')
+    values=dict(area_ha='2',planting_date='2026-12-01',efficiency_fraction='0.8',
+                field_capacity='.3',wilting_point='.1',current_moisture='.2',
+                conductivity_mm_h='5',infiltration_mm_h='4',soil_depth_m='1',slope_percent='0',
+                bulk_density_g_cm3='1.3',porosity='.5',organic_matter_fraction='.02')
+    for mode in ['baseline','accurate','enhanced']:
+        el('#mode').select_option(mode)
+        el('#farm button').click()
+        assert el('#feedback').inner_text().startswith('Check ')
+        el('[name=crop_id]').select_option('cassava_first_year')
+        if mode!='baseline':
+            el('[name=texture]').select_option('loam')
+            el('[name=groundwater_relevant]').select_option('false')
+        for key,value in values.items():
+            if el('[name='+key+']').is_visible():
+                el('[name='+key+']').fill(value)
+        el('#farm button').click()
+        assert 'No irrigation schedule has been issued' in el('#feedback').inner_text(),el('#feedback').inner_text()
+    el('[name=groundwater_relevant]').select_option('true')
+    el('#farm button').click()
+    assert 'Depth to groundwater' in el('#feedback').inner_text()
+    if snapshot:
+        original=snapshot[next(i for i,p in enumerate(places) if p['name']=='Lethem')]
+        def run_case(payload, expected, visible=False):
+            page.unroute(api)
+            page.route(api,lambda r:r.fulfill(json=payload))
+            el('#refresh').click()
+            el('#status').filter(has_not_text='Retrieving').wait_for(timeout=3000)
+            status=el('#status').inner_text()
+            assert el('#status').is_visible() and expected in status, (expected,status)
+            assert el('#result').is_visible()==visible
+            if not visible:
+                assert el('#rows tr').count()==0 and el('#day option').count()==0
+                assert el('#refresh').is_enabled()
+
+        short=deepcopy(original)
+        for series in short['hourly'].values():
+            del series[-2:]
+        run_case(short,'Incomplete forecast')
+        stale=deepcopy(original)
+        stale['hourly']['time']=[(datetime.fromisoformat(t)-timedelta(days=1)).isoformat(timespec='minutes')
+                                 for t in stale['hourly']['time']]
+        run_case(stale,'Outdated forecast')
+        broken=deepcopy(original)
+        broken['hourly']['temperature_2m'].pop()
+        run_case(broken,'Unexpected hourly format')
+        gap=deepcopy(original)
+        gap['hourly']['time'][40]=gap['hourly']['time'][39]
+        run_case(gap,'timestamps are incomplete')
+        missing=deepcopy(original)
+        missing['hourly']['precipitation'][23]=None
+        run_case(missing,'Partial forecast',True)
+        assert el('#rows tr').first.locator('td').nth(2).inner_text()=='—'
+        empty=deepcopy(original)
+        for key in empty['hourly']:
+            if key!='time':
+                empty['hourly'][key]=[None]*264
+        run_case(empty,'No forecast records')
+        run_case(original,'Retrieved',True)
+        print('Truncation, stale dates, uneven arrays, duplicate hour, missing rain, empty data and recovery passed')
+    page.route(api,lambda route:route.fulfill(status=503,body=''))
+    el('#refresh').click()
+    el('#status').filter(has_text='unavailable').wait_for(timeout=3000)
+    assert '503' in el('#status').inner_text() and el('#result').is_hidden()
+    if snapshot:
+        run_case(original,'Retrieved',True)
+        page.unroute(api)
+        page.route(api,lambda r:r.abort())
+        el('#refresh').click()
+        el('#status').filter(has_text='unavailable').wait_for(timeout=3000)
+        assert el('#result').is_hidden()
+        run_case(original,'Retrieved',True)
+    assert not errors,errors
+    print('Dates, variables, input modes, groundwater and outage passed')
+    browser.close()
