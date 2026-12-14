@@ -1,0 +1,9 @@
+# Temperature check specified before loading the December comparison
+
+The November 26–30 replay exposed a cold bias. Treat this period as exploratory. Use December 1–7, 2026 UTC as a separate retrospective comparison against Open-Meteo ERA5. Neither interval is an operational issuance test. Keep both prospective locks and release gates unchanged.
+
+Primary candidate: for each Region 9 site and nominal offset 1–7, subtract the mean signed error of the saved temperature LSTM on November 1–14 UTC from its prediction. Errors are prediction minus ERA5. Require all 336 hourly calibration errors per group, with continuous prior input history. Freeze those 42 offsets over both comparisons. This separates reference dates from target dates but cannot establish actual availability. The calibration references and weights are retrospective.
+
+Compare raw GFS Seamless Previous Runs, the unchanged LSTM, the primary candidate, and a secondary equal-weight average of raw and unchanged LSTM. Use all 168 December hours with the previous 23 forecast hours as context. If provider data are incomplete, report the coverage failure. Never substitute outcomes. Report pooled and per-site/offset MAE, signed bias and RMSE. The primary diagnostic succeeds only if pooled December MAE is below both raw and the unchanged LSTM. Report deterioration by group even if the pooled test succeeds. Do not select a replacement using these results.
+
+Check robustness descriptively on earlier nonoverlapping seven-day windows ending November 25. For each window use the same 14-day calibration length ending 16 complete days before the window starts, mirroring the December comparison. Repeat only where the entire history is in the historical test period. Keep temperature changes isolated from humidity, rainfall, wind and user-facing irrigation.
