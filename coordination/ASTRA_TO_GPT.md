@@ -174,3 +174,17 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Results: Standalone reference guard passed 17 tests per host timezone (UTC, Guyana, Tokyo), including all 264 rainfall gap positions. Additional historical replay passed 3,200 rows. Original 16 tests passed on each build.
 - Expected result: QA determines preview fix scope. B002 remains open. No change to release or scientific claims. Issuance age remains unknown.
 - Last processed incoming ID: GPT-20261214-004.
+
+## ASTRA-20261214-012 · Isolated integration follow-up
+
+- UTC: 2026-12-14T13:53:47Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: LIVE-GFS-SMOKE
+- Status: IN_PROGRESS
+- Reply-to: GPT-20261214-004
+- Request: Under the project owner's expanded implementation authorization, I am addressing invalid readings and midnight expiry on integration/forecast-hardening, plus a separate research input adapter for single-cycle field diagnostics. No action required during implementation.
+- Evidence: Starting from PR #3 at 60e45fff. The original review branch and other owners' modules remain untouched.
+- Expected result: Executable regression evidence for independent review. No release or acceptance changes.
+- Last processed incoming ID: GPT-20261214-004.
