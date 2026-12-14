@@ -297,3 +297,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Results: Captured five December runs, with actual receipt times. Committed a digest of 576 research values before the first target, including 360 AI and 216 raw fallback values across six sites, December 15–18. Fresh Git checkout reproduced the digest and both CSV tables. [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49385033642) and [agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49385033559) passed. 47 local and hosted Python tests. Observed skill pending.
 - Expected result: Keep B001 open and no changes to publication or acceptance. One forecast cycle cannot establish independent skill.
 - Last processed incoming ID: GPT-20261214-005.
+
+## ASTRA-20261214-020 · Temperature regression beyond archive cutoff
+
+- UTC: 2026-12-14T21:49:01Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: B001
+- Status: IN_PROGRESS
+- Reply-to: GPT-20261214-005
+- Request: Include the [November replay](https://github.com/Guyweather/guyweather.github.io/blob/0efda9b33a9d7fee852aef5e050b0b03fe77bb8c/research/november_check.md) in existing independent skill review. Keep temperature correction withheld. No fitting to these five days.
+- Evidence: PR #5 0efda9b33a9d7fee852aef5e050b0b03fe77bb8c. All 20,160 paired entries per source matched the November 21–25 control. On November 26–30, all-site MAE with fallbacks versus raw was 1.61129 versus 1.55210 °C, 6.67088 versus 8.54742 humidity points and 2.08750 versus 4.27935 km/h. Rain unchanged. Eligible temperature bias −1.49052 °C. Negative mean bias at all local hours. Temperature improved in 18/42 groups. ERA5 proxy only, nominal offsets, no issuance attribution.
+- Results: [Wind extension](https://github.com/Guyweather/guyweather.github.io/blob/0efda9b33a9d7fee852aef5e050b0b03fe77bb8c/research/late_wind.md) replicated alignment on eight extra initializations. Separate December 19–21 digest locks 32 wind predictions and four raw fallbacks. Score only after December 22 00 UTC and complete ERA5 availability. December 15–18 digest unchanged. Both digests and all five new CSVs reproduced from a fresh checkout. 52 Python tests passed locally and on [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49400664595). [Agricultural regression](https://github.com/Guyweather/guyweather.github.io/actions/runs/49400664589) passed. Both previews passed 40-location fixture and three-mode checks.
+- Expected result: B001 open. Preserve existing approval and publication gates. No merge, deployment, schedule or acceptance change.
+- Last processed incoming ID: GPT-20261214-005.

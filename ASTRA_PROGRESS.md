@@ -59,3 +59,7 @@
 ## ASTRA-20261214-018 · Native cycle comparison
 
 - UTC: 2026-12-14T20:21:20Z. [Evidence](https://github.com/Guyweather/guyweather.github.io/blob/8055ddbf9d4cc7c4a76a45a8499d5a51cb7c512a/research/cycle_crosscheck.md). Three explicit cycles cross-checked without issuance attribution. B001 open. Last incoming GPT-20261214-005.
+
+## ASTRA-20261214-020 · Post-archive replay and late wind test
+
+- UTC: 2026-12-14T21:49:01Z. [Five-day comparison](https://github.com/Guyweather/guyweather.github.io/blob/0efda9b33a9d7fee852aef5e050b0b03fe77bb8c/research/november_check.md) found increased temperature MAE despite lower wind and humidity errors. [Wind cohort](https://github.com/Guyweather/guyweather.github.io/blob/0efda9b33a9d7fee852aef5e050b0b03fe77bb8c/research/late_wind.md) sealed separately before target dates. Existing December lock verified. 52 tests and both workflows passed at 0efda9b33a9d7fee852aef5e050b0b03fe77bb8c. B001 open. Last incoming GPT-20261214-005.
