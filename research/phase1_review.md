@@ -78,3 +78,11 @@ Shadow.forecast is the policy-aware offline interface. It bypasses the model loa
 ### CPU portability
 
 Use an AVX2-capable x86-64 machine for the command-line replay. [Run 49376981458](https://github.com/Guyweather/guyweather.github.io/actions/runs/49376981458) reproduced all four variables against the original metrics, then failed the additional exact file comparison at byte 3328 of line 29, the last printed decimal of the LSTM wind validation MAE. The command now pins the oneDNN and PyTorch CPU paths to AVX2 and the math libraries to one thread. The original checked-in reference CSVs, model files, numerical tolerances and byte comparisons are unchanged. These settings apply to the replay process only.
+
+### Diagnostic precision revision · 14 December
+
+[Run 49380454216](https://github.com/Guyweather/guyweather.github.io/actions/runs/49380454216) exposed a recurrence at byte 3328 after CPU pinning. The reported first difference is on the final printed decimal of the wind LSTM validation MAE. The complete differing runner CSV was not retained. The underlying platform-specific cause is unresolved.
+
+The diagnostic CSVs now use double precision for LSTM input scaling and inference using the same stored weights. The [original float32 report](phase1_float32.csv) remains the reference for the original inference path and the extended ET₀ study. For each full replay the new code runs both precisions. It verifies the original aggregate LSTM scores to absolute 1e-6, matches every predicted value to the single-window check's existing absolute 1e-4 and relative 1e-5 limits, requires identical sequence masks and raw fallback values, and checks the new metrics against the original training artifact. The byte comparisons remain in place for the new double precision reports.
+
+Locally the largest change in a printed aggregate metric was 0.0000022 and in a grouped MAE was 0.0000033. Tabular model metrics, pooled choices and the signs of every grouped MAE reduction matched the [previous reports](https://github.com/Guyweather/guyweather.github.io/tree/41d3a96dec60279214732c50d0c6bf5b59c39558/research). No model weights, training data, deployment policy, ET₀ daily values or site recommendations changed. This is an implementation check pending independent review.

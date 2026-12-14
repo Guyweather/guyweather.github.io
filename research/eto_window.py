@@ -97,7 +97,7 @@ def weather(archive):
                 d["a3"] = np.maximum(0, joblib.load(f).predict(d[FEATURES].to_numpy()))
     # Verify that the exact historical candidates match the pre-existing
     # held-out MAEs, before daily aggregation or omission of the first day.
-    scores = pd.read_csv(ROOT / "phase1_replay.csv").set_index(["variable", "model"])
+    scores = pd.read_csv(ROOT / "phase1_float32.csv").set_index(["variable", "model"])
     for var, col, m in zip(MET, ["a0", "a2", "a3"], ["lstm", "lstm", "mlp"]):
         np.testing.assert_allclose(
             np.mean(abs(d[var] - d[col])),

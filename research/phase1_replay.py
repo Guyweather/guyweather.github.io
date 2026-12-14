@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import joblib, torch
 from paired_export import MODELS, VARIABLES, FEATURES, export_pairs
-from run_lstm_export import predict
+from replay_precision import checked_predict as predict
 from phase1_inference import _load
 
 PIN = "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723"
@@ -67,7 +67,7 @@ def replay(root, site_path=None):
         x = x.reset_index(drop=True)
         pairs = pairs.reset_index(drop=True)
         ck = torch.load(paths["lstm"], weights_only=False, map_location="cpu")
-        pairs["lstm"], used = predict(x, ck, j)
+        pairs["lstm"], used = predict(x, ck, j, check_archive=True)
         if pairs.groupby(["location", "lead", "split"]).ngroups != 84:
             raise ValueError("Missing site, lead or split")
         for m in ["raw_gfs", *paths]:
