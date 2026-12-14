@@ -14,3 +14,9 @@ assert.equal(publication(raw,[row,{...row,valid_at:'2026-12-06T12:00:00.000Z'}],
 assert.equal(publication(raw,[row,{...row,valid_at:'2026-12-06T13:00:00Z'}],[approval]).derived.length,2);
 assert.equal(publication(raw,[row,row],[approval]).raw,raw);
 console.log('17 publication gate checks passed');
+for (const patch of [
+ {variable:'precipitation',unit:'mm'},
+ {issued_at:'2026-02-30T00:00:00Z',valid_at:'2026-03-02T12:00:00Z'},
+ {issued_at:'2026-12-06T00:30:00Z'}
+]) assert.equal(eligible({...row,...patch},[{...approval,...patch}]),false);
+console.log('Rain and UTC safeguards passed');
