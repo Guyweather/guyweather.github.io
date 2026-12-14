@@ -15,8 +15,8 @@ places = json.loads(Path('research/locations.json').read_text())
 def fixture(i):
     hours = range(264)
     start = datetime(2026, 12, 12)
-    return dict(utc_offset_seconds=-14400,
-                hourly_units=dict(temperature_2m="°C", precipitation="mm",
+    return dict(timezone="America/Guyana", utc_offset_seconds=-14400,
+                hourly_units=dict(time="iso8601", temperature_2m="°C", precipitation="mm",
                                   wind_speed_10m="km/h", relative_humidity_2m="%"),
                 hourly=dict(time=[(start+timedelta(hours=h)).isoformat(timespec="minutes") for h in hours],
                             temperature_2m=[20+i/10+h%5 for h in hours],
@@ -152,6 +152,27 @@ with sync_playwright() as pw:
         missing['hourly']['precipitation'][23]=None
         run_case(missing,'Partial forecast',True)
         assert el('#rows tr').first.locator('td').nth(2).inner_text()=='—'
+        for key, value in [('timezone','America/La_Paz'), ('utc_offset_seconds',0)]:
+            run_case(dict(original, **{key:value}), 'Unexpected hourly format')
+        run_case(dict(original,hourly_units=dict(original['hourly_units'],time='unix')),
+                 'Unexpected hourly format')
+        for key,value,col in [('wind_speed_10m',-5,3), ('relative_humidity_2m',120,4),
+                              ('relative_humidity_2m',-1,4), ('temperature_2m',99,1),
+                              ('precipitation',-2,2)]:
+            bad=deepcopy(original)
+            bad['hourly'][key][24]=value
+            run_case(bad,'Partial forecast',True)
+            assert el('#rows tr').first.locator('td').nth(col).inner_text()=='—'
+        noon=datetime.fromisoformat(original['hourly']['time'][24][:10]+'T16:00:00+00:00')
+        for target,event in [('window','pageshow'), ('document','visibilitychange')]:
+            run_case(original,'Retrieved',True)
+            page.clock.set_fixed_time(noon+timedelta(hours=12))
+            page.evaluate(f"{target}.dispatchEvent(new Event('{event}'))")
+            assert 'expired' in el('#status').inner_text() and el('#result').is_hidden()
+            assert not el('#rows tr').count() and not el('#day option').count()
+            run_case(original,'Outdated forecast')
+            page.clock.set_fixed_time(noon)
+        print('Metadata, physical bounds, midnight expiry and retry passed')
         empty=deepcopy(original)
         for key in empty['hourly']:
             if key!='time':

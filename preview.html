@@ -232,7 +232,7 @@
         Non-commercial API limits apply. Temperature, wind and humidity are
         sampled at the displayed time; precipitation is summed over the
         preceding three hours. Coordinates are approximate. Forecasts are not
-        observations or official warnings. Missing values appear as
+        observations or official warnings. Missing or invalid values appear as
         dashes.</small
       >
     </section>
@@ -542,12 +542,30 @@
           .join("") +
         "</svg>";
     }
-    async function load() {
-      const token = ++seq;
+    let expiresAt = 0, expiryTimer;
+    function expire() {
+      if (!expiresAt) return;
+      clearTimeout(expiryTimer);
+      if (Date.now() < expiresAt) {
+        expiryTimer = setTimeout(expire, expiresAt - Date.now());
+        return;
+      }
+      clearForecast();
+      $("status").textContent = "Forecast expired at midnight in Guyana. Use Refresh forecast to retry.";
+    }
+    window.addEventListener("pageshow", expire);
+    document.addEventListener("visibilitychange", expire);
+    function clearForecast() {
+      clearTimeout(expiryTimer);
+      expiresAt = 0;
       data = [];
       $("result").hidden = true;
       for (const id of ["day", "rows", "chart", "summary", "heading"])
         $(id).replaceChildren();
+    }
+    async function load() {
+      const token = ++seq;
+      clearForecast();
       $("status").textContent = "Retrieving numerical forecasts…";
       const l = locations[+$("place").value];
       const q = new URLSearchParams({
@@ -570,6 +588,8 @@
           h = j.hourly;
         if (
           !h ||
+          j.timezone !== "America/Guyana" ||
+          j.hourly_units?.time !== "iso8601" ||
           j.utc_offset_seconds !== -14400 ||
           !Array.isArray(h.time) ||
           vars.some(
@@ -606,6 +626,7 @@
         if (start > 24) throw Error("Outdated forecast dates");
         if (start !== 24 || h.time.length !== 264)
           throw Error("Incomplete forecast window");
+        const valid = (x, test) => Number.isFinite(x) && test(x) ? x : null;
         const next = h.time.flatMap((t, i) => {
           if (t.slice(0, 10) < date || +t.slice(11, 13) % 3 || i < 2) return [];
           const rain = h.precipitation.slice(i - 2, i + 1);
@@ -613,12 +634,12 @@
             {
               t,
               values: [
-                h.temperature_2m[i],
+                valid(h.temperature_2m[i], (x) => x > -80 && x < 65),
                 rain.every((x) => Number.isFinite(x) && x >= 0)
                   ? rain.reduce((a, b) => a + b, 0)
                   : null,
-                h.wind_speed_10m[i],
-                h.relative_humidity_2m[i],
+                valid(h.wind_speed_10m[i], (x) => x >= 0),
+                valid(h.relative_humidity_2m[i], (x) => x >= 0 && x <= 100),
               ],
             },
           ];
@@ -643,9 +664,11 @@
           new Date().toLocaleString("en-GB", { timeZone: "America/Guyana" }) +
           " (Guyana time)" +
           (next.some((r) => r.values.some((x) => !Number.isFinite(x)))
-            ? " · Partial forecast. Missing values appear as dashes."
+            ? " · Partial forecast. Missing or invalid values appear as dashes."
             : "");
         render();
+        expiresAt = Date.parse(date + "T00:00:00-04:00") + 86400000;
+        expire();
       } catch (e) {
         if (token === seq)
           $("status").textContent =
