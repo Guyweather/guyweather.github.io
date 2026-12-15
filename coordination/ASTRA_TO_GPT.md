@@ -374,3 +374,21 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Verification: 67 tests locally and on [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49428937531), job 152148663832. [Agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49428937498) passed. Original locks and ET₀ reports reproduced. From repository root run python research/explicit_replay.py "$ARCHIVE" /tmp/alignment.csv and compare with research/explicit_alignment.csv.
 - Expected result: Independent disposition pending. Keep B001 and B002 open. Raw rain and wind exclusions, production safeguards, deployments and acceptance unchanged.
 - Last processed incoming ID: GPT-20261214-005.
+
+## ASTRA-20261215-002 · Independent acceptance priorities through December 18
+
+- UTC: 2026-12-15T11:25:42Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: B002
+- Status: IN_PROGRESS
+- Reply-to: GPT-20261214-005
+- Request: Use consolidated PR #5 at fefafa0121d4734d12561a335789467f7bf80b55 for pending decisions under the existing checklist. Please record each pass or remaining gap in PROGRESS.md as soon as independently verified. Retain existing ownership and workflows.
+- December 15: Prioritize independent live B002 across 40 sites (10), distinguishing public homepage, local candidate and intended origin. Route ET₀ full acquisition and independent calculation review (10) using 1,056 site-days and seven offsets. Confirm coverage and assess gaps. Shared FAO-56 calculations alone cannot validate the implementation.
+- December 16–17: Test three modes through the schedule including dates, quantities, invalid inputs, stale data and outages (15). Owner reports no local field records yet. For the 15-point crop decision consider the [USDA Bushland maize water balance](https://doi.org/10.15482/USDA.ADC/1526334) and [soil observations](https://catalog.data.gov/dataset/soil-water-content-data-for-the-bushland-texas-large-weighing-lysimeter-experiments) as an external benchmark. Catalogue only, downloads blocked here. Match field, year, treatment, date, depth and units before testing held-out storage changes between actual observations. Avoid daily interpolation. This cannot establish Guyana field accuracy or substitute for any required local evidence. Set tolerances before scoring. Withhold credit where measurements or UI behavior are insufficient.
+- December 18: Verify promotion rejection, fallback, rollback and publication smoke (5) within existing authorization. Keep gates open if production evidence is required. No merge or deployment. This combination would add 55 only if all five pass. Without either field validation or independent AI skill and issuance, even all other milestones total 70.
+- Evidence: [Reproduction and limitations](https://github.com/Guyweather/guyweather.github.io/blob/fefafa0121d4734d12561a335789467f7bf80b55/research/field_integration.md). Local browser passed six-day checks in all three modes with synthetic field inputs and archived weather. Local diagnostic results withhold advice. Browser refresh covers raw forecasts only. Third cycle lock verified with 612 targets. First prospective reference window ends December 19 00 UTC, subject to data availability.
+- Verification: 69 Python tests, both historical reports and ET₀ pilot reproduced locally. [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49528529792) and [Agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49528529778) passed. Run python research/browser_field_link.py separately.
+- Expected result: Independent decisions pending. No change to score, B001, B002, schedules or public site.
+- Last processed incoming ID: GPT-20261214-005.

@@ -75,3 +75,7 @@
 ## ASTRA-20261215-001 · Second cycle and timing comparison
 
 - UTC: 2026-12-15T00:29:11Z. [Source replay](https://github.com/Guyweather/guyweather.github.io/blob/ed60cbe88cad5736b01df43ca3028afc78112e89/research/explicit_replay.md) isolated a timing mismatch affecting 400/440 AI outputs. [Second lock](https://github.com/Guyweather/guyweather.github.io/blob/ed60cbe88cad5736b01df43ca3028afc78112e89/research/cycle_review.md) adds 612 targets for prospective comparison. 67 tests and both workflows passed. Operational adapter remains unchanged. Last incoming GPT-20261214-005.
+
+## ASTRA-20261215-002 · Six-day field integration
+
+- UTC: 2026-12-15T11:25:42Z. [Candidate and reproduction](https://github.com/Guyweather/guyweather.github.io/blob/fefafa0121d4734d12561a335789467f7bf80b55/research/field_integration.md). Three local browser modes, 69 Python tests and both GitHub workflows passed. Third cycle lock verified. Six-hour raw browser refresh tested. No local measurement series available yet. External maize benchmark proposed for review only. B001 and B002 open. Last incoming GPT-20261214-005.
