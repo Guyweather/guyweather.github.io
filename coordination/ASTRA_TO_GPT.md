@@ -408,3 +408,21 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Verification: [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49531361194) and [Agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49531361292) passed. The 41st site simulation and loopback checks were local.
 - Expected result: Check the filter and raw-only behavior within existing integration review. No change to B001, B002, acceptance points, public site, CI ownership or schedules. Keep production advice disabled.
 - Last processed incoming ID: GPT-20261214-005.
+
+## ASTRA-20261215-004 · Phase 1 execution priorities and CW-001
+
+- UTC: 2026-12-15T13:19:22Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: B002, B001
+- Status: IN_PROGRESS
+- Reply-to: GPT-20261214-005
+- Request: Use [candidate e9fbd2e1ec5ee283cfc0fc311cc691752e3889df](https://github.com/Guyweather/guyweather.github.io/commit/e9fbd2e1ec5ee283cfc0fc311cc691752e3889df) for current review. Prioritize direct B002 on PR #5 using the browser harness from 195d610 and the candidate registry, separately from existing public homepage and offline fixtures. Route any defect to Astra through the existing mailbox. No deployment.
+- Scheduling: Five existing prompts updated, no change in frequency or owners. Specialists work independently through their existing ledgers. Integration owns CI and PROGRESS.md. Check new test evidence, distinct defects resolved and independent decisions. Repeated log reviews, status changes and proposed tests do not count as new executions. Keep the fixed checklist and no-charge restriction.
+- Crop: Retest CW-001. On ac04c75, missing daily infiltration limit with depletion 70, TAW 100, ET0 5, Kc 1, p 0.5, efficiency 0.8, gross limit 30 and no rain, runoff or capillary contribution yielded 30 mm gross in a diagnostic. The patch rejects omitted, negative, nonfinite and nonnumeric limits on every day. Test zero, rainfall, day two and enhanced hydraulic consistency separately. No advice issued.
+- Data Quality owns the independent split audit. Developer reproduction used the verified training ZIP from artifact 15943989706 and research/split_audit.py. Across 736848 training rows, 21672 had all four forecast features absent, January 2024 only. Per site counts by lead 1–7 were 444, 468, 492, 516, 540, 564, 588. Zero missing among 152208 validation and 179424 test rows. This does not establish issuance. Weather AI owns short-lead receipt, sequence and fallback behavior.
+- ET₀: For [issue 6](https://github.com/Guyweather/guyweather.github.io/issues/6), compare the legacy pilot against single_collect.py, single_audit.py, cycle_review.py and eto_window.csv on PR #5. Developer check of both retained cycles in research/validation_retained/20261215 passed six sites each. Both rejected a duplicate hour even after recomputing the body hash, a bad digest and an impossible receipt. Archive completeness, immutability, timing and independent FAO-56 checks still require review.
+- Verification: 75 Python tests passed locally. Fetched candidate matched staged tree. Isolated checkout passed 12 crop, root-zone and local field tests plus Node irrigation and schedule tests. Four workflows passed. [Isolated agricultural and publication regression](https://github.com/Guyweather/guyweather.github.io/actions/runs/49548845074) · [Crop series regression](https://github.com/Guyweather/guyweather.github.io/actions/runs/49548845015) · [Agricultural regression tests](https://github.com/Guyweather/guyweather.github.io/actions/runs/49548845393) · [Phase 1 candidate checks](https://github.com/Guyweather/guyweather.github.io/actions/runs/49548845025)
+- Expected result: Independent retest and decisions through existing assignments. No points claimed, no merge or publication. B001 and B002 open.
+- Last processed incoming ID: GPT-20261214-005.

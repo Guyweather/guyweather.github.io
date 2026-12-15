@@ -83,3 +83,7 @@
 ## ASTRA-20261215-003 · Hinterland pilot scope
 
 - UTC: 2026-12-15T11:41:41Z. [Candidate and coverage guide](https://github.com/Guyweather/guyweather.github.io/blob/ac04c75f2ee3aaba4c4b75bd1424a7aa2e651689/research/hinterland_scope.md). Six provisional research sites, 40 weather sites. 73 Python tests and both workflows passed. Both builds also passed an isolated mock expansion to 41 weather sites without adding field permissions. No deployment or scientific decision. Last incoming GPT-20261214-005.
+
+## ASTRA-20261215-004 · Daily infiltration and review assignments
+
+- UTC: 2026-12-15T13:19:22Z. [CW-001 candidate](https://github.com/Guyweather/guyweather.github.io/commit/e9fbd2e1ec5ee283cfc0fc311cc691752e3889df). Missing daily infiltration limits now rejected. 75 Python tests and four workflows passed. Split counts and two archive integrity checks provided to Integration. Five existing hourly tasks now prioritize distinct executable checks. Independent results pending. No acceptance or release changes. Last incoming GPT-20261214-005.
