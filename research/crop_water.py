@@ -132,8 +132,13 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
         if not 0 <= low <= row["rain"] <= high or not math.isfinite(high):
             raise ValueError("Invalid rainfall bounds")
         # Conservative scenario; runoff must correspond to low rainfall.
+        limit = row.get("infiltration_limit_mm")
+        if type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0:
+            raise ValueError("Explicit daily infiltration limit required in mm")
+        capacity = infiltration_limited_gross(
+            row["max_gross_mm"], limit, low, row["runoff_low"], efficiency)
         result = threshold_irrigation_day(row["eto"], row["kc"], low,
-            depletion, taw, row["p"], efficiency, infiltration_limited_gross(row["max_gross_mm"], row["infiltration_limit_mm"], low, row["runoff_low"], efficiency) if "infiltration_limit_mm" in row else row["max_gross_mm"],
+            depletion, taw, row["p"], efficiency, capacity,
             row["runoff_low"], row["capillary"])
         gross = result["gross_irrigation_mm"]
         net = result["net_irrigation_mm"]
