@@ -11,7 +11,8 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright
 
-places = json.loads(Path('research/locations.json').read_text())
+from coverage_config import load_coverage
+places, pilot = load_coverage()
 def fixture(i):
     hours = range(264)
     start = datetime(2026, 12, 12)
@@ -26,9 +27,9 @@ def fixture(i):
 
 snapshot = None
 if len(sys.argv)>1:
-    snapshot = ([fixture(i) for i in range(40)] if sys.argv[1]=='--fixture'
+    snapshot = ([fixture(i) for i in range(len(places))] if sys.argv[1]=='--fixture'
                 else json.loads(Path(sys.argv[1]).read_text()))
-    assert len(snapshot)==len(places)==40
+    assert len(snapshot)==len(places)>=40
 origin = 'https://preview.invalid/'
 errors = []
 
@@ -62,7 +63,14 @@ with sync_playwright() as pw:
         page.route(api, replay)
     page.goto(os.getenv('PREVIEW_URL',origin+'preview.html'))
     el=page.locator
-    assert el('#place option').all_text_contents()==[p['name'] for p in places]
+    assert el('#place option').all_text_contents()==[p['name'] for r in dict.fromkeys(x['region'] for x in places) for p in places if p['region']==r]
+    if snapshot:
+        el('#pilot-only').check()
+        assert el('#place option:not([hidden])').all_text_contents()==list(pilot)
+        assert el('#farm').is_visible() and 'Pilot site' in el('#site-scope').inner_text()
+        el('#pilot-only').uncheck()
+        assert el('#place option:not([hidden])').count()==len(places)
+        print('Pilot filter and return to all weather sites passed',flush=True)
     for i,p in enumerate(places):
         if not snapshot and p['name'] not in ('Georgetown','Lethem'):
             continue
@@ -71,7 +79,7 @@ with sync_playwright() as pw:
         el('#status').filter(has_not_text='Retrieving').wait_for(timeout=25000)
         assert el('#status').inner_text().startswith(p['name']+' · Retrieved'), el('#status').inner_text()
         assert el('#day option').count()==10 and el('#rows tr').count()==8
-        assert el('#farm').is_visible()==p['region'].startswith('Region 9 ')
+        assert el('#farm').is_visible()==(p['name'] in pilot)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         if snapshot:
             h=snapshot[i]['hourly']
@@ -214,6 +222,15 @@ with sync_playwright() as pw:
         el('#status').filter(has_text='unavailable').wait_for(timeout=3000)
         assert el('#result').is_hidden()
         run_case(original,'Retrieved',True)
+    if snapshot:
+        el('#place').select_option(label='Georgetown')
+        assert el('#farm').is_hidden() and el('#save-field').is_hidden()
+        assert not el('[name=area_ha]').input_value()
+        assert 'Raw weather only' in el('#site-scope').inner_text()
+        el('#pilot-only').check()
+        assert el('#farm').is_visible() and not el('[name=area_ha]').input_value()
+        assert not el('#save-field').get_attribute('href')
+        print('Weather-only switch clears field inputs and export passed')
     assert not errors,errors
     print('Dates, variables, input modes, groundwater and outage passed')
     browser.close()

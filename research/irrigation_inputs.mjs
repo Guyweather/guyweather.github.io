@@ -1,11 +1,11 @@
-const supportedSites=['Aishalton','Annai','Karasabai','Lethem','Rupunau','Surama'];
+import { pilotSites } from "./pilot_sites.mjs";
 export const textures=['sand','loamy sand','sandy loam','loam','silt loam','silt','sandy clay loam','clay loam','silty clay loam','sandy clay','silty clay','clay'];
 export function validateIrrigationInputs(x) {
  const errors=[];
  if(!x || typeof x!=='object') return ['input required'];
  const number=(k,min,max,strict=false)=>{if(!Number.isFinite(x[k]) || (strict?x[k]<=min:x[k]<min)||x[k]>max) errors.push(k);};
  if(!['baseline','accurate','enhanced'].includes(x.mode)) errors.push('mode');
- if(!supportedSites.includes(x.location)) errors.push('location');
+ if(!pilotSites.includes(x.location)) errors.push('location');
  if(typeof x.crop_id!=='string'||!x.crop_id.trim()) errors.push('crop_id');
  const date=x.planting_date;
  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date) errors.push('planting_date');

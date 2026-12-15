@@ -9,3 +9,4 @@ assert.ok(v({...b,area_ha:1e308}).includes('area/efficiency conversion overflow'
 assert.ok(v({...b,efficiency_fraction:Number.MIN_VALUE}).includes('area/efficiency conversion overflow'));
 assert.ok(v({...b,area_ha:1e-300,efficiency_fraction:1e-310}).includes('area/efficiency conversion overflow'));
 console.log('16 irrigation input checks passed');
+assert.ok(v({...b,location:"Fixture only"}).includes("location"));

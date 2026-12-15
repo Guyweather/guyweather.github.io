@@ -1,6 +1,6 @@
 import { fields, parseForm } from "./staged_farmer_form.mjs";
 import { validateIrrigationInputs, textures } from "./irrigation_inputs.mjs";
-import { REGION9 } from "./publication_gate.mjs";
+import { pilotSites } from "./pilot_sites.mjs";
 
 const labels = {
   crop_id: "Crop",
@@ -70,9 +70,12 @@ function syncFields() {
 function changePlace() {
   const name = locations[+$("place").value].name;
   form.reset();
-  form.hidden = !REGION9.includes(name);
+  form.hidden = !pilotSites.includes(name);
+  $("site-scope").textContent = name + (form.hidden
+    ? " · Raw weather only"
+    : " · Pilot site · Raw weather and field input checks");
   $("coverage").textContent = form.hidden
-    ? "Field input checks are available for Aishalton, Annai, Karasabai, Lethem, Rupunau and Surama."
+    ? "Field input checks are available at these pilot sites — " + pilotSites.join(", ") + "."
     : "Check your field data for " + name + ". Inputs stay on this device.";
   syncFields();
 }
@@ -97,6 +100,20 @@ form.onsubmit = (e) => {
       errors.map((k) => labels[k] || k.replaceAll("_", " ")).join(", ") +
       "."
     : "Input checks passed. No irrigation schedule has been issued.";
+};
+$("pilot-control").hidden = false;
+$("pilot-only").onchange = () => {
+  const select = $("place");
+  const previous = select.value;
+  const onlyPilot = $("pilot-only").checked;
+  for (const option of select.options)
+    option.hidden = onlyPilot && !pilotSites.includes(locations[+option.value].name);
+  for (const group of select.children)
+    group.hidden = !group.querySelector("option:not([hidden])");
+  if (onlyPilot && !pilotSites.includes(locations[+previous].name)) {
+    select.value = select.querySelector("option:not([hidden])").value;
+    select.dispatchEvent(new Event("change", {bubbles: true}));
+  }
 };
 $("place").addEventListener("change", changePlace);
 changePlace();

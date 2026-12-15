@@ -26,3 +26,5 @@ for (const lead of [4,5,6,7]) {
 }
 for(const value of [-80,65]) assert.equal(eligible({...row,value},[approval]),false);
 console.log('Wind exclusions and temperature bounds passed');
+const outside = {...row, location:"Fixture only"};
+assert.equal(eligible(outside,[{...approval,location:outside.location}]),false);
