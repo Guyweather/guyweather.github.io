@@ -24,16 +24,16 @@ URL = "https://archive-api.open-meteo.com/v1/archive?" + urlencode(
 )
 
 
-def references(batch):
+def references(batch, start=START):
     result = {}
-    hours = [START + i * HOUR for i in range(96)]
+    hours = [start + i * HOUR for i in range(96)]
     for i, (name, x) in enumerate(zip(NAMES, batch, strict=True)):
         if (
             x.get("location_id", 0) != i
             or x["utc_offset_seconds"] != 0
             or x["timezone"] != "GMT"
-            or abs(x["latitude"] - SITES[name]["lat"]) > 0.26
-            or abs(x["longitude"] - SITES[name]["lon"]) > 0.26
+            or not abs(x["latitude"] - SITES[name]["lat"]) <= 0.26
+            or not abs(x["longitude"] - SITES[name]["lon"]) <= 0.26
             or x["hourly_units"] != {"time": "iso8601", **UNITS}
             or x["hourly"]["time"] != [t.strftime("%Y-%m-%dT%H:%M") for t in hours]
         ):

@@ -37,17 +37,17 @@ def vector(row, idx, site, valid, lead):
     ]
 
 
-def window(runs, site, lead, offset):
+def window(runs, site, lead, offset, *, origin=ORIGIN, cutoff=AS_OF):
     """Separate research adapter for sampled six-hour blocks, days 1 through 4."""
     if site not in NAMES or lead not in range(1, 5) or offset not in range(6):
         raise ValueError("Outside sampled scope")
-    last = ORIGIN + (24 * lead + offset) * HOUR
+    last = origin + (24 * lead + offset) * HOUR
     vectors = []
     for lag in reversed(range(24)):
         valid = last - lag * HOUR
         issue = valid - ((24 * lead) + valid.hour % 6) * HOUR
         received, group = runs[issue]
-        if not issue <= received <= AS_OF or not AS_OF < last:
+        if not issue <= received <= cutoff or not cutoff < last:
             raise ValueError("Unavailable cycle")
         if received >= valid:
             vectors = []
@@ -62,12 +62,14 @@ def window(runs, site, lead, offset):
     return last, vectors
 
 
-def build(runs, models):
+def build(runs, models, *, origin=ORIGIN, cutoff=AS_OF):
     output = []
     for site in NAMES:
         for lead in range(1, 5):
             for offset in range(6):
-                valid, x = window(runs, site, lead, offset)
+                valid, x = window(
+                    runs, site, lead, offset, origin=origin, cutoff=cutoff
+                )
                 for j, variable in enumerate(VARIABLES):
                     raw = x[-1][j]
                     family = FAMILIES.get(j)

@@ -41,8 +41,8 @@ def validate(record, issue):
         s = SITES[name]
         if (
             x.get("location_id", 0) != i
-            or abs(x["latitude"] - s["lat"]) > 0.10
-            or abs(x["longitude"] - s["lon"]) > 0.10
+            or not abs(x["latitude"] - s["lat"]) <= 0.10
+            or not abs(x["longitude"] - s["lon"]) <= 0.10
             or x["utc_offset_seconds"] != 0
             or x["timezone"] != "GMT"
             or x["hourly_units"] != {"time": "iso8601", **UNITS, SOLAR: "W/m²"}

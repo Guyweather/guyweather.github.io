@@ -38,9 +38,9 @@ URL = "https://archive-api.open-meteo.com/v1/archive?" + urlencode(
 )
 
 
-def build(run, predict):
+def build(run, predict, *, origin=ORIGIN, cutoff=AS_OF):
     received, group = run
-    if not ORIGIN <= received <= AS_OF < START:
+    if not origin <= received <= cutoff < origin + 120 * HOUR:
         raise ValueError("Unavailable cycle")
     rows = []
     for site in NAMES:
@@ -48,7 +48,7 @@ def build(run, predict):
         for lead in (5, 6, 7):
             for offset in (0, 3):
                 i = lead * 24 + offset
-                valid = ORIGIN + i * HOUR
+                valid = origin + i * HOUR
                 if row["time"][i] != valid.strftime("%Y-%m-%dT%H:%M"):
                     raise ValueError("Wrong valid time")
                 raw = row[WIND][i]
@@ -89,9 +89,9 @@ def forecasts(archive):
     return build(read_runs([ORIGIN])[ORIGIN], wind_model(archive))
 
 
-def references(batch):
+def references(batch, start=START):
     ref = {}
-    hours = [START + i * HOUR for i in range(72)]
+    hours = [start + i * HOUR for i in range(72)]
     for i, (name, x) in enumerate(zip(NAMES, batch, strict=True)):
         if (
             x.get("location_id", 0) != i
