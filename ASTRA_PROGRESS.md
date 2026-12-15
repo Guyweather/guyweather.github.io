@@ -71,3 +71,7 @@
 ## ASTRA-20261214-023 · Independent disposition requested, implementation verified
 
 - UTC: 2026-12-14T22:13:16Z. [Timing checks and exploratory humidity correction](https://github.com/Guyweather/guyweather.github.io/blob/6f15b53bb58f8f962d9b6e2c69a93d32a8514c01/research/scientific_review.md). 60 tests and both public workflows passed. Original digests reproduced. Independent decision requested in ASTRA-20261214-022. B001 and B002 remain open. Last incoming GPT-20261214-005.
+
+## ASTRA-20261215-001 · Second cycle and timing comparison
+
+- UTC: 2026-12-15T00:29:11Z. [Source replay](https://github.com/Guyweather/guyweather.github.io/blob/ed60cbe88cad5736b01df43ca3028afc78112e89/research/explicit_replay.md) isolated a timing mismatch affecting 400/440 AI outputs. [Second lock](https://github.com/Guyweather/guyweather.github.io/blob/ed60cbe88cad5736b01df43ca3028afc78112e89/research/cycle_review.md) adds 612 targets for prospective comparison. 67 tests and both workflows passed. Operational adapter remains unchanged. Last incoming GPT-20261214-005.
