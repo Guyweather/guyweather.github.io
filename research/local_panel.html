@@ -1,0 +1,72 @@
+<template id="research-panel">
+  <section id="experiment" hidden>
+    <small>LOCAL RESEARCH ONLY · ARCHIVED WEATHER</small>
+    <h2>Check the field model</h2>
+    <p id="scope"></p>
+    <p>Uses the December 15, 2026 00 UTC GFS run for December 16–21 in Guyana. This check is separate from the live forecast. Enter local growth stage lengths in days.</p>
+    <form id="scenario">
+      <div id="stages"></div>
+      <div id="soil-scenario" hidden>
+        <p>Use the starting soil moisture on December 16. Hold root depth, daily limits and runoff fraction constant for this six-day test. Rainfall is the raw forecast, with no uncertainty range.</p>
+        <div id="limits"></div>
+      </div>
+      <button>Run six-day check</button>
+      <p role="status" id="check-result"></p>
+    </form>
+    <small>Field data stays on this computer. No watering dates or amounts are shown. Crop coefficients are research references. Enhanced soil inputs are checked but have no separately calibrated adjustment.</small>
+  </section>
+</template>
+<script type="module">
+const byId=id=>document.getElementById(id);
+const field=byId("farm");
+field.closest("section").after(byId("research-panel").content.cloneNode(true));
+const panel=byId("experiment"), scenario=byId("scenario"), result=byId("check-result");
+let generation=0;
+function number(parent,key,title,step){
+  const label=document.createElement("label"), input=document.createElement("input");
+  label.textContent=title;
+  Object.assign(input,{name:key,type:"number",required:true,step,min:step==="1"?"1":"0"});
+  label.append(input);
+  byId(parent).append(label);
+}
+["Initial","Development","Mid-season","Late season"].forEach((title,i)=>number("stages","stage"+i,title,"1"));
+for(const [key,title] of Object.entries({
+  depth:"Root depth (m)", depletion:"Allowable depletion fraction (0–1)",
+  capacity:"Maximum gross application (mm/day)", infiltration:"Infiltration limit (mm/day)",
+  runoff:"Runoff fraction (0–1)",capillary:"Capillary contribution (mm/day)"
+})) number("limits",key,title,"any");
+function resetResult(){generation++;result.textContent="";}
+function syncPanel(){
+  resetResult();
+  panel.hidden=byId("save-field").hidden || field.hidden;
+  const baseline=byId("mode").value==="baseline";
+  byId("soil-scenario").hidden=baseline;
+  for(const el of byId("limits").querySelectorAll("input"))el.disabled=baseline;
+  if(!panel.hidden)byId("scope").textContent=byId("place").selectedOptions[0].text+" · "+byId("mode").selectedOptions[0].text;
+}
+field.addEventListener("submit",()=>queueMicrotask(syncPanel));
+field.addEventListener("input",()=>{scenario.reset();syncPanel()});
+byId("place").addEventListener("change",()=>{scenario.reset();syncPanel()});
+scenario.oninput=resetResult;
+scenario.onsubmit=async event=>{
+  event.preventDefault();
+  if(panel.hidden||byId("save-field").hidden)return;
+  const token=++generation;
+  result.textContent="Checking weather and crop inputs…";
+  try {
+    const {field:checked}=JSON.parse(decodeURIComponent(byId("save-field").href.split(",")[1]));
+    const inputs=Object.fromEntries([...new FormData(scenario)].map(([k,v])=>[k,Number(v)]));
+    const durations=[0,1,2,3].map(i=>inputs["stage"+i]);
+    const response=await fetch("/check",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...inputs,durations,field:checked}),signal:AbortSignal.timeout(10000)});
+    const report=await response.json();
+    if(token!==generation)return;
+    if(!response.ok || report.site!==checked.location || report.mode!==checked.mode || report.days!==6 ||
+       report.actionable!==false || report.publication_allowed!==false || report.balance_checked!==(checked.mode!=="baseline"))throw Error();
+    result.textContent="Six days checked for "+report.site+". ET₀ and crop demand calculated."+
+      (report.balance_checked?" Soil water balance verified for this scenario.":"")+" No irrigation advice issued.";
+  }catch{
+    if(token===generation)result.textContent="Check unavailable. Verify the planting date, stage lengths and field values, then retry.";
+  }
+};
+</script>

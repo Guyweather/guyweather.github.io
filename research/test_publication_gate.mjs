@@ -20,3 +20,9 @@ for (const patch of [
  {issued_at:'2026-12-06T00:30:00Z'}
 ]) assert.equal(eligible({...row,...patch},[{...approval,...patch}]),false);
 console.log('Rain and UTC safeguards passed');
+for (const lead of [4,5,6,7]) {
+ const wind={...row,location:'Karasabai',variable:'wind_speed_10m',unit:'km/h',lead_day:lead,valid_at:new Date(Date.parse(row.issued_at)+lead*86400000).toISOString()};
+ assert.equal(eligible(wind,[{...wind,approved:true,evidence:'test-only'}]),![5,6].includes(lead));
+}
+for(const value of [-80,65]) assert.equal(eligible({...row,value},[approval]),false);
+console.log('Wind exclusions and temperature bounds passed');

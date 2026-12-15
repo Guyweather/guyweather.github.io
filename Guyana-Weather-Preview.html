@@ -176,6 +176,7 @@
       ><select id="place"></select>
       <div class="choices" id="choices"></div>
       <button id="refresh">Refresh forecast</button>
+      <small>Raw forecasts refresh every six hours while this page is visible. At midnight in Guyana, refresh to start a new day.</small>
       <p id="status" role="status">Loading…</p>
       <div id="result" hidden>
         <label for="day">Forecast date (Guyana time)</label
@@ -543,7 +544,16 @@
           .join("") +
         "</svg>";
     }
-    let expiresAt = 0, expiryTimer;
+    let expiresAt = 0, expiryTimer, refreshAt = 0, autoTimer;
+    function refreshIfDue() {
+      if (!refreshAt || document.hidden) return;
+      clearTimeout(autoTimer);
+      if (Date.now() >= expiresAt) return expire();
+      if (Date.now() >= refreshAt) return load();
+      autoTimer = setTimeout(refreshIfDue, refreshAt - Date.now());
+    }
+    window.addEventListener("pageshow", refreshIfDue);
+    document.addEventListener("visibilitychange", refreshIfDue);
     function expire() {
       if (!expiresAt) return;
       clearTimeout(expiryTimer);
@@ -558,6 +568,8 @@
     document.addEventListener("visibilitychange", expire);
     function clearForecast() {
       clearTimeout(expiryTimer);
+      clearTimeout(autoTimer);
+      refreshAt = 0;
       expiresAt = 0;
       data = [];
       $("result").hidden = true;
@@ -669,7 +681,9 @@
             : "");
         render();
         expiresAt = Date.parse(date + "T00:00:00-04:00") + 86400000;
+        refreshAt = Date.now() + 6 * 3600000;
         expire();
+        refreshIfDue();
       } catch (e) {
         if (token === seq)
           $("status").textContent =
@@ -688,6 +702,8 @@
 const REGION9 = Object.freeze(['Aishalton','Annai','Karasabai','Lethem','Rupunau','Surama']);
 function eligible(row, approvals) {
  if (!row || row.variable==='precipitation' || !REGION9.includes(row.location)) return false;
+ if (row.location==='Karasabai' && row.variable==='wind_speed_10m' && [5,6].includes(row.lead_day)) return false;
+ if (row.variable==='temperature_2m' && !(row.value > -80 && row.value < 65)) return false;
  const units={temperature_2m:'°C',precipitation:'mm',relative_humidity_2m:'%',wind_speed_10m:'km/h'};
  if (!Object.hasOwn(units,row.variable) || row.unit!==units[row.variable]) return false;
  if (!Number.isInteger(row.lead_day)||row.lead_day<1||row.lead_day>7||!Number.isFinite(row.value)) return false;

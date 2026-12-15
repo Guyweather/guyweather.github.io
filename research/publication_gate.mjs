@@ -1,6 +1,8 @@
 export const REGION9 = Object.freeze(['Aishalton','Annai','Karasabai','Lethem','Rupunau','Surama']);
 export function eligible(row, approvals) {
  if (!row || row.variable==='precipitation' || !REGION9.includes(row.location)) return false;
+ if (row.location==='Karasabai' && row.variable==='wind_speed_10m' && [5,6].includes(row.lead_day)) return false;
+ if (row.variable==='temperature_2m' && !(row.value > -80 && row.value < 65)) return false;
  const units={temperature_2m:'°C',precipitation:'mm',relative_humidity_2m:'%',wind_speed_10m:'km/h'};
  if (!Object.hasOwn(units,row.variable) || row.unit!==units[row.variable]) return false;
  if (!Number.isInteger(row.lead_day)||row.lead_day<1||row.lead_day>7||!Number.isFinite(row.value)) return false;

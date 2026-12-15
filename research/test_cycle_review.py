@@ -35,8 +35,10 @@ class Cycle(unittest.TestCase):
                 self.assertEqual(row["model"], "raw" if hour < 20 else "lstm")
 
     def test_stale_or_missing(self):
-        with self.assertRaises(FileNotFoundError):
-            c.sources(ISSUE + 6 * HOUR, ROOT)
+        with tempfile.TemporaryDirectory() as missing, self.assertRaises(
+            FileNotFoundError
+        ):
+            c.sources(ISSUE + 6 * HOUR, Path(missing))
         with self.assertRaises(ValueError):
             c.sources(ISSUE + HOUR, ROOT)
         received, group = self.runs[ISSUE]

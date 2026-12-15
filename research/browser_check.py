@@ -175,6 +175,17 @@ with sync_playwright() as pw:
             run_case(bad,'Partial forecast',True)
             assert el('#rows tr').first.locator('td').nth(col).inner_text()=='—'
         noon=datetime.fromisoformat(original['hourly']['time'][24][:10]+'T16:00:00+00:00')
+        run_case(original,'Retrieved',True)
+        page.clock.set_fixed_time(noon+timedelta(hours=5,minutes=59))
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        assert el('#result').is_visible() and 'Retrieved' in el('#status').inner_text()
+        page.clock.set_fixed_time(noon+timedelta(hours=6))
+        with page.expect_response(api,timeout=5000):
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        el('#status').filter(has_text='Retrieved').wait_for(timeout=3000)
+        assert el('#result').is_visible() and el('#rows tr').count()==8
+        page.clock.set_fixed_time(noon)
+        print('Six-hour raw forecast refresh on resume passed')
         for target,event in [('window','pageshow'), ('document','visibilitychange')]:
             run_case(original,'Retrieved',True)
             page.clock.set_fixed_time(noon+timedelta(hours=12))
