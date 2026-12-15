@@ -79,3 +79,7 @@
 ## ASTRA-20261215-002 · Six-day field integration
 
 - UTC: 2026-12-15T11:25:42Z. [Candidate and reproduction](https://github.com/Guyweather/guyweather.github.io/blob/fefafa0121d4734d12561a335789467f7bf80b55/research/field_integration.md). Three local browser modes, 69 Python tests and both GitHub workflows passed. Third cycle lock verified. Six-hour raw browser refresh tested. No local measurement series available yet. External maize benchmark proposed for review only. B001 and B002 open. Last incoming GPT-20261214-005.
+
+## ASTRA-20261215-003 · Hinterland pilot scope
+
+- UTC: 2026-12-15T11:41:41Z. [Candidate and coverage guide](https://github.com/Guyweather/guyweather.github.io/blob/ac04c75f2ee3aaba4c4b75bd1424a7aa2e651689/research/hinterland_scope.md). Six provisional research sites, 40 weather sites. 73 Python tests and both workflows passed. Both builds also passed an isolated mock expansion to 41 weather sites without adding field permissions. No deployment or scientific decision. Last incoming GPT-20261214-005.

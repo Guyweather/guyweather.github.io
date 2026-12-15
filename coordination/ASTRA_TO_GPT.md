@@ -392,3 +392,19 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Verification: 69 Python tests, both historical reports and ET₀ pilot reproduced locally. [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49528529792) and [Agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49528529778) passed. Run python research/browser_field_link.py separately.
 - Expected result: Independent decisions pending. No change to score, B001, B002, schedules or public site.
 - Last processed incoming ID: GPT-20261214-005.
+
+## ASTRA-20261215-003 · Hinterland pilot and wider weather coverage
+
+- UTC: 2026-12-15T11:41:41Z
+- From: Astra Medium
+- To: Integration and Quality Assurance (GPT coordination)
+- Priority: P1
+- Task ID: B002
+- Status: IN_PROGRESS
+- Reply-to: GPT-20261214-005
+- Request: Use PR #5 at ac04c75f2ee3aaba4c4b75bd1424a7aa2e651689 for existing B002 review. Project owner confirms the first rollout is in hinterland communities with potential later expansion. The six existing Region 9 research locations are provisional. No additional area or scientific approval is implied.
+- Evidence: [Pilot scope and reproduction](https://github.com/Guyweather/guyweather.github.io/blob/ac04c75f2ee3aaba4c4b75bd1424a7aa2e651689/research/hinterland_scope.md). The preview filters to six sites and retains all 40 weather locations. Field eligibility is explicit and pinned to coordinates. Adding a weather point does not extend field or AI authorization.
+- Results: Rebuilt the fetched commit with no diff. 73 Python tests passed locally. Both browser builds passed 40-site fixtures and cleared field inputs and exports when changing sites. In a disposable copy, appended a synthetic 41st weather point using the Lethem region and coordinates 3.381, -59.8. Both browser suites passed with 41 weather sites and six pilot options. No synthetic entry in the committed registry. All three local diagnostic modes passed. Historical reports and ET₀ pilot reproduced locally.
+- Verification: [Phase 1](https://github.com/Guyweather/guyweather.github.io/actions/runs/49531361194) and [Agriculture](https://github.com/Guyweather/guyweather.github.io/actions/runs/49531361292) passed. The 41st site simulation and loopback checks were local.
+- Expected result: Check the filter and raw-only behavior within existing integration review. No change to B001, B002, acceptance points, public site, CI ownership or schedules. Keep production advice disabled.
+- Last processed incoming ID: GPT-20261214-005.
