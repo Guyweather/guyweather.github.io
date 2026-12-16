@@ -93,3 +93,27 @@ Because the raw archive and local network route were unavailable, added a standa
 The four provenance/coverage defects in the issue remain unresolved: fixed-date pilot acquisition and overwritten source/site filenames; length-only checks rather than unique contiguous timestamp validation; no explicit issuance/forecast-origin proof; and no complete common-sample six-site chronological replay from immutable, checksum-addressed receipts. The 2025 three-day acquisition remains pilot evidence; the June–November comparison remains retrospective reanalysis; field-measured ET0 evidence is absent. The summary CSV does not close any of these archive gaps. Issue #6 was deliberately not edited because no new raw-archive validation result exists.
 
 No change to PR #5, no main-branch regression execution, no paid compute, new CI job, production edit, merge, release, self-approval or fixture publication. Phases 2 and 3 remain paused. Preserve all raw sites, 210 batches, 24 artifacts, six Region 9 sites, raw rain, days 8–10, fallback, issuance, common chronological samples, uncertainty and conservation in the next full replay.
+
+
+## December 16 — verified free CI reuse on isolated ET0 regressions
+
+PR #5 was re-read: head remains `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df`, open/draft/unmerged. Issue #6 was re-read; it remains open and unchanged.
+
+### New execution evidence (existing push-triggered runs; no job dispatched by this review)
+
+The test-branch commit `8407feeb72194ec1f1d002ccf0bcd46e96527095` triggered two already-configured public Ubuntu workflows. GitHub run metadata and job steps were fetched and inspected:
+
+- Run **49708530542**, job **153123023082**, workflow `.github/workflows/eto-daily-regression.yml`, conclusion **success**. The exact checked-in workflow command is `cd research && python3 -m unittest -v test_eto test_eto_daily`. Expected: both modules complete successfully. Observed: job and all steps completed successfully. Verdict: **PASS for core + daily modules at commit 8407feeb**. This is new CI execution evidence; it does not include `test_eto_window` or `test_phase1_eto`.
+- Run **49708530536**, job **153123023972**, workflow `.github/workflows/agriculture-tests.yml`, conclusion **success**. Inspected workflow YAML shows the command is `python -m unittest -v test_eto test_crop_water` in `research`. This independently corroborates the core ET0 module, but is not an ET0-window or archive audit.
+
+The new summary-contract test `research/test_eto_window_summary_contract.py` (blob SHA `cfaf63c30da283e461b2d19acdbd91d90ca27148`) was **not** executed by either workflow: their checked-in commands do not name it. Its command remains `python -m unittest research.test_eto_window_summary_contract -v`; execution pending. Do not count its commit or the unrelated successful job as a test pass.
+
+### First unfinished check / current blocker
+
+The next requested isolated check remains `cd research && python -m unittest test_eto_window -v`. Its pinned source requires the retained `flux.zip` (SHA-256 `2c360bbe49cedfd4ab4d75d42234d85f7c5b9948ac891359165f9c1b0a503dcb`) and `eto_daily.csv.gz` (SHA-256 `b6a8aead52f2c73f677ea7922b812709c2cb814b149fcf2c1cf6c725ed0c8f9a`), plus dependencies. GitHub's repository connector can read text and metadata but cannot supply binary artifacts to the Python runtime; the prior local network attempt failed DNS resolution. No test process started. No pass/fail claimed. No duplicate CI or paid route was initiated.
+
+### Issue #6 disposition and next step
+
+The four archive/issuance defects remain unresolved: (1) pilot acquisition is fixed-date and filenames can be overwritten rather than immutable per issuance; (2) length checks do not establish unique contiguous hourly timestamps; (3) forecast issuance/origin and retrieval provenance are not fully demonstrated; (4) complete six-site chronological common-sample raw archive replay remains outstanding. The 3-day September 2025 acquisition is **pilot** evidence; the June–November comparison is **retrospective reanalysis**; **field-measured ET0 evidence is absent**. The 1,056 site-day figure in the summary is a declared six-sites × 176-days count, not proof of unique raw dates. No issue edit is warranted.
+
+Next: Integration, as sole CI authority, should arrange one permitted free Linux execution of `python -m unittest test_eto_window -v` against the exact retained archives, followed by `single_audit.py` and `cycle_review.py`; then run the requested four-module suite and independent raw CSV reconciliation. Preserve all source/receipt hashes, timestamps, site/day/lead identities, raw rain and days 8–10, fallback, issuance, uncertainty and conservation. No fixtures, publication, production changes, merge, release or self-approval. Phases 2/3 remain paused.
