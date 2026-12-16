@@ -14,7 +14,7 @@ jobs:
   browser:
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout QA branch (workflow and evidence ledger)
         uses: actions/checkout@v4
@@ -35,7 +35,8 @@ jobs:
           node-version: '22'
       - name: Install pinned browser and scientific dependencies
         run: |
-          python -m pip install --disable-pip-version-check playwright==1.62.0 numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 pyarrow==26.0.1
+          python -m pip install --disable-pip-version-check torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check playwright==1.62.0 numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 pyarrow==26.0.1 joblib==1.5.3
           python -m playwright install --with-deps chromium
       - name: Run offline 40-site fixture browser regression
         working-directory: candidate
@@ -50,6 +51,6 @@ jobs:
             echo "QA workflow commit: $GITHUB_SHA"
             echo 'Candidate: e9fbd2e1ec5ee283cfc0fc311cc691752e3889df'
             echo 'Commands: python research/browser_check.py --fixture; python research/browser_field_link.py'
-            echo 'Public standard Ubuntu runner; pinned Python packages; PyArrow installed; no deployment or fixture publication.'
+            echo 'Public standard Ubuntu runner; pinned Python packages including CPU PyTorch/joblib; PyArrow installed; no deployment or fixture publication.'
             echo 'These are offline/loopback checks, not deployed-origin live weather evidence.'
           } >> "$GITHUB_STEP_SUMMARY"
