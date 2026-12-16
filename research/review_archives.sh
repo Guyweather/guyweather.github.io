@@ -34,3 +34,13 @@ assert not d[["issuance_verified","publication_allowed"]].any().any()
 assert not d.isna().any().any()
 print("PASS 1056 unique site-days across 42 complete series. Retrospective only.")
 PY
+python research/monthly_rehearsal.py "$archive" "$work/monthly.csv"
+python - "$work/monthly.csv" <<'PY'
+import sys
+import pandas as pd
+observed = pd.read_csv(sys.argv[1])
+expected = pd.read_csv("research/monthly_rehearsal.csv")
+pd.testing.assert_frame_equal(observed, expected, rtol=0, atol=1e-6)
+assert len(observed)==336 and not observed[["issuance_verified","publication_allowed"]].any().any()
+print("PASS two monthly Ridge rehearsals, 336 paired checks, live replacement disabled")
+PY
