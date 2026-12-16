@@ -1,7 +1,9 @@
 name: Phase 1 candidate checks
 on:
+  pull_request:
+    branches: [integration/forecast-hardening, main]
   push:
-    branches: [integration/phase1-inference, main]
+    branches: [main]
     paths:
       - 'research/**.py'
       - 'research/**.mjs'
@@ -21,7 +23,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -60,6 +62,10 @@ jobs:
           python research/phase1_eto.py "$RUNNER_TEMP/training.zip" "$RUNNER_TEMP/eto.csv" "$RUNNER_TEMP/weather.csv"
           cmp research/phase1_eto.csv "$RUNNER_TEMP/eto.csv"
           gzip -dc research/validation_retained/20261214/weather.csv.gz | cmp - "$RUNNER_TEMP/weather.csv"
+      - name: Reproduce data quality and extended ET0 checks
+        run: bash research/review_archives.sh "$RUNNER_TEMP/training.zip"
+      - name: Exercise local field integration
+        run: python research/browser_field_link.py
       - name: Record reproducible evidence
         run: |
           {

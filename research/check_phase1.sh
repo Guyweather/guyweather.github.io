@@ -11,7 +11,7 @@ echo "bb21798f9d7939f7bf9eb50dd9d2a41061018fd03c1423bc045ee1af1219b1e2  $archive
 python research/audit_expansion_provenance.py "$archive"
 (
   cd research
-  python -m unittest discover
+  python -m unittest discover -v
   python ai_sequence.py
   python ai_promotion.py
   for test in test*.mjs; do node "$test"; done

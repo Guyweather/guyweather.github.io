@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import hashlib, json, sys, time
+import hashlib, json, sys, time, tempfile
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from forecast_features import SITES, VARIABLES
@@ -38,10 +38,12 @@ def url(issue):
 
 
 def fetch(issue, folder):
+    from single_audit import validate
+    request = url(issue)
     target = folder / issue.strftime("%Y%m%dT%HZ.json")
     if target.exists():
+        validate(json.loads(target.read_bytes()), issue)
         return
-    request = url(issue)
     started = datetime.now(UTC)
     if started <= issue:
         raise ValueError("Future issue")
@@ -62,7 +64,16 @@ def fetch(issue, folder):
         sha256=hashlib.sha256(raw).hexdigest(),
         body=raw.decode(),
     )
-    target.write_text(json.dumps(data, separators=(",", ":")))
+    validate(data, issue)
+    # Link a complete record atomically, preserving any competing receipt.
+    with tempfile.TemporaryDirectory(dir=folder) as scratch:
+        candidate = Path(scratch) / target.name
+        candidate.write_text(json.dumps(data, separators=(",", ":")))
+        try:
+            target.hardlink_to(candidate)
+        except FileExistsError:
+            validate(json.loads(target.read_bytes()), issue)
+            return
     print(
         target.name,
         received.isoformat(),

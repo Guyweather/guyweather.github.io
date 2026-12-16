@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Reproduce the specialist audits with one verified copy of the training archive.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+archive=${1:?Provide the original training archive}
+data=research/validation_retained/20261214
+echo "2c360bbe49cedfd4ab4d75d42234d85f7c5b9948ac891359165f9c1b0a503dcb  $data/flux.zip" | sha256sum -c -
+echo "b6a8aead52f2c73f677ea7922b812709c2cb814b149fcf2c1cf6c725ed0c8f9a  $data/eto_daily.csv.gz" | sha256sum -c -
+python -c 'import sys; sys.exit(0 if __debug__ else "Audit requires assertions")'
+python research/independent_split_joint.py "$archive" > "$work/split.csv"
+sed -n '/^location,lead,split,rows/,$p' "$work/split.csv"
+python research/single_audit.py "$archive" "$work/single.csv" "$work/leads.csv" > "$work/offsets.txt"
+cmp research/single_audit.csv "$work/single.csv"
+cmp research/single_leads.csv "$work/leads.csv"
+for origin in 2026-12-14T18:00Z 2026-12-15T00:00Z; do
+  python research/cycle_review.py "$archive" "$origin" research/validation_retained/20261215 verify
+done
+python research/eto_window.py "$archive" "$data/flux.zip" "$work/groups.csv" "$work/days.csv"
+cmp research/eto_window.csv "$work/groups.csv"
+gzip -dc "$data/eto_daily.csv.gz" | cmp - "$work/days.csv"
+python - "$work/days.csv" <<'PY'
+import sys
+import pandas as pd
+d = pd.read_csv(sys.argv[1])
+dates = pd.date_range("2026-06-02", "2026-11-24").strftime("%Y-%m-%d")
+sites = ["Aishalton","Annai","Karasabai","Lethem","Rupunau","Surama"]
+expected = pd.MultiIndex.from_product([sites, dates, range(1,8)])
+observed = pd.MultiIndex.from_frame(d[["site","day","lead"]])
+assert observed.is_unique and observed.sort_values().equals(expected)
+assert not d[["issuance_verified","publication_allowed"]].any().any()
+assert not d.isna().any().any()
+print("PASS 1056 unique site-days across 42 complete series. Retrospective only.")
+PY
