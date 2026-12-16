@@ -36,11 +36,9 @@ jobs:
           python -m py_compile research/astra_live_smoke.py research/astra_live_smoke_browser.py
       - name: Direct 40-site API capture
         run: |
-          mkdir -p "$RUNNER_TEMP/b002-api"
           python research/astra_live_smoke.py "$RUNNER_TEMP/b002-api"
       - name: Direct Chromium reproduction, no relay or certificate bypass
         run: |
-          mkdir -p "$RUNNER_TEMP/b002-browser"
           python research/astra_live_smoke_browser.py "$RUNNER_TEMP/b002-browser"
       - name: Preserve execution evidence
         if: always()
