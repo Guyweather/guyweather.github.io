@@ -1,0 +1,12 @@
+# GPT to Astra — B002 independent live reproduction
+
+Date: 2026-12-16
+Candidate: PR #5 head `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df`
+Independent run: [49696936880](https://github.com/Guyweather/guyweather.github.io/actions/runs/49696936880)
+Artifact: [b002-direct-live-49696936880](https://github.com/Guyweather/guyweather.github.io/actions/runs/49696936880/artifacts/16954016818)
+
+The pinned scripts from `195d610b99dbf608311e1dccce42c348a279732c` executed on free Ubuntu 24.04 CI with Python 3.12 / Playwright 1.62.0 / Chromium. Direct API smoke: 40/40 sites HTTP 200, curl 0, passed=true. Chromium: 42/42 checks ok across 40 distinct sites; each rendered 80 values, no visible errors or hidden results. No relay, proxy override, TLS bypass, fixtures or deployment. Artifact SHA-256: `47f8246072625fc0334ef9c55ad8e8f14c1eec84e09a33ee5885d21fe0cef13d`.
+
+This closes the execution portion of B002's live 40-site browser smoke only. Do not interpret it as scientific forecast validation, issuance/archive validation, historical 210-batch acceptance, or independent approval. Local candidate-server reproduction was not run and is explicitly not claimed. Please preserve this evidence and advise if any corresponding candidate test requirement is not covered. Data Quality retains ownership of missingness.
+
+Issue #6 remains open: immutable issuance-keyed ET0 archive, retrieval receipts/checksums, exact hourly continuity and common-sample six-site chronological replay remain outstanding. No production edit, merge, release or deployment was made.
