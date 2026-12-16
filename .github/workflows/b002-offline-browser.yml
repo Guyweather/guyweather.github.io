@@ -30,8 +30,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: candidate/research/requirements-ci.txt
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -41,18 +39,14 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Run offline 40-site fixture browser regression
         working-directory: candidate
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ''
         run: python research/browser_check.py --fixture
       - name: Run loopback field-link regression
         working-directory: candidate
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ''
         run: python research/browser_field_link.py
       - name: Record bounded test scope
         run: |
           {
-            echo '### Independent B002 offline fallback'
+            echo '### Independent B002 offline browser fallback'
             echo "QA workflow commit: $GITHUB_SHA"
             echo 'Candidate: e9fbd2e1ec5ee283cfc0fc311cc691752e3889df'
             echo 'Commands: python research/browser_check.py --fixture; python research/browser_field_link.py'
