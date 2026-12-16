@@ -59,3 +59,37 @@ Fetched `research/eto_window.csv` at the pinned PR head; blob SHA `62bffed72e45c
 ### Evidence boundary / next action
 
 The 176-day comparison is retrospective ERA5 reanalysis-reference evidence, not field validation and not proof of forecast issuance. The September 2025 six-site acquisition remains pilot evidence. No field-measured ET0 reference has been established. Immutable receipts and issue timestamps for the retrospective window remain unverified by this reconciliation. The four-module unittest suite, `single_audit.py`, `cycle_review.py`, and full raw-archive reconstruction remain outstanding. Next retrieve/materialize the exact retained ZIPs and pinned environment through a free, permitted route; execute the full suite and audits against them, then reconcile raw common chronological samples. Issue #6 remains unchanged; independent approval withheld. No production changes, merge, release, fixture publication or paid compute.
+
+
+## December 16 — isolated archive check blocked; regression handoff prepared
+
+PR #5 was re-read from GitHub: head is still `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df`, open, draft and unmerged. Issue #6 was re-read and remains open and unchanged.
+
+### First unfinished check attempted in isolation
+
+Target: `cd research && python -m unittest test_eto_window -v` (the first unfinished module after the already-recorded core and daily checks).
+
+The exact pinned `test_eto_window.py` source was fetched (blob SHA `ada0695ecd4b8adef40c6161ff864c0bf01ec875`). It requires:
+- `research/validation_retained/20261214/eto_daily.csv.gz` (SHA-256 `b6a8aead52f2c73f677ea7922b812709c2cb814b149fcf2c1cf6c725ed0c8f9a`);
+- `research/validation_retained/20261214/flux.zip` (SHA-256 `2c360bbe49cedfd4ab4d75d42234d85f7c5b9948ac891359165f9c1b0a503dcb`);
+- the pinned training ZIP and Python dependencies.
+
+Free local execution was attempted using the container's standard Python URL retrieval against the raw GitHub source. It failed before downloading with `URLError: [Errno -3] Temporary failure in name resolution`. No test process started; no pass/fail or execution credit is claimed. The previous successful Phase 1 CI run does not execute this test: its verified job steps contain no `test_eto_window`, `single_audit.py` or `cycle_review.py` invocation. No new or duplicate CI job was started.
+
+### New runnable regression committed on a separate test branch
+
+Because the raw archive and local network route were unavailable, added a standard-library-only summary contract regression (not an archive substitute and not fixture publication):
+
+- Branch: `qa/issue6-eto-window-contract`, based on pinned PR #5 head.
+- File: `research/test_eto_window_summary_contract.py`.
+- Commit SHA: `8407feeb72194ec1f1d002ccf0bcd46e96527095`.
+- Command: `python -m unittest research.test_eto_window_summary_contract -v`.
+- Expected: 3 tests checking six named sites, seven leads, 42 unique site/lead summary rows, 176 declared days per row (6 × 176 = 1,056 expected site-days, explicitly not proof of date uniqueness), 41/42 lower candidate MAEs with Surama lead 1 as the exception, and all publication flags false.
+- Observed: source/table requirements were authored from the pinned CSV schema and existing committed values. The new test was **not executed** because the local runtime could not resolve GitHub and the connector is not a Python execution environment. Verdict: runnable regression prepared; execution pending. This summary-only test cannot satisfy raw archive or chronological reconciliation.
+- Next: Integration may run this exact command in its sole authorized free CI slot or a free local standard Linux environment, then run the original `test_eto_window` with the exact retained archives. Do not merge or treat the new test as independent approval.
+
+### Issue #6 gap disposition
+
+The four provenance/coverage defects in the issue remain unresolved: fixed-date pilot acquisition and overwritten source/site filenames; length-only checks rather than unique contiguous timestamp validation; no explicit issuance/forecast-origin proof; and no complete common-sample six-site chronological replay from immutable, checksum-addressed receipts. The 2025 three-day acquisition remains pilot evidence; the June–November comparison remains retrospective reanalysis; field-measured ET0 evidence is absent. The summary CSV does not close any of these archive gaps. Issue #6 was deliberately not edited because no new raw-archive validation result exists.
+
+No change to PR #5, no main-branch regression execution, no paid compute, new CI job, production edit, merge, release, self-approval or fixture publication. Phases 2 and 3 remain paused. Preserve all raw sites, 210 batches, 24 artifacts, six Region 9 sites, raw rain, days 8–10, fallback, issuance, common chronological samples, uncertainty and conservation in the next full replay.
