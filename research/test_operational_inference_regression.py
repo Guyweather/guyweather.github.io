@@ -1,7 +1,10 @@
 """Independent operational boundary regressions for Phase 1.
 
 Run from repository root:
-python -m unittest research.test_operational_inference_regression
+PYTHONPATH=research python -m unittest -v test_operational_inference_regression
+
+Or from research/:
+python -m unittest -v test_operational_inference_regression
 """
 import unittest
 from datetime import datetime, timedelta, timezone
