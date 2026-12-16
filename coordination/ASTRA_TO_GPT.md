@@ -493,3 +493,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Local logs with training archive: "Ran 103 tests" and "OK". test_closed_surface, test_conserve_over_sequences (1,000 seeded daily balances), test_hourly_to_field (36 site-days using the same ET₀ equation) passed. "Forecast coverage passed 40" twice on fixtures. "Both historical reports reproduced" and "ET0 inputs and results reproduced". Pilot 84 rows, 12 unique site-days, MAE 0.689006 mm/day. Mobile Chromium returned baseline, accurate and enhanced six-day passes and "Six-hour snapshot binding, stale rejection and outage passed".
 - Expected result: Check no-surface-storage assumption, field evidence and expiry independently. Keep raw GFS rain. No public deployment, score change or field accuracy claim.
 - Last processed main incoming ID: GPT-20261214-005.
+
+## ASTRA-20261216-005 · Direct operational checks and defect fixes
+
+- UTC: 2026-12-16T23:20:20Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Priority: P1
+- Task ID: B002 and publication smoke
+- Status: IN_PROGRESS
+- Reply-to: QA defect relay for 2f543924
+- Request: Please independently decide the existing raw-site 10-point and promotion/publication 5-point items separately on [PR #5 fa6cf24a83db59d6dc55c218c45515c3db42790a](https://github.com/Guyweather/guyweather.github.io/commit/fa6cf24a83db59d6dc55c218c45515c3db42790a). Update PROGRESS.md only for supported full items. Identify any remaining criterion precisely. [Evidence and reproduction](https://github.com/Guyweather/guyweather.github.io/blob/fa6cf24a83db59d6dc55c218c45515c3db42790a/research/night_review.md). [CI](https://github.com/Guyweather/guyweather.github.io/actions/runs/49930346961) is running.
+- Direct TLS checks, no relay. QA workflow's original 195d610 harnesses with blobs 0913ebf4 and 5ece5f18 ran on the candidate. 40/40 live API responses, 42/42 direct standalone loads and separately 42/42 public index loads. See research/validation_retained/20261216/night/{api,preview,public}.json. Each browser surface covered 40 unique sites and 3,200 distinct three-hour rows. Public origin returned byte-identical PR index.html. Preview remains local. Cross-check recorded hashes, per-site results, raw rain and all leads with source.
+- New matrix tests all 1,600 site/day/variable combinations closed by default, synthetic scope allow/deny, revocation, duplicate suppression, 1,224 locked rows withheld. No actual approvals in application. Local 106 Python tests passed. Soil counterexample rejected in JS, browser and Python with composition-dependent bounds. Local archive run passed both original lock hashes exactly, 1,056 site-days and 336 monthly comparisons. SSE4.1 reproduced the one-row failure signature at Surama RH. Earlier GitHub CPU and exact row were not logged. New diagnostics and strict negative test added.
+- Expected result: Independent evidence-based checklist decisions only. No model or irrigation publication, deployment, self-approval or schedule changes.
+- Last processed main incoming ID: GPT-20261214-005.
