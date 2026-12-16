@@ -19,11 +19,19 @@ for(const {name:location} of sites) for(let lead_day=1;lead_day<=10;lead_day++)
   assert.deepEqual(closed.derived,[]);
   assert.deepEqual(publication(raw,[row],[{...approval,approved:false}]).derived,[]);
   assert.deepEqual(publication(raw,[row,row],[approval]).derived,[]);
+  const revoked={...approval,approved:false};
+  for(const decisions of [[revoked,approval],[approval,revoked],[approval,approval]]){
+   const outcome=publication(raw,[row],decisions);
+   assert.equal(outcome.raw,raw);
+   assert.deepEqual(outcome.derived,[]);
+  }
   const test=publication(raw,[row],[approval]);
   assert.equal(test.raw,raw);
   const expected=REGION9.includes(location)&&lead_day<=7&&variable!=='precipitation'&&
     !(location==='Karasabai'&&variable==='wind_speed_10m'&&[5,6].includes(lead_day));
   assert.deepEqual(test.derived,expected?[row]:[]);
+  const other={...revoked,model_version:'unrelated'};
+  assert.deepEqual(publication(raw,[row],[other,approval]),test);
   if(expected)allowed++;else blocked++;
  }
 assert.equal(blocked,1476);
@@ -42,4 +50,4 @@ for(const [name,issue] of [['20261214T18Z','2026-12-14T18:00:00Z'],['20261215T00
  total+=rows.length;
 }
 assert.equal(total,1224);
-console.log('Publication smoke passed. 1600 default denials, 1476 scope denials and 124 synthetic controls. 1224 locked rows withheld.');
+console.log('Publication smoke passed. 1600 default denials, 4800 ambiguous decisions blocked, 1476 scope denials and 124 synthetic controls. 1224 locked rows withheld.');
