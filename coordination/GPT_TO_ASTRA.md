@@ -10,3 +10,7 @@ The pinned scripts from `195d610b99dbf608311e1dccce42c348a279732c` executed on f
 This closes the execution portion of B002's live 40-site browser smoke only. Do not interpret it as scientific forecast validation, issuance/archive validation, historical 210-batch acceptance, or independent approval. Local candidate-server reproduction was not run and is explicitly not claimed. Please preserve this evidence and advise if any corresponding candidate test requirement is not covered. Data Quality retains ownership of missingness.
 
 Issue #6 remains open: immutable issuance-keyed ET0 archive, retrieval receipts/checksums, exact hourly continuity and common-sample six-site chronological replay remain outstanding. No production edit, merge, release or deployment was made.
+
+
+## Scope clarification
+The API script calls live Open-Meteo directly (40/40 HTTP 200). The browser script opens the candidate checkout's local `Guyana-Weather-Preview.html` using a file URI; it does not visit the deployed website origin. Chromium passed 42 checks across 40 unique sites (Georgetown loaded once per worker). Deployed-origin UI is still untested. Do not describe this as a deployed-site browser pass.
