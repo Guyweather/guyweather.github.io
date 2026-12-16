@@ -64,3 +64,61 @@ with server() as app, sync_playwright() as pw:
     assert not errors, errors
     browser.close()
     app.shutdown()
+
+# Live path using a real six-site cycle and a controlled clock. Separate from
+# the fixed archival preview above. Never call the weather provider in CI.
+from test_field_refresh import ISSUE, FOLDER, HOUR
+from field_refresh import Refresh
+
+now = ISSUE + 7 * HOUR
+store = Refresh(FOLDER, lambda: now)
+store.update()
+with server(refresh=store) as app, sync_playwright() as pw:
+    thread = threading.Thread(target=app.serve_forever, daemon=True)
+    thread.start()
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
+    page = browser.new_page(viewport=dict(width=375, height=820))
+    page.set_default_timeout(6000)
+    page.clock.install(time=now)
+    page.route("https://api.open-meteo.com/**", lambda route: route.abort())
+    origin = "http://" + app.address
+    page.goto(origin + "/")
+    el = page.locator
+    el("#place").select_option(label="Lethem")
+    case = example("baseline")
+    for key, value in case["field"].items():
+        if key not in ("mode", "location"):
+            item = el("[name=" + key + "]")
+            if key == "crop_id":
+                item.select_option(value)
+            else:
+                item.fill(str(value))
+    el("#farm button").click()
+    el("#experiment").wait_for()
+    assert "2026-12-17 through 2026-12-22" in el("#experiment").inner_text()
+    for i, value in enumerate(case["durations"]):
+        el(f"[name=stage{i}]").fill(str(value))
+    el("#scenario button").click()
+    el("#check-result").filter(has_text="Six days checked").wait_for()
+
+    def submit(token):
+        return page.request.post(
+            origin + "/check",
+            data=dict(case, snapshot=token),
+            headers={"Origin": origin},
+        ).status
+
+    digest = store.current().digest
+    assert submit(digest) == 200 and submit("different") == 409
+    now = ISSUE + 12 * HOUR
+    assert submit(digest) == 409
+    el("#scenario button").click()
+    el("#check-result").filter(has_text="Weather changed").wait_for()
+    page.clock.fast_forward(5 * 3600 * 1000 + 5000)
+    assert el("#scenario button").is_disabled()
+    page.reload()
+    assert "Field weather unavailable" in page.locator("body").inner_text()
+    assert el("#scenario").count() == 0
+    browser.close()
+    app.shutdown()
+    print("Six-hour snapshot binding, stale rejection and outage passed")

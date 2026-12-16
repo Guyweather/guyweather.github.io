@@ -1,10 +1,10 @@
 """Loopback research preview. Accept field inputs, return only non-actionable checks."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import hashlib, json, math, subprocess
-from single_audit import validate, SITES, NAMES, HOUR, VARIABLES, SOLAR
+import argparse, json, logging, math, subprocess, threading
+from field_refresh import Refresh, read_snapshot, NAMES, HOUR
 from field_diagnostic import evaluate
 from crop_registry import REFERENCE
 from phase1_field import CHECK
@@ -15,32 +15,12 @@ SOURCE = HERE / "validation_retained/20261215/20261215T00Z.json"
 PIN = "584ec032e8a8b01171d392ecd2b56d9f8218176a22005481a373f5324bb74d17"
 
 
-def source(site):
-    raw = SOURCE.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != PIN:
-        raise ValueError("Weather archive mismatch")
-    record = json.loads(raw)
-    received, group = validate(record, ISSUE)
-    if received >= ISSUE + 28 * HOUR:
-        raise ValueError("Late weather input")
-    elevation = json.loads(record["body"])[NAMES.index(site)]["elevation"]
-    h = group[site]
-    times = [ISSUE + i * HOUR for i in range(240)]
-    return dict(
-        location=site,
-        issue=ISSUE,
-        latitude=SITES[site]["lat"],
-        elevation=elevation,
-        source="Open-Meteo GFS Seamless · archived 2026-12-15 00 UTC",
-        weather={
-            t: tuple(h[VARIABLES[j]][i] for j in (0, 2, 3)) for i, t in enumerate(times)
-        },
-        radiation=dict(zip(times, h[SOLAR], strict=True)),
-        raw_rain=dict(zip(times, h[VARIABLES[1]], strict=True)),
-    )
+def archive():
+    return read_snapshot(SOURCE, ISSUE, PIN)
 
 
-def run(payload):
+def run(payload, snapshot=None):
+    snapshot = snapshot or archive()
     field = payload["field"]
     if (
         not isinstance(field, dict)
@@ -65,7 +45,7 @@ def run(payload):
         durations=durations,
         coefficients=REFERENCE[field["crop_id"]],
     )
-    cycle = source(field["location"])
+    cycle = snapshot.sites[field["location"]]
     soil = field["mode"] != "baseline"
     if soil:
 
@@ -88,8 +68,7 @@ def run(payload):
         ):
             raise ValueError("Inconsistent water inputs")
     days = []
-    for i in range(1, 7):
-        start = ISSUE + (24 * i + 4) * HOUR
+    for start in snapshot.dates:
         row = dict(date=start.date().isoformat())
         if soil:
             rain = math.fsum(cycle["raw_rain"][start + h * HOUR] for h in range(1, 25))
@@ -140,6 +119,24 @@ def run(payload):
     )
 
 
+def panel(snapshot, live):
+    if snapshot is None:
+        return "<p>Field weather unavailable. Reload later. No irrigation advice issued.</p>"
+    template = (HERE / "local_panel.html").read_text()
+    values = dict(
+        kind="REFRESHED" if live else "ARCHIVED",
+        issue=snapshot.issue.strftime("%Y-%m-%d %H UTC"),
+        received=snapshot.received.strftime("%Y-%m-%d %H:%M UTC"),
+        first=snapshot.dates[0].date().isoformat(),
+        last=snapshot.dates[-1].date().isoformat(),
+        token=snapshot.digest,
+        expires=str(int(snapshot.expires.timestamp() * 1000) if live else 0),
+    )
+    for key, value in values.items():
+        template = template.replace("@@" + key + "@@", value)
+    return template
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -158,7 +155,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(404, b"{}")
         page = (HERE.parent / "Guyana-Weather-Preview.html").read_text()
         self.reply(
-            200, (page + (HERE / "local_panel.html").read_text()).encode(), "text/html"
+            200,
+            (page + panel(self.server.snapshot(), self.server.live)).encode(),
+            "text/html",
         )
 
     def do_POST(self):
@@ -173,8 +172,17 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers["Content-Length"])
             if not 0 < length <= 8192:
                 raise ValueError
+            payload = json.loads(self.rfile.read(length))
+            if not isinstance(payload, dict):
+                raise ValueError
+            snap = self.server.snapshot()
+            if snap is None or payload.get("snapshot") != snap.digest:
+                return self.reply(409, b"{}")
+            report = run(payload, snap)
+            if self.server.snapshot() is not snap:
+                return self.reply(409, b"{}")
             data = json.dumps(
-                run(json.loads(self.rfile.read(length))), allow_nan=False
+                dict(report, snapshot=snap.digest), allow_nan=False
             ).encode()
         except (
             ValueError,
@@ -187,13 +195,37 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, data)
 
 
-def server(port=0):
+def server(port=0, refresh=None):
     app = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    app.live = refresh is not None
+    if app.live:
+        app.snapshot = refresh.current
+    else:
+        frozen = archive()
+        app.snapshot = lambda: frozen
     app.address = f"127.0.0.1:{app.server_port}"
     return app
 
 
 if __name__ == "__main__":
-    with server() as app:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--refresh-dir", type=Path)
+    parser.add_argument("--model-archive", type=Path)
+    args = parser.parse_args()
+    if args.model_archive and not args.refresh_dir:
+        parser.error("--model-archive requires --refresh-dir")
+    logging.basicConfig(level=logging.INFO)
+    live = (
+        Refresh(args.refresh_dir, model_archive=args.model_archive)
+        if args.refresh_dir
+        else None
+    )
+    if live:
+        threading.Thread(target=live.loop, daemon=True).start()
+    with server(refresh=live) as app:
         print("Local research preview http://" + app.address + "/", flush=True)
-        app.serve_forever()
+        try:
+            app.serve_forever()
+        finally:
+            if live:
+                live.stop.set()

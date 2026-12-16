@@ -1,13 +1,13 @@
 <template id="research-panel">
   <section id="experiment" hidden>
-    <small>LOCAL RESEARCH ONLY · ARCHIVED WEATHER</small>
+    <small>LOCAL RESEARCH ONLY · @@kind@@ WEATHER</small>
     <h2>Check the field model</h2>
     <p id="scope"></p>
-    <p>Uses the December 15, 2026 00 UTC GFS run for December 16–21 in Guyana. This check is separate from the live forecast. Enter local growth stage lengths in days.</p>
+    <p>Raw GFS run from @@issue@@, received @@received@@. Checks @@first@@ through @@last@@ in Guyana. This is separate from the forecast above. Enter local growth stage lengths in days.</p>
     <form id="scenario">
       <div id="stages"></div>
       <div id="soil-scenario" hidden>
-        <p>Use the starting soil moisture on December 16. Hold root depth, daily limits and runoff fraction constant for this six-day test. Rainfall is the raw forecast, with no uncertainty range.</p>
+        <p>Use the starting soil moisture on @@first@@. Hold root depth, daily limits and runoff fraction constant for this six-day test. Rainfall is the raw forecast, with no uncertainty range.</p>
         <div id="limits"></div>
       </div>
       <button>Run six-day check</button>
@@ -22,6 +22,18 @@ const field=byId("farm");
 field.closest("section").after(byId("research-panel").content.cloneNode(true));
 const panel=byId("experiment"), scenario=byId("scenario"), result=byId("check-result");
 let generation=0;
+const snapshot="@@token@@", expires=@@expires@@;
+function expire(){
+  if(!expires || Date.now()<expires)return false;
+  generation++;
+  result.textContent="Weather expired. Reload and check the dates before trying again.";
+  scenario.querySelector("button").disabled=true;
+  return true;
+}
+if(expires){
+  setTimeout(expire,Math.max(0,expires-Date.now())+10);
+  document.addEventListener("visibilitychange",expire);
+}
 function number(parent,key,title,step){
   const label=document.createElement("label"), input=document.createElement("input");
   label.textContent=title;
@@ -35,7 +47,7 @@ for(const [key,title] of Object.entries({
   capacity:"Maximum gross application (mm/day)", infiltration:"Infiltration limit (mm/day)",
   runoff:"Runoff fraction (0–1)",capillary:"Capillary contribution (mm/day)"
 })) number("limits",key,title,"any");
-function resetResult(){generation++;result.textContent="";}
+function resetResult(){generation++;result.textContent="";expire();}
 function syncPanel(){
   resetResult();
   panel.hidden=byId("save-field").hidden || field.hidden;
@@ -50,6 +62,7 @@ byId("place").addEventListener("change",()=>{scenario.reset();syncPanel()});
 scenario.oninput=resetResult;
 scenario.onsubmit=async event=>{
   event.preventDefault();
+  if(expire())return;
   if(panel.hidden||byId("save-field").hidden)return;
   const token=++generation;
   result.textContent="Checking weather and crop inputs…";
@@ -58,10 +71,14 @@ scenario.onsubmit=async event=>{
     const inputs=Object.fromEntries([...new FormData(scenario)].map(([k,v])=>[k,Number(v)]));
     const durations=[0,1,2,3].map(i=>inputs["stage"+i]);
     const response=await fetch("/check",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({...inputs,durations,field:checked}),signal:AbortSignal.timeout(10000)});
+      body:JSON.stringify({...inputs,durations,field:checked,snapshot}),signal:AbortSignal.timeout(10000)});
     const report=await response.json();
-    if(token!==generation)return;
-    if(!response.ok || report.site!==checked.location || report.mode!==checked.mode || report.days!==6 ||
+    if(token!==generation || expire())return;
+    if(response.status===409){
+      result.textContent="Weather changed. Reload and confirm the new dates.";
+      return;
+    }
+    if(!response.ok || report.snapshot!==snapshot || report.site!==checked.location || report.mode!==checked.mode || report.days!==6 ||
        report.actionable!==false || report.publication_allowed!==false || report.balance_checked!==(checked.mode!=="baseline"))throw Error();
     result.textContent="Six days checked for "+report.site+". ET₀ and crop demand calculated."+
       (report.balance_checked?" Soil water balance verified for this scenario.":"")+" No irrigation advice issued.";
