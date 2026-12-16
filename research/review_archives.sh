@@ -15,9 +15,8 @@ sed -n '/^location,lead,split,rows/,$p' "$work/split.csv"
 python research/single_audit.py "$archive" "$work/single.csv" "$work/leads.csv" > "$work/offsets.txt"
 cmp research/single_audit.csv "$work/single.csv"
 cmp research/single_leads.csv "$work/leads.csv"
-for origin in 2026-12-14T18:00Z 2026-12-15T00:00Z; do
-  python research/cycle_review.py "$archive" "$origin" research/validation_retained/20261215 verify
-done
+ONEDNN_MAX_CPU_ISA=AVX2 ATEN_CPU_CAPABILITY=avx2 python research/audit_locked.py "$archive"
+python research/artifact_matrix.py "$archive"
 python research/eto_window.py "$archive" "$data/flux.zip" "$work/groups.csv" "$work/days.csv"
 cmp research/eto_window.csv "$work/groups.csv"
 gzip -dc "$data/eto_daily.csv.gz" | cmp - "$work/days.csv"
