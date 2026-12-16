@@ -117,3 +117,29 @@ The next requested isolated check remains `cd research && python -m unittest tes
 The four archive/issuance defects remain unresolved: (1) pilot acquisition is fixed-date and filenames can be overwritten rather than immutable per issuance; (2) length checks do not establish unique contiguous hourly timestamps; (3) forecast issuance/origin and retrieval provenance are not fully demonstrated; (4) complete six-site chronological common-sample raw archive replay remains outstanding. The 3-day September 2025 acquisition is **pilot** evidence; the June–November comparison is **retrospective reanalysis**; **field-measured ET0 evidence is absent**. The 1,056 site-day figure in the summary is a declared six-sites × 176-days count, not proof of unique raw dates. No issue edit is warranted.
 
 Next: Integration, as sole CI authority, should arrange one permitted free Linux execution of `python -m unittest test_eto_window -v` against the exact retained archives, followed by `single_audit.py` and `cycle_review.py`; then run the requested four-module suite and independent raw CSV reconciliation. Preserve all source/receipt hashes, timestamps, site/day/lead identities, raw rain and days 8–10, fallback, issuance, uncertainty and conservation. No fixtures, publication, production changes, merge, release or self-approval. Phases 2/3 remain paused.
+
+
+## December 16 — fresh isolated ET0 spot-check and live repository re-pin
+
+Live GitHub reads in this run confirmed PR #5 is still open/draft/unmerged at head `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df`; PR-triggered workflow-run query for that exact head returned zero runs. Issue #6 remains open, unchanged, and still describes the four unresolved archive/provenance defects. The pinned workflow `.github/workflows/phase1-checks.yml` does not invoke the requested four-module unittest command, `single_audit.py`, or `cycle_review.py`.
+
+### Free local isolated checks (fresh run; copied/transcribed source)
+
+The GitHub connector returned the exact pinned source and test contents. Since it does not expose a local checkout, I transcribed the fetched implementations/tests into `/tmp/eto_check` and executed them with system Python. This is a local copied-source reproduction, not a byte-for-byte checkout execution and not GitHub CI. No Actions run ID exists; local execution ID: `container /tmp/eto_check / 2026-12-16`.
+
+| Check | Fetched repository blob(s) | Local command | Expected | Observed | Verdict |
+|---|---|---|---|---|---|
+| Core ET0 | `eto.py` 04796f2e16fb572d8d4bd186d46f0a071a77c762; `test_eto.py` e308967f7237e0850c1dd3b7b94458d1dab43780 | `python -m unittest test_eto -v` | 5 tests; Example 18 ET0 3.88 ±0.05, Rn 13.28 ±0.15 | 5/5 pass | PASS, copied-source reproduction only |
+| Guyana daily aggregation | `eto_daily.py` 8ab8cfdc28625d2ca81d6556abacaedb25cfbb47; `test_eto_daily.py` 3457e63f517fdc35e1cc519db39910078115a86b | `python -m unittest test_eto_daily -v` | 1 contract test; 24 local hours, interval-end radiation, 8.64 MJ/m²/day, reject missing/misaligned inputs | 1/1 pass | PASS, copied-source reproduction only |
+
+Local copied-file SHA-256 values: eto.py cd1f744e2cc3c784c7a50acef9e3390ff474d84731577e9ec84fc91e6fd13450; test_eto.py b25d18e62af346eed77c7c594750f8397f93474e40b70a7ded86bd7c35f384ba; eto_daily.py 54725044a13edf57f1e089435270a726a7cc70bfcc7f4a1f6b04fa7e66536d3d; test_eto_daily.py 5061e40bbb12d506cf5e852cb95501f0c896525e4c9bab190c5d5f014a78e923. These hashes identify the local transcriptions, not GitHub blob hashes.
+
+FAO-56 Example 18 was recalculated separately from the fetched implementation's equations and inputs (Tmin 12.3°C, Tmax 21.5°C, RHmin 63%, RHmax 84%, wind10 10 km/h, latitude 50.8°, elevation 100 m, day 187, Rs 22.07 MJ/m²/day): observed ET0 = 3.880040040741942 mm/day and net radiation = 13.282147070463965 MJ/m²/day. Expected rounded values 3.88 and 13.28; both within the pinned test tolerances. This is benchmark arithmetic, not field evidence.
+
+### First remaining archive check and blocker
+
+Next unfinished check remains `cd research && python -m unittest test_eto_window -v`. The test imports `crop_registry`, `crop_water`, `eto_window`, pandas and reads two archives with fixed SHA-256 expectations. Repository metadata shows retained files under `research/validation_retained/20261214`, but the directory's committed `flux.zip` and `eto_daily.csv.gz` Git blob IDs are not the expected file SHA-256 values; Git blob SHA is not interchangeable with archive SHA-256. The connector's fetch endpoint rejects binary content and no local checkout/network route is currently available. Therefore the exact archive bytes have not been obtained or hash-verified in this run; test_eto_window, test_phase1_eto, single_audit.py and cycle_review.py remain unexecuted. No claim of archive pass/fail.
+
+The summary CSV is present (blob 62bffed72e45c34a9ff11f558673a9dc6e44698d) and contains 42 site/lead rows (six sites × seven leads), each declaring 176 days; this arithmetic gives 1,056 site-days but does not independently prove 1,056 unique raw dates. It represents 7,392 site-day/lead comparisons. No new raw replay was performed.
+
+Evidence classification remains: September 2025 three-day acquisition = pilot; June–November ERA5 comparison = retrospective reanalysis; field-measured ET0 evidence = absent. Issue #6 was not edited because no new archive/issuance result closes any gap. No CI job, charge, production edit, merge, release, fixture publication or self-approval. Next: Integration (sole CI owner) must arrange one permitted standard Linux execution using exact retained binary archive hashes and dependencies, then the full four-module command, both audit scripts, and independent unique chronological site/day/lead reconciliation. Preserve all 40 raw sites, 210 batches, 24 artifacts, six Region 9 sites, raw rain, days 8–10, fallback, issuance, uncertainty and conservation; Phases 2/3 remain paused.
