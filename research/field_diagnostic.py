@@ -39,7 +39,7 @@ def evaluate(field, crop, cycle, scenarios):
             raise ValueError('Invalid raw rainfall')
         kc = stage_coefficient((day-planting).days, crop['durations'], crop['coefficients'])
         demand = et['eto_mm_day'] * kc
-        output.append(dict(et, raw_rain_mm=fsum(rain), crop_et_mm=demand,
+        output.append(dict(et, raw_rain_mm=fsum(rain), crop_et_mm=demand, kc=kc,
                            location=location, issue=issue.isoformat(), mode=mode))
         if mode == 'baseline':
             continue  # Crop demand only. No assumption about effective rainfall.

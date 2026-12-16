@@ -41,8 +41,18 @@ class Local(unittest.TestCase):
     def test_all_sites(self):
         for site in m.NAMES:
             for mode in ("baseline", "accurate", "enhanced"):
+                report = m.run(example(mode, site))
+                rows = report.pop("daily")
+                self.assertEqual(len(rows), 6)
+                for i, row in enumerate(rows):
+                    self.assertEqual(row["date"], f"2026-12-{16+i}")
+                    self.assertAlmostEqual(
+                        row["crop_et_mm"], row["kc"] * row["eto_mm_day"]
+                    )
+                    self.assertEqual("rain_infiltrated_mm" in row, mode != "baseline")
+                    self.assertFalse(any("irrigation" in key for key in row))
                 self.assertEqual(
-                    m.run(example(mode, site)),
+                    report,
                     dict(
                         site=site,
                         mode=mode,
@@ -64,3 +74,37 @@ class Local(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 m.run(dict(example(), **changes))
+
+    def test_hourly_to_field(self):
+        from eto import eto
+
+        snapshot = m.archive()
+        for site, cycle in snapshot.sites.items():
+            case = example("enhanced", site)
+            case.update(infiltration=0.01, runoff=0.25)
+            rows = m.run(case, snapshot)["daily"]
+            for start, row in zip(snapshot.dates, rows, strict=True):
+                # Points at 00..23 local, accumulated intervals ending 01..24.
+                points = [cycle["weather"][start + i * m.HOUR] for i in range(24)]
+                t, rh, wind = zip(*points)
+                ends = [start + i * m.HOUR for i in range(1, 25)]
+                rain = sum(cycle["raw_rain"][end] for end in ends)
+                solar = sum(cycle["radiation"][end] for end in ends) * 3600 / 1e6
+                reference = eto(
+                    min(t),
+                    max(t),
+                    min(rh),
+                    max(rh),
+                    sum(wind) / 24,
+                    cycle["latitude"],
+                    cycle["elevation"],
+                    start.timetuple().tm_yday,
+                    solar,
+                )["eto_mm_day"]
+                self.assertAlmostEqual(row["raw_rain_mm"], rain)
+                self.assertAlmostEqual(
+                    row["rain_infiltrated_mm"], min(0.01, 0.75 * rain)
+                )
+                self.assertAlmostEqual(row["eto_mm_day"], reference)
+                # Cassava age 15..20 days, initial Kc including transition start.
+                self.assertAlmostEqual(row["crop_et_mm"], reference * 0.30)

@@ -47,9 +47,18 @@ with server() as app, sync_playwright() as pw:
         assert ("balance verified" in el("#check-result").inner_text()) == (
             mode != "baseline"
         )
+        assert el("#daily-review").is_visible()
+        assert el("#daily-rows tr").count() == 6
+        assert el("#daily-rows th").first.inner_text() == "2026-12-16"
+        assert el("#daily-rows th").last.inner_text() == "2026-12-21"
+        assert el("#soil-heading").is_visible() == (mode != "baseline")
+        assert el("#daily-rows tr").first.locator("td").count() == (
+            4 if mode == "baseline" else 5
+        )
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         el("[name=stage0]").fill("25")
         assert not el("#check-result").inner_text()
+        assert el("#daily-rows tr").count() == 0
         print(mode, "six-day check passed")
     el("#place").select_option(label="Georgetown")
     assert el("#experiment").is_hidden()
@@ -101,6 +110,9 @@ with server(refresh=store) as app, sync_playwright() as pw:
     el("#scenario button").click()
     el("#check-result").filter(has_text="Six days checked").wait_for()
 
+    assert el("#daily-rows th").first.inner_text() == "2026-12-17"
+    assert el("#daily-rows th").last.inner_text() == "2026-12-22"
+
     def submit(token):
         return page.request.post(
             origin + "/check",
@@ -114,6 +126,7 @@ with server(refresh=store) as app, sync_playwright() as pw:
     assert submit(digest) == 409
     el("#scenario button").click()
     el("#check-result").filter(has_text="Weather changed").wait_for()
+    assert el("#daily-rows tr").count() == 0
     page.clock.fast_forward(5 * 3600 * 1000 + 5000)
     assert el("#scenario button").is_disabled()
     page.reload()

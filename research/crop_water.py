@@ -137,9 +137,14 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
             raise ValueError("Explicit daily infiltration limit required in mm")
         capacity = infiltration_limited_gross(
             row["max_gross_mm"], limit, low, row["runoff_low"], efficiency)
-        result = threshold_irrigation_day(row["eto"], row["kc"], low,
-            depletion, taw, row["p"], efficiency, capacity,
-            row["runoff_low"], row["capillary"])
+        # No surface storage in this daily bucket. Rain beyond the shared
+        # infiltration budget remains outside the root zone.
+        after_runoff = low - row["runoff_low"]
+        admitted = min(after_runoff, limit)
+        result = threshold_irrigation_day(row["eto"], row["kc"], admitted,
+            depletion, taw, row["p"], efficiency, capacity, 0, row["capillary"])
+        result.update(rain_infiltrated_mm=admitted,
+                      surface_excess_mm=after_runoff-admitted)
         gross = result["gross_irrigation_mm"]
         net = result["net_irrigation_mm"]
         output.append(dict(result, date=day.isoformat(), source=row["source"],

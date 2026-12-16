@@ -16,7 +16,7 @@ python research/cycle_review.py "$ARCHIVE" 2026-12-15T00:00Z research/validation
 
 For interactive local use run `python research/local_field.py` and open the printed loopback address. Choose one of the six Region 9 sites. Check field inputs, then supply four local stage lengths. Advanced and Enhanced also require explicit starting soil data, root depth, depletion fraction, gross capacity, infiltration limit, runoff fraction and capillary contribution. Use authorized research inputs only. No field submissions are stored or sent to an external service. The separate live forecast requests location coordinates from Open-Meteo.
 
-The December 15 00 UTC cycle was received at 11:16:41 UTC. The historical scenario uses December 16–21 Guyana days, with weather from local midnight and rain and solar intervals ending one hour later. The fixed inputs use one root depth and runoff fraction across all six days. Rain bounds equal the raw point forecast. Enhanced measurements are checked without assuming an extra calibration. The server returns completion and balance status only. It checks conservation for every soil-mode day. The static builds do not run a Python server or return irrigation recommendations.
+The December 15 00 UTC cycle was received at 11:16:41 UTC. The historical scenario uses December 16–21 Guyana days, with weather from local midnight and rain and solar intervals ending one hour later. The fixed inputs use one root depth and runoff fraction across all six days. Rain bounds equal the raw point forecast. Enhanced measurements are checked without assuming an extra calibration. The server returns a six-day research table with raw rainfall, ET₀, Kc and potential crop demand. Soil modes also show rainfall entering the soil. No scheduled irrigation dates or quantities leave the local calculation. It checks conservation for every soil-mode day. The static builds do not run a Python server or return irrigation recommendations.
 
 The [third forecast lock](validation_retained/20261215/20261215T00Z.lock.json) adds 612 targets. There are 288 LSTM, 176 MLP and 148 raw values. Software tests do not measure forecast accuracy. The December 15 06 UTC request returned HTTP 400 during this collection and was excluded.
 
@@ -33,3 +33,10 @@ The [fixed checklist](https://github.com/Guyweather/guyweather.github.io/blob/ma
 5. Integration must verify operational refresh and monthly retraining, promotion denial, rollback and publication behavior on a controlled release candidate before recording the corresponding points. Do not enable derived advice to satisfy a test.
 
 The 20 accepted points plus all five remaining items outside AI issuance/skill and crop field validation total 70. At least one of those two 15-point decisions is necessary for 75. Pending decisions stay pending even when a deadline passes.
+
+
+## December 16 update
+
+Each day the model subtracts scenario runoff from raw GFS rainfall. The soil accepts at most the stated infiltration budget. Excess stays outside the root zone with no surface carryover. Irrigation can consume only the remaining infiltration budget, subject to gross capacity and efficiency. Deep percolation is accounted for separately. This daily assumption needs local validation, especially for ponding or heavy storms.
+
+Reproduce with the commands above. The zero-infiltration regression starts with 40 mm depletion, 8 mm rain, 2 mm runoff and 5 mm crop demand. The corrected model ends at 45 mm depletion. The previous model incorrectly returned 39 mm. A seeded test checks 100 ten-day sequences. The hourly comparison independently groups the archived hours at six sites and uses the same ET₀ equation. It tests aggregation and integration only. The mobile check clears results on edits and expired snapshots. Field accuracy and production approval remain open.

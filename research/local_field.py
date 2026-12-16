@@ -85,7 +85,16 @@ def run(payload, snapshot=None):
     result = evaluate(field, crop, cycle, days)
     if len(result) != 6:
         raise ValueError("Incomplete result")
-    for row in result:
+    daily = []
+    for start, row in zip(snapshot.dates, result, strict=True):
+        if row["date"] != start.date().isoformat():
+            raise ValueError("Date mismatch")
+        daily.append(
+            {
+                k: row[k]
+                for k in ("date", "raw_rain_mm", "eto_mm_day", "kc", "crop_et_mm")
+            }
+        )
         if (
             row["publication_allowed"]
             or row["validated"]
@@ -99,9 +108,21 @@ def run(payload, snapshot=None):
             b = row["diagnostic_balance"]
             if b["actionable"] or not math.isfinite(b["gross_total_litres"]):
                 raise ValueError("Invalid balance")
+            if (
+                b["date"] != row["date"]
+                or b["rain_infiltrated_mm"] + b["net_irrigation_mm"] > limit + 1e-8
+                or b["gross_irrigation_mm"] > capacity + 1e-8
+                or not math.isclose(
+                    b["rain_infiltrated_mm"] + b["surface_excess_mm"],
+                    row["raw_rain_mm"] * (1 - runoff),
+                    abs_tol=1e-8,
+                )
+            ):
+                raise ValueError("Invalid daily water allocation")
+            daily[-1]["rain_infiltrated_mm"] = b["rain_infiltrated_mm"]
             change = b["start_depletion_mm"] - b["depletion"]
             net = (
-                b["rain_low"] * (1 - runoff)
+                b["rain_infiltrated_mm"]
                 + cap
                 + b["net_irrigation_mm"]
                 - b["actual_etc"]
@@ -113,6 +134,7 @@ def run(payload, snapshot=None):
         site=field["location"],
         mode=field["mode"],
         days=len(result),
+        daily=daily,
         balance_checked=soil,
         actionable=False,
         publication_allowed=False,

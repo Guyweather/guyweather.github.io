@@ -13,6 +13,18 @@
       <button>Run six-day check</button>
       <p role="status" id="check-result"></p>
     </form>
+    <div id="daily-review" hidden>
+      <h3>Six-day research estimates</h3>
+      <p>All water depths are in mm per day. ET₀ is reference water use. Crop demand is ET₀ multiplied by the crop coefficient (Kc), before water stress. It is not an amount to apply.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Daily field estimates">
+        <table>
+          <caption>Guyana dates · @@kind@@ raw GFS · @@issue@@</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Rain</th><th scope="col">ET₀</th><th scope="col">Kc</th><th scope="col">Crop demand</th><th scope="col" id="soil-heading">Rain entering soil</th></tr></thead>
+          <tbody id="daily-rows"></tbody>
+        </table>
+      </div>
+      <p id="rain-note"></p>
+    </div>
     <small>Field data stays on this computer. No watering dates or amounts are shown. Crop coefficients are research references. Enhanced soil inputs are checked but have no separately calibrated adjustment.</small>
   </section>
 </template>
@@ -23,9 +35,39 @@ field.closest("section").after(byId("research-panel").content.cloneNode(true));
 const panel=byId("experiment"), scenario=byId("scenario"), result=byId("check-result");
 let generation=0;
 const snapshot="@@token@@", expires=@@expires@@;
+function clearDaily(){
+  byId("daily-review").hidden=true;
+  byId("daily-rows").replaceChildren();
+}
+function renderDaily(report){
+  const rows=report.daily, soil=report.balance_checked;
+  if(!Array.isArray(rows)||rows.length!==6)throw Error();
+  const keys=["raw_rain_mm","eto_mm_day","kc","crop_et_mm"];
+  if(soil)keys.push("rain_infiltrated_mm");
+  const body=document.createDocumentFragment();
+  rows.forEach((row,i)=>{
+    const expected=new Date(Date.parse("@@first@@T00:00:00Z")+i*86400000).toISOString().slice(0,10);
+    if(row.date!==expected || keys.some(k=>!Number.isFinite(row[k])||row[k]<0) ||
+       Math.abs(row.eto_mm_day*row.kc-row.crop_et_mm)>1e-8 ||
+       (soil && row.rain_infiltrated_mm>row.raw_rain_mm))throw Error();
+    const tr=document.createElement("tr"), day=document.createElement("th");
+    day.scope="row";
+    day.textContent=row.date;
+    tr.append(day);
+    for(const k of keys)tr.insertCell().textContent=row[k].toFixed(k==="kc"?3:2);
+    body.append(tr);
+  });
+  byId("soil-heading").hidden=!soil;
+  byId("rain-note").textContent=soil?
+    "Rain entering soil excludes runoff and water above the daily infiltration limit. Some water may drain below the roots.":
+    "Baseline mode does not estimate how much rain enters the soil.";
+  byId("daily-rows").replaceChildren(body);
+  byId("daily-review").hidden=false;
+}
 function expire(){
   if(!expires || Date.now()<expires)return false;
   generation++;
+  clearDaily();
   result.textContent="Weather expired. Reload and check the dates before trying again.";
   scenario.querySelector("button").disabled=true;
   return true;
@@ -47,7 +89,7 @@ for(const [key,title] of Object.entries({
   capacity:"Maximum gross application (mm/day)", infiltration:"Infiltration limit (mm/day)",
   runoff:"Runoff fraction (0–1)",capillary:"Capillary contribution (mm/day)"
 })) number("limits",key,title,"any");
-function resetResult(){generation++;result.textContent="";expire();}
+function resetResult(){generation++;clearDaily();result.textContent="";expire();}
 function syncPanel(){
   resetResult();
   panel.hidden=byId("save-field").hidden || field.hidden;
@@ -64,6 +106,7 @@ scenario.onsubmit=async event=>{
   event.preventDefault();
   if(expire())return;
   if(panel.hidden||byId("save-field").hidden)return;
+  clearDaily();
   const token=++generation;
   result.textContent="Checking weather and crop inputs…";
   try {
@@ -80,6 +123,7 @@ scenario.onsubmit=async event=>{
     }
     if(!response.ok || report.snapshot!==snapshot || report.site!==checked.location || report.mode!==checked.mode || report.days!==6 ||
        report.actionable!==false || report.publication_allowed!==false || report.balance_checked!==(checked.mode!=="baseline"))throw Error();
+    renderDaily(report);
     result.textContent="Six days checked for "+report.site+". ET₀ and crop demand calculated."+
       (report.balance_checked?" Soil water balance verified for this scenario.":"")+" No irrigation advice issued.";
   }catch{

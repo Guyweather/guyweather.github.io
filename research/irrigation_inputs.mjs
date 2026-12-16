@@ -15,6 +15,7 @@ export function validateIrrigationInputs(x) {
   if(!textures.includes(x.texture)) errors.push('texture');
   for(const k of ['field_capacity','wilting_point','current_moisture']) number(k,0,1);
   if(!(x.field_capacity>x.wilting_point)) errors.push('field_capacity > wilting_point');
+  if(x.current_moisture<x.wilting_point||x.current_moisture>x.field_capacity) errors.push('current_moisture outside model range');
   number('conductivity_mm_h',0,Infinity); number('infiltration_mm_h',0,Infinity); number('soil_depth_m',0,Infinity,true); number('slope_percent',0,Infinity);
   if(typeof x.groundwater_relevant!=='boolean') errors.push('groundwater_relevant');
   if(x.groundwater_relevant===true) number('groundwater_depth_m',0,Infinity);
