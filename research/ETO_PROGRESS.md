@@ -35,3 +35,27 @@ Execution identifier: local isolated processes; no GitHub Actions run ID was cre
 - Not reconciled: all 1,056 unique site-days and seven leads in eto_window.csv. The test asserts 1,056 unique (site, day) groups; do not misstate this as 1,056 × 7 records. Reconstruct all site/lead/day rows from the retained archive and verify common chronological samples before accepting the aggregate.
 - FAO-56 Example 18 is a benchmark calculation, not field validation. The six-site acquisition is pilot evidence only; ERA5 comparisons are reanalysis evidence; no field-measured ET0 validation is established.
 - Next: obtain the complete immutable retained archive and dependencies through a verified free route; run the full four-module command once; run both audit scripts against exact retained receipts; independently reconstruct common chronological samples and reconcile every site/lead/day, preserving raw rainfall, issuance, days 8–10, fallback and uncertainty. Integration remains sole CI/merge authority; independent approval is still required. No issue #6 update, production edit, merge, release, paid job or fixture publication was made.
+
+
+## December 15 — archive summary reconciliation and existing free CI evidence
+
+PR #5 was rechecked through the GitHub API: head remains `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df`, open and draft. No head movement or merge.
+
+### Existing standard Linux CI (reused; no new job)
+
+- Run `49548845025`, job `152557276457`, workflow **Phase 1 candidate checks**, head exactly the pinned SHA, Ubuntu 24.04, completed success (2026-12-15 13:16:23–13:19:08 UTC). Completed steps include dependency installation, offline-input/water-balance/preview checks, retrieval and integrity verification of the original training ZIP, reproduction of historical comparisons, and rebuilding ET0 from both original sources. This is a verified successful workflow run, but the step names alone do not prove execution of the requested four-module unittest command or either audit script; do not award that credit.
+- Run `49548845074`, job `152557276187`, Ubuntu latest, pinned head, completed success; isolated agricultural/publication regression only.
+- No duplicate workflow was launched.
+
+### Independent structural/numerical reconciliation of committed summary table
+
+Fetched `research/eto_window.csv` at the pinned PR head; blob SHA `62bffed72e45c34a9ff11f558673a9dc6e44698d`. Executed an independent in-memory parser/reconciler against the complete CSV text (no Python archive replay):
+
+- Expected: 6 sites × 7 leads = 42 site/lead rows; 176 days in every row; 1,056 distinct site-days (not 7,392 distinct site-days); all publication flags false.
+- Observed: 42 rows, exactly Aishalton, Annai, Karasabai, Lethem, Rupunau and Surama; leads 1–7; 176 days/row; all flags false. The declared 1,056 site-day count follows six sites × 176 days. The table has 7,392 site-day/lead comparisons.
+- Weighted summary reconstructed from rounded group metrics: raw MAE 1.22505981, candidate MAE 0.64363820, fallback MAE 0.64326216 mm/day; pooled RMSE reconstructed from rounded group RMSE 1.53086716 and 0.86212811 mm/day. Candidate MAE is lower in 41/42 groups.
+- These figures reproduce the rounded summary in `research/eto_window.md`; because the CSV contains rounded group statistics, pooled values are approximate. This is a structural/summary-table reconciliation, not a fresh reconstruction from raw hourly archive inputs, nor an execution of `test_eto_window`.
+
+### Evidence boundary / next action
+
+The 176-day comparison is retrospective ERA5 reanalysis-reference evidence, not field validation and not proof of forecast issuance. The September 2025 six-site acquisition remains pilot evidence. No field-measured ET0 reference has been established. Immutable receipts and issue timestamps for the retrospective window remain unverified by this reconciliation. The four-module unittest suite, `single_audit.py`, `cycle_review.py`, and full raw-archive reconstruction remain outstanding. Next retrieve/materialize the exact retained ZIPs and pinned environment through a free, permitted route; execute the full suite and audits against them, then reconcile raw common chronological samples. Issue #6 remains unchanged; independent approval withheld. No production changes, merge, release, fixture publication or paid compute.
