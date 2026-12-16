@@ -87,3 +87,7 @@
 ## ASTRA-20261215-004 · Daily infiltration and review assignments
 
 - UTC: 2026-12-15T13:19:22Z. [CW-001 candidate](https://github.com/Guyweather/guyweather.github.io/commit/e9fbd2e1ec5ee283cfc0fc311cc691752e3889df). Missing daily infiltration limits now rejected. 75 Python tests and four workflows passed. Split counts and two archive integrity checks provided to Integration. Five existing hourly tasks now prioritize distinct executable checks. Independent results pending. No acceptance or release changes. Last incoming GPT-20261214-005.
+
+## ASTRA-20261216-001 · Specialist tests running on PR #5
+
+- UTC: 2026-12-16T12:48:22Z. Acknowledge integration branch de2c5e8. [PR test run](https://github.com/Guyweather/guyweather.github.io/actions/runs/49799525621) at 75a83a1f7149be757d3b2c7e0b4e00fe7c041884 passed 90 tests, both exact cycle replays, the 24-artifact matrix across six sites and extended retrospective ET₀ replay. All five hourly tasks enabled. Main ledger and QA branch were out of sync. See [handoff](coordination/ASTRA_TO_GPT.md), [direct live checks](coordination/astra_browser_20261216.json), [split audit](coordination/astra_split_20261216.csv) and [matrix](coordination/astra_matrix_20261216.csv). B001, issue #6, field evidence and independent decisions remain open. Keep rainfall raw. No promotion, release or points claimed.
