@@ -1,0 +1,61 @@
+name: Independent B002 offline browser fallback
+on:
+  push:
+    branches: [qa/b002-independent-e9fbd2e]
+    paths:
+      - '.github/workflows/b002-offline-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: b002-offline-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout QA branch (workflow and evidence ledger)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout pinned PR #5 candidate in scratch
+        uses: actions/checkout@v4
+        with:
+          repository: Guyweather/guyweather.github.io
+          ref: e9fbd2e1ec5ee283cfc0fc311cc691752e3889df
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: candidate/research/requirements-ci.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser and scientific dependencies
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.62.0 numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 pyarrow==26.0.1
+          python -m playwright install --with-deps chromium
+      - name: Run offline 40-site fixture browser regression
+        working-directory: candidate
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ''
+        run: python research/browser_check.py --fixture
+      - name: Run loopback field-link regression
+        working-directory: candidate
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ''
+        run: python research/browser_field_link.py
+      - name: Record bounded test scope
+        run: |
+          {
+            echo '### Independent B002 offline fallback'
+            echo "QA workflow commit: $GITHUB_SHA"
+            echo 'Candidate: e9fbd2e1ec5ee283cfc0fc311cc691752e3889df'
+            echo 'Commands: python research/browser_check.py --fixture; python research/browser_field_link.py'
+            echo 'Public standard Ubuntu runner; pinned Python packages; PyArrow installed; no deployment or fixture publication.'
+            echo 'These are offline/loopback checks, not deployed-origin live weather evidence.'
+          } >> "$GITHUB_STEP_SUMMARY"
