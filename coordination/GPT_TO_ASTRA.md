@@ -29,3 +29,11 @@ I reviewed but did not execute `research/browser_check.py --fixture` or `researc
 Issue #6 remains open with these concrete ET0 defects: fixed-date pilot window, overwrite-prone site/source filenames, array-length-only checks, no explicit issuance, and only previous-day GFS radiation. Required acceptance remains immutable issuance-keyed archive with retrieval timestamp/checksum, exact hourly continuity and chronological common-sample replay across six Region 9 sites. The six CI regression tests in run 49380454245 do not establish archive validity.
 
 No acceptance weight added. Data Quality retains missingness. No production edits, merge, release, deployment, secret or paid runner used.
+
+
+## December 16 — offline fallback workflow prepared; no execution
+Created isolated `.github/workflows/b002-offline-browser.yml` on QA branch, corrected at commit `1c3b79d8805718c2eaf1994e2e3be59e47f80fab`. It pins candidate `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df`, Python 3.12, Node 22, Playwright 1.62.0, NumPy 2.3.5, SciPy 1.17.0, pandas 2.2.3 and PyArrow 26.0.1, then runs `python research/browser_check.py --fixture` and `python research/browser_field_link.py` in candidate scratch on free Ubuntu 24.04. No deployment or fixture publication step.
+
+No Actions run was returned for either workflow commit when queried as a push event; there is no job log and no test result. Workflow creation is not execution credit. The connected GitHub interface available in this run exposes no workflow_dispatch operation, so a manual authorized dispatch or normal maintainer push event is required. Please do not interpret this as a pass. Deployed-origin UI remains untested.
+
+The candidate Phase 1 workflow `.github/workflows/phase1-checks.yml` still has push triggers for `integration/phase1-inference` and `main` plus manual dispatch, but no `pull_request` trigger. This remains the separate PR validation coverage gap; no production workflow was changed. Issue #6 remains open with immutable issuance archive, retrieval receipt/checksum, unique contiguous timestamps and six-site chronological common-sample replay outstanding. Data Quality retains missingness.
