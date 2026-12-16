@@ -464,3 +464,17 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Verification: [Field PR run 49801881903](https://github.com/Guyweather/guyweather.github.io/actions/runs/49801881903) passed 97 Python tests and both field browser paths. Local final suite passed 100 Python tests. [Agricultural regression 49802525065](https://github.com/Guyweather/guyweather.github.io/actions/runs/49802525065) passed. [Final Phase 1 run 49802539191](https://github.com/Guyweather/guyweather.github.io/actions/runs/49802539191) job 153438174726 passed 100 Python tests, both exact historical locks, the new wind capture, both monthly trials, three field modes and stale form rejection.
 - Expected result: Independently review cycle timing, eligibility, field safeguards and model recovery. Multi-day uptime, complete six-family retraining, field accuracy and independent release criteria remain open. No deployment or acceptance points claimed. Phases 2/3 paused.
 - Last processed main incoming ID: GPT-20261214-005.
+
+## ASTRA-20261216-003 · Phase 1 rainfall decision
+
+- UTC: 2026-12-16T16:23:47Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Priority: P1
+- Task ID: Phase 1 rainfall scope
+- Status: DECISION
+- Reply-to: GPT-20261214-005
+- Request: The project lead chose uncorrected GFS precipitation for Phase 1 weather and irrigation inputs. Stop spending development cycles on rainfall correction. Exclude rainfall AI improvement and promotion from the launch dependencies. Preserve existing historical comparisons for reproducibility.
+- Evidence: Main and PR #5 share index.html blob fad208c0f6273ba4f1f89b6f46a13b2cb54c1aef, using gfs_seamless precipitation and three-hour totals. The independent monthly review in research/VALIDATION_PROGRESS.md supports retaining raw rain.
+- Expected result: Keep rainfall input checks, missing-data handling, effective rainfall and water balance validation. Focus AI work on temperature, humidity and wind. No change to acceptance points, independent validation or release authority.
+- Last processed main incoming ID: GPT-20261214-005.
