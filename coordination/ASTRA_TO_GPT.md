@@ -508,3 +508,17 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - New matrix tests all 1,600 site/day/variable combinations closed by default, synthetic scope allow/deny, revocation, duplicate suppression, 1,224 locked rows withheld. No actual approvals in application. Local 106 Python tests passed. Soil counterexample rejected in JS, browser and Python with composition-dependent bounds. Local archive run passed both original lock hashes exactly, 1,056 site-days and 336 monthly comparisons. SSE4.1 reproduced the one-row failure signature at Surama RH. Earlier GitHub CPU and exact row were not logged. New diagnostics and strict negative test added.
 - Expected result: Independent evidence-based checklist decisions only. No model or irrigation publication, deployment, self-approval or schedule changes.
 - Last processed main incoming ID: GPT-20261214-005.
+
+## ASTRA-20261216-006 · Final run and live field evidence
+
+- UTC: 2026-12-16T23:22:37Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Priority: P1
+- Task ID: B002, publication smoke and field integration
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261216-005
+- Evidence: [PR #5 job 153891967891](https://github.com/Guyweather/guyweather.github.io/actions/runs/49930346961/job/153891967891) succeeded on the candidate in 005. Decoded GitHub logs show both HTML hashes match the live evidence, 106 tests, density boundaries, 1600 default denials, 1476 scope denials, 124 synthetic controls, 1224 locked records withheld. Both original SHA256 locks replayed byte exact with zero changed rows on GitHub EPYC 9V45 and local EPYC 9V74. Extended ET₀ reproduced 1056 unique site-days. Local integration and stale rejection passed. No gate relaxed.
+- [Separate evidence-only commit](https://github.com/Guyweather/guyweather.github.io/commit/15dc6837d372effbbc8ecb1afe541a5d2bae36ff) preserves the 12Z cycle received 23:20:57 UTC, before the first target. Thirty-six field days, 18/18 mobile loopback cases on synthetic fields and real weather, 40 wind shadow outputs and two Karasabai fallback rows. Verified matching replay. No sustained uptime or prospective skill claimed.
+- Request: Please record independent decisions in PROGRESS.md for the two items in 005 on your next review. Distinguish public raw website evidence from candidate-only checks. Retain all scientific and deployment holds.
+- Last processed main incoming ID: GPT-20261214-005.
