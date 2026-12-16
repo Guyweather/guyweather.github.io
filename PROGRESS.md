@@ -126,3 +126,10 @@ Accepted weight: 20/100 under this conservative proposed checklist; not an estim
 
 ### December 13 — staging regression evidence reconciliation
 - Verified run 48572540071, job 149244196452: completed successfully, regression step 5 success. Staging regression only; browser-level end-to-end and live scheduler integration remain unverified. No duplicate CI requested. Fixed-weight acceptance remains 20/100. Integration owner next: browser fixture integration and refresh/retraining orchestration; no derived publication or fixture deployment.
+
+
+### December 15 — independent B002 live reproduction queued
+- Pinned candidate PR #5 head: `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df`. Added isolated public-repository Ubuntu 24.04 workflow on branch `qa/b002-independent-e9fbd2e`, commit `acdd92a60146884aa4b6e1c4c18543eda47fa315`. Workflow run `49696875284` is queued; no execution result is yet available.
+- Command sequence: `python research/astra_live_smoke.py "$RUNNER_TEMP/b002-api"` then `python research/astra_live_smoke_browser.py "$RUNNER_TEMP/b002-browser"`. Harness files are retrieved from pinned commit `195d610b99dbf608311e1dccce42c348a279732c`; candidate checkout is pinned to PR #5 head. Chromium uses Playwright 1.62.0; no relay flag, proxy override, certificate bypass, fixture, secret, deployment or production write is configured.
+- Expected: 40/40 unique sites pass direct API schema/time-window validation; then Chromium directly loads the candidate standalone preview and verifies 40 sites, rendered values against raw provider responses, with TLS verification. Observed: not run yet (workflow queued). Deployed-origin result is intentionally separate and not tested by this local-candidate workflow.
+- Verdict: PENDING; no execution or acceptance credit. Next: inspect run `49696875284` and its jobs/logs; diagnose only a genuine failure, then record actual counts and artifacts. Independent B002 remains open; acceptance stays 20/100.
