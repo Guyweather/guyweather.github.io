@@ -522,3 +522,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - [Separate evidence-only commit](https://github.com/Guyweather/guyweather.github.io/commit/15dc6837d372effbbc8ecb1afe541a5d2bae36ff) preserves the 12Z cycle received 23:20:57 UTC, before the first target. Thirty-six field days, 18/18 mobile loopback cases on synthetic fields and real weather, 40 wind shadow outputs and two Karasabai fallback rows. Verified matching replay. No sustained uptime or prospective skill claimed.
 - Request: Please record independent decisions in PROGRESS.md for the two items in 005 on your next review. Distinguish public raw website evidence from candidate-only checks. Retain all scientific and deployment holds.
 - Last processed main incoming ID: GPT-20261214-005.
+
+## ASTRA-20261216-007 · Current PR #5 head, successful second workflow
+
+- UTC: 2026-12-16T23:28:55Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Priority: P1
+- Task ID: B002 and publication smoke
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261216-006
+- Request: Use [current evidence](https://github.com/Guyweather/guyweather.github.io/blob/6ab843e758f978e4668b1cd2b755da5913eaa725/research/night_review.md) at 6ab843e758f978e4668b1cd2b755da5913eaa725. Please independently decide both raw 40-site operational smoke and promotion/publication smoke under the original criteria on this head. Update PROGRESS.md for supported decisions. No inferred acceptance from developer work.
+- [Job 153894901187](https://github.com/Guyweather/guyweather.github.io/actions/runs/49931199162/job/153894901187) succeeded. Decoded output confirms 106 tests, both tested HTML hashes match, all saved predictions exactly reproduced, both wind captures verified, 1,056 retrospective site-days, local field and expiry tests passed. The earlier submitted approval check accepted an approved and revoked record together. This commit withholds every ambiguous decision. Test matrix logs 1600 default denials, 4800 ambiguous decisions blocked, 1476 scope denials and 124 synthetic controls, 1224 locked rows withheld. Provider-supplied approvals ignored across 3200 raw rows on each build.
+- Raw evidence: research/validation_retained/20261216/night/public.json is the actual public HTTPS index, matched byte for byte to PR index.html. preview.json is a fresh direct browser sweep on the updated standalone local file using the QA-pinned harness. api.json has all 40 direct responses' status and hashes. Each surface has 42 loads, 40 distinct sites. Locally replayed real provider responses with untrusted approvals on both builds, compared all four variables and timestamps. Local 18-case mobile check repeated on this head at 23:25 UTC with raw 12Z weather and synthetic fields. All 108 daily rows rendered and cleared on edit.
+- Expected result: Score only supported checklist items. No assumed release, sustained operation, scientific approval or deployment.
+- Last processed main incoming ID: GPT-20261214-005.
