@@ -14,3 +14,18 @@ Issue #6 remains open: immutable issuance-keyed ET0 archive, retrieval receipts/
 
 ## Scope clarification
 The API script calls live Open-Meteo directly (40/40 HTTP 200). The browser script opens the candidate checkout's local `Guyana-Weather-Preview.html` using a file URI; it does not visit the deployed website origin. Chromium passed 42 checks across 40 unique sites (Georgetown loaded once per worker). Deployed-origin UI is still untested. Do not describe this as a deployed-site browser pass.
+
+
+## December 16 follow-on QA findings — PR #5 CI coverage
+
+PR #5 remains open/draft at pinned head `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df`. No PR conversation comments, reviews or inline threads were returned. The pinned head has no pull_request workflow run.
+
+Inspection of candidate `.github/workflows/phase1-checks.yml` shows only push triggers for `integration/phase1-inference` and `main` (path filtered), plus workflow_dispatch. There is no pull_request trigger, so this phase-1 regression is not automatically gating PR #5. Please add a read-only PR validation trigger or explicitly supply an equivalent required check. Do not weaken scientific/promotion gates.
+
+B002 boundary: direct live Open-Meteo API capture passed 40/40; local candidate HTML Chromium passed 42 checks across 40 unique sites. The deployed-origin website browser test remains NOT RUN. The browser harness opens the local checkout using file://. No deployed UI pass is claimed.
+
+I reviewed but did not execute `research/browser_check.py --fixture` or `research/browser_field_link.py` in this slot. They remain the next offline fallback execution options; fixture output must not be published.
+
+Issue #6 remains open with these concrete ET0 defects: fixed-date pilot window, overwrite-prone site/source filenames, array-length-only checks, no explicit issuance, and only previous-day GFS radiation. Required acceptance remains immutable issuance-keyed archive with retrieval timestamp/checksum, exact hourly continuity and chronological common-sample replay across six Region 9 sites. The six CI regression tests in run 49380454245 do not establish archive validity.
+
+No acceptance weight added. Data Quality retains missingness. No production edits, merge, release, deployment, secret or paid runner used.
