@@ -16,7 +16,7 @@ class FieldTests(unittest.TestCase):
                           planting_date='2026-11-01', area_ha=2, efficiency_fraction=.8,
                           soil_depth_m=1, field_capacity=.3, wilting_point=.1,
                           current_moisture=.15, porosity=.48, organic_matter_fraction=.02,
-                          bulk_density_g_cm3=1.25)
+                          bulk_density_g_cm3=1.35)
         self.crop = profile('field_maize',[20,30,40,30],.5)
         self.days = [dict(date=f'2026-12-0{i}', root_depth_m=.5, rain_low=0,
                           rain_high=5, max_gross_mm=40, runoff_low=0, capillary=0,
@@ -47,4 +47,18 @@ class FieldTests(unittest.TestCase):
 
     def test_enhanced_bounds(self):
         self.field.update(mode='enhanced',porosity=.15)
+        with self.assertRaises(ValueError): self.evaluate()
+
+    def test_density_screen(self):
+        self.field.update(mode="enhanced",porosity=.5)
+        for f,lo,hi in [(0,1.30,1.375),(1,.60,.75),(.5, .5/(.5/2.6+.5/1.2),.5/(.5/2.75+.5/1.5))]:
+            self.field.update(organic_matter_fraction=f)
+            for density in (lo,hi):
+                self.field.update(bulk_density_g_cm3=density)
+                self.assertEqual(len(self.evaluate()),2)
+            for density in (lo-1e-6,hi+1e-6,10,True):
+                self.field.update(bulk_density_g_cm3=density)
+                with self.assertRaises(ValueError): self.evaluate()
+        # The former positive fixture is outside the supported mixture.
+        self.field.update(bulk_density_g_cm3=1.25, porosity=.48, organic_matter_fraction=.02)
         with self.assertRaises(ValueError): self.evaluate()

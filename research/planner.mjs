@@ -17,9 +17,9 @@ const labels = {
   slope_percent: "Slope (%)",
   groundwater_relevant: "Does groundwater affect the root zone?",
   groundwater_depth_m: "Depth to groundwater (m)",
-  bulk_density_g_cm3: "Bulk density (g/cm³)",
+  bulk_density_g_cm3: "Dry bulk density (g/cm³)",
   porosity: "Porosity (0–1)",
-  organic_matter_fraction: "Organic matter (0–1)",
+  organic_matter_fraction: "Organic matter (dry mass fraction, 0–1)",
 };
 const options = {
   crop_id: {

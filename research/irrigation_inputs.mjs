@@ -22,6 +22,11 @@ export function validateIrrigationInputs(x) {
  }
  if(x.mode==='enhanced') {
   number('bulk_density_g_cm3',0,Infinity,true); number('porosity',0,1,true); number('organic_matter_fraction',0,1);
+  // Dry-mass mixture bounds and assumptions in field_integration.md.
+  const f=x.organic_matter_fraction, solid=1-x.porosity;
+  const low=solid/((1-f)/2.60+f/1.20), high=solid/((1-f)/2.75+f/1.50);
+  if(solid<=0 || x.bulk_density_g_cm3<low*(1-1e-12) || x.bulk_density_g_cm3>high*(1+1e-12))
+   errors.push('dry bulk density, porosity and organic matter together (outside supported soil range)');
   if(x.porosity<x.field_capacity||x.porosity<x.current_moisture) errors.push('porosity below water content');
  }
  return errors;

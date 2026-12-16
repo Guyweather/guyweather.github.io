@@ -12,3 +12,11 @@ console.log('16 irrigation input checks passed');
 assert.ok(v({...b,location:"Fixture only"}).includes("location"));
 for (const current_moisture of [.01,.28]) assert.ok(v({...e,current_moisture}).length);
 for (const current_moisture of [.12,.27]) assert.deepEqual(v({...a,current_moisture}),[]);
+assert.ok(v({...e,bulk_density_g_cm3:10}).length);
+assert.ok(v({...e,porosity:1}).length);
+for(const [organic_matter_fraction,lo,hi] of [[0,1.30,1.375],[1,.60,.75],[.5,.5/(.5/2.6+.5/1.2),.5/(.5/2.75+.5/1.5)]]) {
+ const field={...e,organic_matter_fraction};
+ for(const bulk_density_g_cm3 of [lo,hi]) assert.deepEqual(v({...field,bulk_density_g_cm3}),[]);
+ for(const bulk_density_g_cm3 of [lo-1e-6,hi+1e-6]) assert.ok(v({...field,bulk_density_g_cm3}).length);
+}
+console.log('Density, porosity and dry organic fraction boundaries passed');

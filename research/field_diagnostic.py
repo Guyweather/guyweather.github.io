@@ -10,6 +10,19 @@ from crop_water import dated_threshold_schedule, stage_coefficient, total_availa
 from ai_promotion import LOCATIONS
 
 
+def supported_density(field):
+    """Two-component dry mass screen, see field_integration.md."""
+    density, pores, f = (field[k] for k in
+                        ("bulk_density_g_cm3", "porosity", "organic_matter_fraction"))
+    if any(type(x) not in (int, float) or not isfinite(x) for x in (density, pores, f)):
+        return False
+    if not (0 < pores < 1 and 0 <= f <= 1):
+        return False
+    low = (1-pores)/((1-f)/2.60 + f/1.20)
+    high = (1-pores)/((1-f)/2.75 + f/1.50)
+    return low*(1-1e-12) <= density <= high*(1+1e-12)
+
+
 def evaluate(field, crop, cycle, scenarios):
     location = field['location']
     mode = field['mode']
@@ -50,8 +63,7 @@ def evaluate(field, crop, cycle, scenarios):
         if not 0 <= wp <= theta <= fc <= 1:
             raise ValueError('Check initial moisture')
         if mode == 'enhanced':
-            if not (fc <= field['porosity'] <= 1 and 0 <= field['organic_matter_fraction'] <= 1
-                    and 0 < field['bulk_density_g_cm3'] < float('inf')):
+            if not supported_density(field) or fc > field['porosity']:
                 raise ValueError('Invalid enhanced measurements')
         if len(output) == 1:
             initial = (fc-theta)*1000*depth

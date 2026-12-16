@@ -124,6 +124,12 @@ with sync_playwright() as pw:
         for key,value in values.items():
             if el('[name='+key+']').is_visible():
                 el('[name='+key+']').fill(value)
+        if mode=='enhanced':
+            el('[name=bulk_density_g_cm3]').fill('10')
+            el('#farm button').click()
+            assert 'outside supported soil range' in el('#feedback').inner_text()
+            assert el('#save-field').is_hidden() and not el('#save-field').get_attribute('href')
+            el('[name=bulk_density_g_cm3]').fill('1.3')
         el('#farm button').click()
         assert 'No irrigation schedule has been issued' in el('#feedback').inner_text(),el('#feedback').inner_text()
         with page.expect_download() as transfer:
