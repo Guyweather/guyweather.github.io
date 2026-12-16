@@ -16,3 +16,22 @@ Inspected run 47976891210 job 147176362514 logs: all 18 requests received (six e
 
 ## December 13 — pilot metrics persistence
 HEAD 9747e6e4683be2adf42301866bedd955c99bf00f returned no push workflows. Direct git ls-remote failed exit 128 (DNS); connector read/write succeeded. Re-executed local eto_pilot_metrics.py against retained eto_pilot_sensitivity.csv: 84 method/site/offset groups, n=2 each; cmp against retained metrics CSV exited 0 (byte identical). Committed analysis script 5cb7793af07d2da83469ce360687563d44efe0ed. Research-only radiation sensitivity uses ERA5 meteorology in both methods, not complete GFS or AI forecasts. No full regression or new reference acquisition this run. Owner ET0: recover artifact 16131695092 before expiry, persist paired pilot inputs and acquire matching GFS meteorology; independent QC owner: confirm timestamp and issuance semantics and provide common chronological AI holdout. No publication or paid jobs initiated.
+
+## December 15 — independent isolated regression checks (pinned PR #5 head)
+
+Pinned PR #5 head verified from GitHub API: `e9fbd2e1ec5ee283cfc0fc311cc691752e3889df` (open, draft; not merged). Source and tests were fetched at that immutable ref through the GitHub connector, transcribed without modifying repository files, and executed in an isolated local Python directory.
+
+| Check | Source/test blob SHA | Command | Expected | Observed | Verdict |
+|---|---|---|---|---|---|
+| Core FAO-56/fallback/invalid-input/elevation | eto.py `04796f2e16fb572d8d4bd186d46f0a071a77c762`; test_eto.py `e308967f7237e0850c1dd3b7b94458d1dab43780` | `python -m unittest test_eto -v` | 5 tests; Example 18 ET0 3.88 ±0.05 and Rn 13.28 ±0.15 | 5/5 pass; ET0 3.880040040741942 mm/day; Rn 13.282147070463965 MJ/m²/day | PASS (isolated copied-source execution) |
+| Guyana local-day aggregation/radiation | eto_daily.py fetched at pinned ref; test_eto_daily.py `3457e63f517fdc35e1cc519db39910078115a86b` | `python -m unittest test_eto_daily -v` | Complete 24-hour local day; interval-end radiation; 8.64 MJ/m²/day; reject missing/misaligned hours | 1/1 pass; 8.64 MJ/m²/day and all rejection cases passed | PASS (isolated copied-source execution) |
+
+Execution identifier: local isolated processes; no GitHub Actions run ID was created. The fetched implementation/test blob SHAs identify the inputs. These isolated checks do not count as execution of the complete requested command and do not validate retained archives.
+
+### Remaining Phase 1 ET0 checks / evidence boundary
+
+- Not run: `python -m unittest test_eto test_eto_daily test_eto_window test_phase1_eto` as a single repository-level suite. The complete retained archive and all dependencies were not materialized into this isolated directory; no result is claimed for test_eto_window or test_phase1_eto.
+- Not run: `single_audit.py` or `cycle_review.py` against retained ZIP inputs. Immutable receipt, server timestamp, issuance, full-hour coverage and source checksum checks remain unverified in this execution.
+- Not reconciled: all 1,056 unique site-days and seven leads in eto_window.csv. The test asserts 1,056 unique (site, day) groups; do not misstate this as 1,056 × 7 records. Reconstruct all site/lead/day rows from the retained archive and verify common chronological samples before accepting the aggregate.
+- FAO-56 Example 18 is a benchmark calculation, not field validation. The six-site acquisition is pilot evidence only; ERA5 comparisons are reanalysis evidence; no field-measured ET0 validation is established.
+- Next: obtain the complete immutable retained archive and dependencies through a verified free route; run the full four-module command once; run both audit scripts against exact retained receipts; independently reconstruct common chronological samples and reconcile every site/lead/day, preserving raw rainfall, issuance, days 8–10, fallback and uncertainty. Integration remains sole CI/merge authority; independent approval is still required. No issue #6 update, production edit, merge, release, paid job or fixture publication was made.
