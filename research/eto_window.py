@@ -90,7 +90,7 @@ def weather(archive):
             for j in [0, 2]:
                 with z.open(MET[j // 2] + "_lstm.pt") as f:
                     ck = torch.load(f, map_location="cpu", weights_only=False)
-                d["a" + str(j)], used = predict(d, ck, j)
+                d["a" + str(j)], used = predict(d, ck, j, stable_head=True)
                 if not np.array_equal(used, np.tile(np.arange(4272) >= 23, 42)):
                     raise ValueError("LSTM history gap")
             with z.open("wind_speed_10m_mlp.joblib") as f:

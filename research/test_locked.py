@@ -50,3 +50,26 @@ class LockedTests(unittest.TestCase):
                          "8b82337dd2c37446d08557698248f27b20a83a72270a8d82734b8b23bfc09dba")
         with self.assertRaises(ValueError):
             fixed_projection(rows[0,:15], rows[0,16:32], 0)
+
+    def test_batch_projection(self):
+        import hashlib
+        import numpy as np
+        from run_lstm_export import batch_projection
+        from phase1_inference import fixed_projection
+
+        rng = np.random.default_rng(20261217)
+        # Sequential aligned torch tensors (1024 and 153 rows) from the
+        # reference CPU. The second case has a single-row tail.
+        for size, digest in (
+            (1024, "87d868a1b7360cd701ccaeec269d6647e4918e6068d80ce4fe63576c16a275b8"),
+            (153, "09d030a93b4fcb862819cd7f1cfcab21177c10b5dc03f6278a1fdf321f0db967"),
+        ):
+            x = rng.standard_normal((size,16)).astype("f")
+            weight = rng.standard_normal(16).astype("f")
+            bias = np.float32(rng.standard_normal())
+            result = batch_projection(x,weight,bias)
+            self.assertEqual(hashlib.sha256(result.astype("<f4").tobytes()).hexdigest(),digest)
+        for size in (1,2,3,5,6,7):
+            result=batch_projection(x[:size],weight,bias)
+            for i in range(size-size%4,size):
+                self.assertEqual(result[i],fixed_projection(x[i],weight,bias))
