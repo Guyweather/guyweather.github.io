@@ -35,17 +35,44 @@ def guard(rows):
     return "hold_independent_review"
 
 
+def retain_trial(folder, triggered, source, pins, rows):
+    """Save verified, withheld bundles separately from any active model."""
+    import shutil
+    from family_rehearsal import verify_bundle
+
+    if set(pins) != {"2025-11", "2025-12"}:
+        raise ValueError("Incomplete monthly trial")
+    status = guard(rows)
+    report = rows.to_csv(index=False)
+    meta = dict(status=status, fits=len(rows), report=report,
+                report_sha256=hashlib.sha256(report.encode()).hexdigest(),
+                active_changed=False, manifests=pins, eligible=False)
+    registry = folder / "withheld"
+    registry.mkdir(exist_ok=True)
+    version = triggered.strftime("%Y%m%dT%H%M%S%fZ")
+    with tempfile.TemporaryDirectory(dir=registry) as tmp:
+        staged = Path(tmp) / "bundles"
+        staged.mkdir()
+        for month in pins:
+            verify_bundle(source, month, pins)
+            shutil.copytree(source/month, staged/month)
+            verify_bundle(staged, month, pins)
+        (staged/"decision.json").write_text(json.dumps(meta,allow_nan=False))
+        staged.rename(registry/version)
+    return dict(meta, version=version)
+
+
 def monthly(folder, archive, triggered, clock):
     from family_rehearsal import rehearse
-    # Fixed training archive permits a regression rehearsal only.
-    rows = rehearse(archive)
-    status = guard(rows)
+    result = {}
+    def retain(source, pins, rows):
+        result.update(retain_trial(folder, triggered, source, pins, rows))
+    rehearse(archive, retain=retain)
     if clock().strftime("%Y%m") != triggered.strftime("%Y%m"):
         raise ValueError("Month expired during run")
-    report = rows.to_csv(index=False)
-    return dict(status=status, fits=len(rows), report=report,
-                report_sha256=hashlib.sha256(report.encode()).hexdigest(),
-                active_changed=False)
+    if not result:
+        raise ValueError("Missing trial record")
+    return result
 
 
 def cycle(folder, archive, triggered, clock):

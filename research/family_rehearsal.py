@@ -86,7 +86,7 @@ def digest(path):
         return hashlib.file_digest(src, "sha256").hexdigest()
 
 
-def activate(folder, version, pins):
+def verify_bundle(folder, version, pins):
     manifest = folder / version / "manifest.json"
     if digest(manifest) != pins[version]:
         raise ValueError("Unexpected manifest")
@@ -96,12 +96,17 @@ def activate(folder, version, pins):
     for name, sha in files.items():
         if digest(manifest.parent / name) != sha:
             raise ValueError("Corrupt artifact")
+
+
+def activate(folder, version, pins):
+    # Exercise pointer switching only inside a disposable test directory.
+    verify_bundle(folder, version, pins)
     pending = folder / "pending"
     pending.write_text(version)
     pending.replace(folder / "active")
 
 
-def rehearse(archive):
+def rehearse(archive, *, retain=None):
     torch.set_num_threads(1)
     d = data(archive)
     results, pins = [], {}
@@ -152,6 +157,8 @@ def rehearse(archive):
             manifest.write_text(json.dumps(files, sort_keys=True))
             pins[month] = digest(manifest)
             activate(folder, month, pins)
+        if retain is not None:
+            retain(folder, pins.copy(), pd.DataFrame(results))
         first, last = pins
         assert (folder / "active").read_text() == last
         activate(folder, first, pins)

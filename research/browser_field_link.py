@@ -117,27 +117,49 @@ with server(refresh=store, audit=True) as app, sync_playwright() as pw:
     origin = "http://" + app.address
     page.goto(origin + "/")
     el = page.locator
-    el("#place").select_option(label="Lethem")
-    case = example("baseline")
-    for key, value in case["field"].items():
-        if key not in ("mode", "location"):
-            item = el("[name=" + key + "]")
-            if key == "crop_id":
-                item.select_option(value)
-            else:
-                item.fill(str(value))
-    el("#farm button").click()
-    el("#experiment").wait_for()
-    assert "2026-12-17 through 2026-12-22" in el("#experiment").inner_text()
-    for i, value in enumerate(case["durations"]):
-        el(f"[name=stage{i}]").fill(str(value))
-    el("#scenario button").click()
-    el("#check-result").filter(has_text="Six days checked").wait_for()
-
-    assert el("#daily-rows th").first.inner_text() == "2026-12-17"
-    assert el("#daily-rows th").last.inner_text() == "2026-12-22"
-
-    assert el("#audit-rows tr").count() == 12
+    # Same refreshed snapshot across the six pilot sites and all modes.
+    for site in sorted(store.current().sites):
+        el("#place").select_option(label=site)
+        for mode in ("baseline", "accurate", "enhanced"):
+            case = example(mode, site)
+            el("#mode").select_option(mode)
+            for k, v in case["field"].items():
+                if k in ("mode", "location"):
+                    continue
+                item = el("[name=" + k + "]")
+                if k in ("crop_id", "texture", "groundwater_relevant"):
+                    item.select_option(str(v).lower())
+                else:
+                    item.fill(str(v))
+            el("#farm button").click()
+            el("#experiment").wait_for()
+            for i, value in enumerate(case["durations"]):
+                el(f"[name=stage{i}]").fill(str(value))
+            if mode != "baseline":
+                for k in (
+                    "depth",
+                    "depletion",
+                    "capacity",
+                    "infiltration",
+                    "runoff",
+                    "capillary",
+                ):
+                    el("[name=" + k + "]").fill(str(case[k]))
+            el("#scenario button").click()
+            el("#check-result").filter(has_text="Six days checked for "+site).wait_for()
+            assert ("balance verified" in el("#check-result").inner_text()) == (
+                mode != "baseline"
+            )
+            assert el("#daily-review").is_visible()
+            assert el("#daily-rows tr").count() == 6
+            assert el("#daily-rows th").first.inner_text() == "2026-12-17"
+            assert el("#daily-rows th").last.inner_text() == "2026-12-22"
+            assert el("#audit-rows tr").count() == 12
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            assert "No irrigation advice issued" in el("#check-result").inner_text()
+            assert "sensitivity tests" in el("#audit-panel").inner_text()
+            print(site,mode,"refreshed schedule verified")
+    assert len(store.current().sites)==6
 
     def submit(token):
         return page.request.post(

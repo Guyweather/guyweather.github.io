@@ -85,3 +85,35 @@ class Clock(unittest.TestCase):
                 for suffix,key in [(".json","response_sha256"),(".wind.json","wind_sha256")]:
                     data=(directory/(parse("issue").strftime("%Y%m%dT%HZ")+suffix)).read_bytes()
                     self.assertEqual(hashlib.sha256(data).hexdigest(),report[key])
+
+    def test_persistent_quarantine_and_corruption(self):
+        from family_rehearsal import FAMILIES, VARIABLES, digest, verify_bundle
+        source = self.root/"trial"
+        source.mkdir()
+        pins={}
+        for month in ("2025-11","2025-12"):
+            folder=source/month
+            folder.mkdir()
+            files={}
+            for family in FAMILIES:
+                for variable in VARIABLES:
+                    p=folder/f"{variable}-{family}"
+                    p.write_text("synthetic artifact")
+                    files[p.name]=digest(p)
+            manifest=folder/"manifest.json"
+            manifest.write_text(json.dumps(files))
+            pins[month]=digest(manifest)
+        active=self.root/"active"
+        active.write_text("raw-gfs")
+        rows=pd.read_csv(Path(__file__).with_name("family_rehearsal.csv"))
+        decision=runner.retain_trial(self.root,self.t,source,pins,rows)
+        self.assertFalse(decision['eligible'] or decision['active_changed'])
+        held=self.root/'withheld'/decision['version']
+        for month in pins:
+            verify_bundle(held,month,pins)
+        (source/"2025-12"/"temperature_2m-lstm").write_text("damaged")
+        with self.assertRaisesRegex(ValueError,"Corrupt artifact"):
+            runner.retain_trial(self.root,self.t+timedelta(seconds=1),source,pins,rows)
+        self.assertEqual(list(held.parent.iterdir()),[held])
+        self.assertEqual(active.read_text(),"raw-gfs")
+        verify_bundle(held,"2025-12",pins)

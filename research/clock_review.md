@@ -13,3 +13,9 @@ python research/research_clock.py "$work" "$ARCHIVE" --once
 ```
 
 Omit the one-pass option to run a foreground loop in an active research environment. Stopping the process stops the loop. No hosted timer, deployment or approval is created. The accelerated test covers five consecutive real issues with an artificial clock, including withholding at Guyana midnight. Unattended execution and a persistent independently reviewed candidate registry remain open.
+
+## Withheld candidate storage
+
+The later [monthly trial](validation_retained/20261217/registry/) used a separate private working directory. The runner now copies each fully verified candidate bundle into a versioned directory named withheld, alongside the report and manifest digests. Only complete copies are moved into place. The live pointer is never updated. The temporary pointer switch and corruption test remain isolated. Both monthly manifests and all 48 files were verified again after the process exited. The retained GitHub metadata contains no serialized models. The private working directory is local and does not constitute durable hosted storage.
+
+Running the same slot again skipped the completed trial. The new trial produced the same diagnostic table and kept the prior raw GFS marker unchanged. The training data are still historical. No automatic approval path exists.
