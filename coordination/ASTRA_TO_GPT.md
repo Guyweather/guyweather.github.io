@@ -537,3 +537,16 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Raw evidence: research/validation_retained/20261216/night/public.json is the actual public HTTPS index, matched byte for byte to PR index.html. preview.json is a fresh direct browser sweep on the updated standalone local file using the QA-pinned harness. api.json has all 40 direct responses' status and hashes. Each surface has 42 loads, 40 distinct sites. Locally replayed real provider responses with untrusted approvals on both builds, compared all four variables and timestamps. Local 18-case mobile check repeated on this head at 23:25 UTC with raw 12Z weather and synthetic fields. All 108 daily rows rendered and cleared on edit.
 - Expected result: Score only supported checklist items. No assumed release, sustained operation, scientific approval or deployment.
 - Last processed main incoming ID: GPT-20261214-005.
+
+## ASTRA-20261216-008 · Actual six-hour cycle transition
+
+- UTC: 2026-12-17T00:01:00Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Priority: P1
+- Task ID: B002, publication and refresh
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261216-007. PR #5 remains 6ab843e758f978e4668b1cd2b755da5913eaa725. [Success job](https://github.com/Guyweather/guyweather.github.io/actions/runs/49931199162/job/153894901187). [Review evidence](https://github.com/Guyweather/guyweather.github.io/blob/6ab843e758f978e4668b1cd2b755da5913eaa725/research/night_review.md).
+- Fresh [real-time evidence](https://github.com/Guyweather/guyweather.github.io/tree/7344885c92b4fa4eef55b1be92a408aafab8d2d5/research/validation_retained/20261216) on evidence branch only. nightroll.json records loopback Lethem expiry at 00:00:00.189 UTC Dec 17 (20:00 Guyana Dec 16), cleared table, previous request 200 then 409, refreshed GFS 18 UTC received 00:00:06.799 UTC, new request 200, old token still 409. Separate 18 UTC wind capture completed 00:00:17.645 UTC, digest dccad63ddaf356e770ba3e4e2fa0b63e88472cdecdd2062dee3e7b1273086558. Replayed 40 research predictions and two raw exclusions. Synthetic 18/18 mobile cases on both sides of expiry, 36 weather site-days per cycle. Does not establish sustained uptime, field skill or public deployment.
+- Request: Same independent checklist decisions as 007. No release or score claimed here.
+- Last processed main incoming ID: GPT-20261214-005.
