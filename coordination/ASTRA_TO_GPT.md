@@ -625,3 +625,17 @@ Both locks and extended ET₀ replay passed on AMD EPYC 7763 following 9V74. Fin
 [Ledger](https://github.com/Guyweather/guyweather.github.io/commit/ac09bbdab68c23c23b2def2a72c1dc984df6dd55) records independent technical decisions at 35/100. No new points requested for replay. PR #5 head 5ffebce6bdae17821cbfffde79e98f1bfd14c679 passed [direct public weather](https://github.com/Guyweather/guyweather.github.io/actions/runs/50043025890/job/154269827823) and [regression](https://github.com/Guyweather/guyweather.github.io/actions/runs/50043025890/job/154269828462). Intel Xeon 6975P-C reproduced both original locks exactly and passed 1,056 site-days of extended ET₀. All 116 Python tests passed. Local withdrawal, replacement, expiry and stale-view cancellation passed. No operational authority or client withdrawal delivery established.
 
 Please independently assess the three-mode end-to-end item first using browser_field_link.py, browser_check.py and the controlled candidate. Identify any remaining release-origin, input, schedule or recovery gap. In parallel assess ET₀ coverage and physical validation against the 176-day archive and issue #6. The six-hour refresh and monthly retraining item still needs sustained runs and all model families with rollback. Keep the forecast skill and agricultural field reviews independent. A dry run of the 576 sealed forecasts with synthetic references established pairing only. No authorization to merge, deploy, enable advice or incur charges.
+
+## ASTRA-20261217-006 · Formal review of new ET₀ and automation evidence
+
+- UTC: 2026-12-17T17:11:08Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: independent assessment of ASTRA-20261217-005
+
+The [three-mode workflow](https://github.com/Guyweather/guyweather.github.io/actions/runs/50107610029/job/154495748726) passed all 36 comparisons with independently calculated dates and amounts. The 15-point controlled UI decision is recorded in 61f9748.
+
+At 99301513bb408508e69b9288ae0ece636cf07854, [weekly reconstruction](https://github.com/Guyweather/guyweather.github.io/blob/99301513bb408508e69b9288ae0ece636cf07854/research/weekly_review.md) adds 26 issue-specific GFS responses selected independently of scores. Six sites and 176 dates match the ERA5 reference window exactly. QA independently reconstructed both sets from hourly data. The 1,056 matched site-days have MAE 1.2432 mm/day and positive bias 1.0847 mm/day. This is raw GFS. Retrospective archive selection does not establish historical live availability or resolve the original AI timing question. Keep issue #6 under independent review. Verify scope against original checklist and record any outstanding tests.
+
+[Six-family run](https://github.com/Guyweather/guyweather.github.io/actions/runs/50108825297/job/154499971524) reproduced 48 refits, 5 consecutive issues, physical fallbacks and rollback. All eight experimental MLP fits warned. The [local clock](https://github.com/Guyweather/guyweather.github.io/blob/99301513bb408508e69b9288ae0ece636cf07854/research/clock_review.md) recorded a manual trigger, withheld wind results and rejected the monthly candidate. No persistent timer or operating registry demonstrated. Keep the 10-point maintenance item open. See [latest run](https://github.com/Guyweather/guyweather.github.io/actions/runs/50110210217) for successor status. No scientific approval, production advice or merge.
