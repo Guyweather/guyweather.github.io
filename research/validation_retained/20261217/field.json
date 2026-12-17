@@ -1,0 +1,133 @@
+{
+  "commit": "8dab9bb2d9d14f51d37cb414fd188fbb49893f57",
+  "clock": "actual UTC",
+  "input_sha256": "45988cbe8d1ae4a393904666c98c8f926e11fc4e4a47ab913493808c46f15ffe",
+  "received": "2026-12-17T10:42:05.153278+00:00",
+  "forecast_issue": "2026-12-17T00:00:00+00:00",
+  "days": 36,
+  "synthetic_field": true,
+  "public_site": false,
+  "checks": [
+    {
+      "site": "Aishalton",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Aishalton",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Aishalton",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Annai",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Annai",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Annai",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Karasabai",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Karasabai",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Karasabai",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Lethem",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Lethem",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Lethem",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Rupunau",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Rupunau",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Rupunau",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Surama",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Surama",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Surama",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    }
+  ],
+  "completed": "2026-12-17T10:42:12.951803+00:00",
+  "wind_sha256": "e8dea685cefac189c1e98622c2d5c952396a40e2784bd8b03f43fe1192d1ba75",
+  "wind_first_valid": "2026-12-18T00:00:00+00:00",
+  "wind_completed": "2026-12-17T10:42:06.023908+00:00",
+  "publication_allowed": false,
+  "dates": [
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23"
+  ]
+}

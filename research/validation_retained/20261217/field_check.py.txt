@@ -1,0 +1,90 @@
+"""Run real loopback API with archived weather and synthetic field parameters."""
+
+import os, threading
+from playwright.sync_api import sync_playwright
+from local_field import server
+from test_local_field import example
+
+from field_refresh import Refresh, NAMES, daily
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+refresh=Refresh("../newcycles", model_archive=Path("../phase_training.zip"))
+refresh.update()
+snap=refresh.current()
+assert snap is not None
+report=dict(commit="8dab9bb2d9d14f51d37cb414fd188fbb49893f57",clock="actual UTC",input_sha256=snap.digest,
+            received=snap.received.isoformat(),forecast_issue=snap.issue.isoformat(),days=len(list(daily(snap))),
+            synthetic_field=True,public_site=False,checks=[])
+with server(refresh=refresh) as app, sync_playwright() as pw:
+    thread = threading.Thread(target=app.serve_forever, daemon=True)
+    thread.start()
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
+    page = browser.new_page(viewport=dict(width=375, height=820))
+    page.set_default_timeout(6000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("https://api.open-meteo.com/**", lambda route: route.abort())
+    page.goto("http://" + app.address + "/")
+    el = page.locator
+    for site in NAMES:
+        el("#place").select_option(label=site)
+        for mode in ("baseline", "accurate", "enhanced"):
+            case = example(mode,site)
+            el("#mode").select_option(mode)
+            for k, v in case["field"].items():
+                if k in ("mode", "location"):
+                    continue
+                item = el("[name=" + k + "]")
+                if k in ("crop_id", "texture", "groundwater_relevant"):
+                    item.select_option(str(v).lower())
+                else:
+                    item.fill(str(v))
+            el("#farm button").click()
+            el("#experiment").wait_for()
+            for i, value in enumerate(case["durations"]):
+                el(f"[name=stage{i}]").fill(str(value))
+            if mode != "baseline":
+                for k in (
+                    "depth",
+                    "depletion",
+                    "capacity",
+                    "infiltration",
+                    "runoff",
+                    "capillary",
+                ):
+                    el("[name=" + k + "]").fill(str(case[k]))
+            el("#scenario button").click()
+            el("#check-result").filter(has_text="Six days checked for "+site).wait_for()
+            assert ("balance verified" in el("#check-result").inner_text()) == (
+                mode != "baseline"
+            )
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            assert el("#daily-rows tr").count()==6
+            assert el("#daily-rows th").first.inner_text()=="2026-12-18"
+            assert el("#daily-rows th").last.inner_text()=="2026-12-23"
+            assert el("#soil-heading").is_visible()==(mode!="baseline")
+            el("[name=stage0]").fill("25")
+            assert not el("#check-result").inner_text()
+            assert "2026-12-18 through 2026-12-23" in el("#experiment").inner_text()
+            assert el("#daily-rows tr").count()==0
+            report["checks"].append(dict(site=site,mode=mode,verified_balance=mode!="baseline",days=6))
+            print(site,mode,"six-day check passed",flush=True)
+    el("#place").select_option(label="Georgetown")
+    assert el("#experiment").is_hidden()
+    assert (
+        page.request.post(
+            "http://" + app.address + "/check",
+            data=example(),
+            headers={"Origin": "https://example.org"},
+        ).status
+        == 403
+    )
+    assert not errors, errors
+    browser.close()
+    app.shutdown()
+
+
+assert len(report["checks"])==18
+report["completed"]=datetime.now(timezone.utc).isoformat()
+Path("../field17am.json").write_text(json.dumps(report,indent=2)+"\n")
