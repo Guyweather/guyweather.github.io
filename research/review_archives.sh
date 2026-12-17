@@ -48,3 +48,7 @@ PY
 # Small refits on training-only dates, isolated from the release registry.
 python research/family_rehearsal.py "$archive" "$work/families.csv"
 python research/test_family_report.py "$work/families.csv"
+
+python research/weekly_eto.py > "$work/weekly.csv"
+cmp research/weekly_eto.csv "$work/weekly.csv"
+python research/qa_weekly.py "$archive" --out "$work/weekly-independent.csv"
