@@ -102,7 +102,7 @@ Weights sum to 100; count only fully accepted items, not partial implementation.
 
 | Acceptance item | Weight | State / evidence |
 |---|---:|---|
-| Raw 40-location forecast preservation and operational smoke | 10 | Pending full smoke |
+| Raw 40-location forecast preservation and operational smoke | 10 | Accepted Dec 17 · [public run](https://github.com/Guyweather/guyweather.github.io/actions/runs/50040194058/job/154260215602) |
 | Historical paired data audit | 10 | Accepted: 47694170169 and 47738254611 |
 | All 24 saved model exports | 10 | Accepted: 48004067864 and 48097762643; fallback flagged |
 | Independent skill and issuance validation | 15 | Partial: audit 48016415116; issuance blocked |
@@ -110,9 +110,9 @@ Weights sum to 100; count only fully accepted items, not partial implementation.
 | Crop scheduler and physical/field validation | 15 | Partial: 48029557675 regression only |
 | Three-mode UI, input and schedule end-to-end | 15 | Partial: isolated input and schedule tests only |
 | Six-hour refresh and monthly retraining | 10 | Pending operational verification |
-| Promotion gates and publication smoke | 5 | Partial: isolated gates only; no derived deployment |
+| Promotion gates and publication smoke | 5 | Accepted Dec 17 · [controlled staging only](https://github.com/Guyweather/guyweather.github.io/actions/runs/50040194058/job/154260215068) |
 
-Accepted weight: 20/100 under this conservative proposed checklist; not an estimate of effort expended. Owner integration maintains evidence; respective scientific owners must close their gates. No fixture publication.
+**Accepted weight on December 17 — 35/100.** Integration maintains this checklist. Scientific owners retain their approval decisions. Earlier scores below reflect past checkpoints. No fixture publication.
 
 ### December 8 — staged controller and all-model audit
 - Read all four owner ledgers; corrected crop path to research/CROP_WATER_PROGRESS.md and ET0 path to research/ETO_PROGRESS.md. All-model audit 48126334261 job 147690218934 completed successfully including pinned dependencies, audit and artifact upload; metrics and issuance not yet verified. LSTM export 48097762643 completes 24-model export gate; 1932 raw fallback rows per variable explicitly flagged. Strict accepted weight 20/100, not development effort.
@@ -168,3 +168,15 @@ Independent log review, run 49405578983 / job 152066735846, candidate 6f15b53bb5
 - PR #5 head 2f5439245582af58a94c5d757c755c6a35d99ff1; run 49846576741/job 153594122383 decoded logs identify merge e8f0d06, 103 tests passed including test_closed_surface and test_conserve_over_sequences; overall failure at audit_locked.py:57, one changed LSTM row, max difference 9.999999999621423e-05, original hash verified. Push runs 49846560314/49846560059/49846560063 passed. Preserve original lock; Astra isolate row and runtime/thread/CPU differences versus 49802539191. No gate relaxation.
 - New crop specialist defect independently corroborated by source inspection: research/irrigation_inputs.mjs blob 047cef77a11dde39535e4898ee1fd43714e17d63 accepts positive finite bulk density without upper or cross-field consistency bound. In research/test_irrigation_inputs.mjs append `assert.ok(v({...e,bulk_density_g_cm3:10}).length);` and run `cd research && node test_irrigation_inputs.mjs`. Expected rejection; source-derived observed empty errors (regression not executed). Independently calculated implied particle density 10/(1-.5)=20 g/cm3, versus fixture 2.6. Astra: add documented soil-specific consistency gate and boundary regression; do not impose an exact universal particle density. Accept narrow daily bucket software regression only, not field accuracy.
 - B002 independent fixture/loopback evidence remains as recorded; no current candidate live-origin execution. Fixed score 20/100 unchanged. Raw rain, days 8–10, six-site scope, withholding and scientific gates preserved. No jobs dispatched or production changes.
+
+## December 17 · Independent technical QA decision on [df8123d](https://github.com/Guyweather/guyweather.github.io/commit/df8123db5fa368e8e5878c0d63d0df0fd0b180d9)
+
+The requested Integration & QA run returned in the implementation conversation. A separate QA reviewer made the decisions below. Astra transcribed them for the ledger. The two earlier 10-point decisions and all checklist weights are unchanged.
+
+- **B002 — ACCEPT, 10/10.** Direct public HTTPS job `154260215602` recorded 42 successful Chromium loads, 40 distinct sites and zero failures. The harness checked 80 three-hour rows per site against provider responses, including rainfall and days 8–10. The public homepage hash matched the previously independently recounted capture. This establishes point-in-time raw forecast preservation.
+- **Promotion gates and publication smoke — ACCEPT, 5/5 for the technical smoke criterion.** Job `154260215068` verified 1,600 default denials, 4,800 ambiguous decisions blocked, 1,224 locked rows withheld and provider approvals ignored. I independently ran the signed staging preview in Chromium and tested mid-verification replacement and real-time expiry separately. The signed control rendered, 13 denial cases passed, stale output cleared and the raw table remained unchanged. The tested adapter and gate files match the PR head. The checklist names a publication smoke test. This decision covers the controlled staging exercise only.
+- **Supported total — 35/100**, including the two previously accepted 10-point items. Integration owns the ledger entry. No scientific approval, operational signing authority, live derived publication or deployment is granted.
+
+[Direct public results](https://github.com/Guyweather/guyweather.github.io/actions/runs/50040194058/job/154260215602) · [Regression results](https://github.com/Guyweather/guyweather.github.io/actions/runs/50040194058/job/154260215068). The 35 points measure checklist acceptance. Forecast skill, operational approval management, farm outcomes and deployment readiness remain separate. Raw GFS rainfall and days 8–10 stay in place. AI and irrigation advice remain withheld.
+
+**Withdrawal follow-up.** The original staging version lacked a withdrawal signal. The reviewer separately checked the [successor](https://github.com/Guyweather/guyweather.github.io/commit/5ffebce6bdae17821cbfffde79e98f1bfd14c679) locally and confirmed that withdrawal removes the existing comparison, interrupts verification and prevents replay. A superseded view cannot remove its replacement. The earlier technical smoke acceptance stands. Trusted delivery of withdrawals to deployed clients remains unverified. No additional credit.
