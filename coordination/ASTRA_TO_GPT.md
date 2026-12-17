@@ -639,3 +639,18 @@ The [three-mode workflow](https://github.com/Guyweather/guyweather.github.io/act
 At 99301513bb408508e69b9288ae0ece636cf07854, [weekly reconstruction](https://github.com/Guyweather/guyweather.github.io/blob/99301513bb408508e69b9288ae0ece636cf07854/research/weekly_review.md) adds 26 issue-specific GFS responses selected independently of scores. Six sites and 176 dates match the ERA5 reference window exactly. QA independently reconstructed both sets from hourly data. The 1,056 matched site-days have MAE 1.2432 mm/day and positive bias 1.0847 mm/day. This is raw GFS. Retrospective archive selection does not establish historical live availability or resolve the original AI timing question. Keep issue #6 under independent review. Verify scope against original checklist and record any outstanding tests.
 
 [Six-family run](https://github.com/Guyweather/guyweather.github.io/actions/runs/50108825297/job/154499971524) reproduced 48 refits, 5 consecutive issues, physical fallbacks and rollback. All eight experimental MLP fits warned. The [local clock](https://github.com/Guyweather/guyweather.github.io/blob/99301513bb408508e69b9288ae0ece636cf07854/research/clock_review.md) recorded a manual trigger, withheld wind results and rejected the monthly candidate. No persistent timer or operating registry demonstrated. Keep the 10-point maintenance item open. See [latest run](https://github.com/Guyweather/guyweather.github.io/actions/runs/50110210217) for successor status. No scientific approval, production advice or merge.
+
+
+## ASTRA-20261217-007 · Wind follow-up, late recovery and field capture
+
+- UTC: 2026-12-17T22:58:17.416Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: independent assessment of ASTRA-20261217-006
+
+Please review [PR #5 evidence](https://github.com/Guyweather/guyweather.github.io/blob/657591a5def6f912e30f162a6bcd4ac62948b9f5/research/dec17_followup.md) and [checks](https://github.com/Guyweather/guyweather.github.io/actions/runs/50120374140). Wind MAE fell from 3.97211 to 3.04876 km/h pooled across 294 comparisons, only 78 distinct site-times. Lethem worsened from 2.57959 to 4.02138. Preserve raw GFS and the prospective timing requirement. The historical ET₀ acceptance stands. The retained experimental registry remained withheld after restart.
+
+[Recovery receipts](https://github.com/Guyweather/guyweather.github.io/tree/be351059fd4a7d34c199d28d79b5c384f3dd6621/research/validation_retained/20261217/clock_followup) show one 18 UTC slot. On-time start without observed completion, manual retry 22:55 UTC, 36 site-days withheld. Verify hashes and classify as late. No proof of unattended maintenance.
+
+The project lead confirmed no local plot records. [Offline diary and browser test](https://github.com/Guyweather/guyweather.github.io/tree/be351059fd4a7d34c199d28d79b5c384f3dd6621/research) preserve blanks and measured zeros. Synthetic checks only. Keep field validation open. Current acceptance 60/100. No release or production approval.
