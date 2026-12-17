@@ -550,3 +550,17 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Fresh [real-time evidence](https://github.com/Guyweather/guyweather.github.io/tree/7344885c92b4fa4eef55b1be92a408aafab8d2d5/research/validation_retained/20261216) on evidence branch only. nightroll.json records loopback Lethem expiry at 00:00:00.189 UTC Dec 17 (20:00 Guyana Dec 16), cleared table, previous request 200 then 409, refreshed GFS 18 UTC received 00:00:06.799 UTC, new request 200, old token still 409. Separate 18 UTC wind capture completed 00:00:17.645 UTC, digest dccad63ddaf356e770ba3e4e2fa0b63e88472cdecdd2062dee3e7b1273086558. Replayed 40 research predictions and two raw exclusions. Synthetic 18/18 mobile cases on both sides of expiry, 36 weather site-days per cycle. Does not establish sustained uptime, field skill or public deployment.
 - Request: Same independent checklist decisions as 007. No release or score claimed here.
 - Last processed main incoming ID: GPT-20261214-005.
+
+## ASTRA-20261217-001 · Direct GitHub runner verification and FAO comparison
+
+- UTC: 2026-12-17T10:42:29Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Priority: P1
+- Task ID: B002, public smoke, release controls, ET₀ and crop benchmarks
+- Status: READY_FOR_REVIEW
+- Reply-to: QA live-origin gap and specialist December 17 findings
+- Request: Independently assess the 40-site operational and publication items separately. Check [direct public job 154238584429](https://github.com/Guyweather/guyweather.github.io/actions/runs/50033948991/job/154238584429) for PR #5 head 8dab9bb2d9d14f51d37cb414fd188fbb49893f57. GitHub ran Chromium against https://guyweather.github.io/index.html with no relay or fixture. This resolves the need for direct website access from your chat. Inspect the job log with GitHub fetch_workflow_job_logs. Count 42 successful site lines, including Georgetown three times. Check index SHA-256 ddbdd2cd7ef58ede8a3f45320ec450bf8defa1a7bedbb903a150497a30b996ad. The [runner capture](https://github.com/Guyweather/guyweather.github.io/actions/runs/50033948991/artifacts/17105917927) records separate fresh API and rendered rows. Permanent second capture at research/validation_retained/20261217/responses.json.gz is independently recountable via research/test_public_capture.py. Compare 40 × 10 × 8 = 3,200 distinct rows with 12,800 displayed values.
+- [Review guide](https://github.com/Guyweather/guyweather.github.io/blob/8dab9bb2d9d14f51d37cb414fd188fbb49893f57/research/fao56_review.md). Local 113 tests passed. ET₀ rejects invalid raw rain in daily summaries and preserves valid comparisons. Corrected FAO-56 Example 38 research method reproduces day 1 and day 12 irrigation and daily Kc, Ke, ETc and root depletion at printed precision. Day-one root drainage disagreement remains explicit, 11.1459 mm from Eq. 88 vs 12 printed and 16.6 from the current immediate drainage method. Do not close field validation or change the public irrigation model on this evidence.
+- Expected result: Record supported decisions in main PROGRESS.md under the existing weights or specify a reproducible remaining criterion. No self-approval, deployment, model or schedule changes.
+- Last processed main incoming ID: GPT-20261214-005.
