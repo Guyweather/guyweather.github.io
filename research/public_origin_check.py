@@ -1,6 +1,8 @@
 """Direct Chromium or curl-backed live preview smoke check, no fixture fallback."""
 
 import argparse
+import gzip
+import hashlib
 import asyncio
 import json
 import os
@@ -21,6 +23,7 @@ async def run(folder, relay, probe):
         {"server": os.environ["HTTPS_PROXY"]} if "HTTPS_PROXY" in os.environ else None
     )
     results = []
+    captures = []
     geo = next(i for i, s in enumerate(SITES) if s["name"] == "Georgetown")
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(
@@ -85,11 +88,11 @@ async def run(folder, relay, probe):
                         if not status.startswith(site["name"] + " · Retrieved"):
                             raise ValueError("Unavailable")
                     response = await response_info.value
-                    import hashlib
-                    row.update(api_sha256=hashlib.sha256(await response.body()).hexdigest(),
+                    payload = await response.body()
+                    row.update(api_sha256=hashlib.sha256(payload).hexdigest(),
                                received=datetime.now(timezone.utc).isoformat(),
                                index_sha256=hashlib.sha256(Path("index.html").read_bytes()).hexdigest())
-                    data = await response.json()
+                    data = json.loads(payload)
                     today = validate(data, datetime.now(timezone.utc))
                     rows = await page.evaluate(
                         """() => Array.from(document.querySelector('#day').options,o=>{
@@ -112,6 +115,10 @@ async def run(folder, relay, probe):
                             for a, b in zip(r[2:], raw, strict=True)
                         ):
                             raise ValueError("raw mismatch")
+                    if not relay and not probe:
+                        captures.append(dict(site=site["name"], url=response.url,
+                                             received=row["received"], body=payload.decode("utf-8"),
+                                             api_sha256=row["api_sha256"], rows=rows))
                     body = await page.inner_text("main")
                     row.update(
                         day=today,
@@ -137,6 +144,9 @@ async def run(folder, relay, probe):
             await asyncio.gather(*(worker([geo] + others[k::3]) for k in range(3)))
         await browser.close()
     (folder / "browser.json").write_text(json.dumps(results, indent=2) + "\n")
+    if not relay and not probe and len(results)==len(captures)==42 and all(r["ok"] for r in results):
+        record=dict(origin=source, index_sha256=results[0]["index_sha256"], captures=captures)
+        (folder/"responses.json.gz").write_bytes(gzip.compress(json.dumps(record, separators=(",",":")).encode(), mtime=0))
     if not all(r["ok"] for r in results):
         raise SystemExit("Browser failures recorded")
 

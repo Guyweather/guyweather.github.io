@@ -188,6 +188,12 @@ def compare(d, flux_path):
 
 
 def summarize(frame):
+    # This paired table also feeds the soil balance. Reject damaged rainfall
+    # even though rainfall does not enter the reference ET equation.
+    rain = frame.get("raw_rain_mm")
+    if (not isinstance(rain, pd.Series) or rain.dtype.kind not in "iuf"
+            or rain.isna().any() or not np.isfinite(rain).all() or (rain < 0).any()):
+        raise ValueError("Invalid raw_rain_mm in daily comparison")
     if (
         len(frame) != 7392
         or frame.duplicated(["site", "day", "lead"]).any()

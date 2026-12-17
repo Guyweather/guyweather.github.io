@@ -188,3 +188,29 @@ def continuous_paddy_balance(days, initial, bund, target, efficiency, gross_capa
         storage=available-et-loss-overflow
         results.append(dict(start=start,end=storage,rain=rain,net=net,gross=net/efficiency,et=et,seepage=loss,overflow=overflow,unmet_et=etc-et,advice_allowed=False))
     return results
+
+
+def dual_root_zone_day(*, eto, kcb, ke, taw, p, depletion, rain_net, irrigation_net):
+    """FAO-56 early wetting with root drainage after ET (Ex. 38).
+
+    Research only. Rain and irrigation are infiltrating depths after losses.
+    The caller supplies Ke from the evaporation-layer balance. No capillary
+    input or ponding. Stress scales basal transpiration, not soil evaporation.
+    """
+    inputs = (eto, kcb, ke, taw, p, depletion, rain_net, irrigation_net)
+    if any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in inputs):
+        raise ValueError("Invalid dual coefficient input")
+    if taw <= 0 or depletion > taw or not 0 < p < 1:
+        raise ValueError("Invalid root storage or depletion threshold")
+    incoming = rain_net + irrigation_net
+    start = max(0., depletion - incoming)
+    ks = min(1., (taw - start) / (taw * (1 - p)))
+    kc = ks * kcb + ke
+    etc = eto * kc
+    if not all(math.isfinite(x) for x in (incoming, kc, etc)):
+        raise ValueError("Water balance overflow")
+    deficit = depletion - incoming + etc
+    if deficit > taw + 1e-10:
+        raise ValueError("ET exceeds available water, check evaporation layer")
+    return dict(start=start, ks=ks, kc=kc, etc=etc, dp=max(0., -deficit),
+                end=min(taw, max(0., deficit)), actionable=False, publication_allowed=False)

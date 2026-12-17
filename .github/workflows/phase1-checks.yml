@@ -76,3 +76,35 @@ jobs:
             echo '- 720 explicit-cycle archive pairs and 84 ET₀ comparisons over 12 site-days'
             echo '- Independent scientific acceptance pending. No operational approval or deployment.'
           } >> "$GITHUB_STEP_SUMMARY"
+  public-weather:
+    name: Direct public weather verification
+    if: github.event.repository.private == false && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check recorded origin evidence
+        run: python -m unittest research.test_public_capture -v
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Check all public locations directly without a relay
+        run: |
+          python research/public_origin_check.py "$RUNNER_TEMP/public-weather"
+          sha256sum index.html "$RUNNER_TEMP/public-weather/responses.json.gz"
+      - name: Save direct verification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-weather-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-weather/
+          retention-days: 3
+          if-no-files-found: warn

@@ -42,6 +42,20 @@ class WindowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 read_flux(payload, site, kind, payload["response"]["elevation"])
 
+    def test_rain_contract(self):
+        for value in (-1, float("nan"), float("inf"), float("-inf")):
+            bad = self.days.copy()
+            bad.loc[bad.index[-1], "raw_rain_mm"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "raw_rain_mm"):
+                summarize(bad)
+        for bad in (self.days.drop(columns="raw_rain_mm"),
+                    self.days.assign(raw_rain_mm=False),
+                    self.days.assign(raw_rain_mm="0"),
+                    self.days.assign(raw_rain_mm=pd.Series(pd.NA, index=self.days.index, dtype="Float64"))):
+            with self.assertRaisesRegex(ValueError, "raw_rain_mm"):
+                uncertainty(bad, 14)
+        pd.testing.assert_frame_equal(summarize(self.days.assign(raw_rain_mm=0)), summarize(self.days))
+
     def test_paired_days(self):
         stats = summarize(self.days)
         pd.testing.assert_frame_equal(
