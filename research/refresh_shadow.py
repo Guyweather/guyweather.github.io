@@ -111,20 +111,25 @@ def record(snapshot, archive, folder, clock=lambda: datetime.now(UTC)):
 def verify(archive):
     """Compare to the actual pre-valid-time capture without issuing a new one."""
     from field_refresh import read_snapshot
-    from math import isclose
 
     base = Path(__file__).resolve().parent / "validation_retained/20261216"
-    issue = datetime(2026, 12, 16, 6, tzinfo=UTC)
-    snapshot = read_snapshot(
-        base / "20261216T06Z.json",
-        issue,
-        "09527e946b1b214ca515c68b11ed5133738a0b301f10d4a05b1353679c899f02",
-    )
-    payload = (base / "20261216T06Z.wind.json").read_bytes()
-    if (
-        sha256(payload).hexdigest()
-        != "176f3f4b19b91eea8c01a6d61a34dce89952c29232eabf2afcfe70ad4c3628d0"
+    for hour, source_digest, output_digest in (
+        (6, "09527e946b1b214ca515c68b11ed5133738a0b301f10d4a05b1353679c899f02",
+         "176f3f4b19b91eea8c01a6d61a34dce89952c29232eabf2afcfe70ad4c3628d0"),
+        (12, "8c3d71affd5af2ad7c98cb69c580fd794ae88634677ded21df26146b5cc6ef01",
+         "1da6204a1a06386eba25a6621483c21149a6830c7f40cec93067cfdd37b325fd"),
     ):
+        issue = datetime(2026, 12, 16, hour, tzinfo=UTC)
+        stem = issue.strftime("%Y%m%dT%HZ")
+        snapshot = read_snapshot(base / (stem + ".json"), issue, source_digest)
+        payload = (base / (stem + ".wind.json")).read_bytes()
+        verify_record(archive, snapshot, payload, output_digest)
+
+
+def verify_record(archive, snapshot, payload, output_digest):
+    from math import isclose
+
+    if sha256(payload).hexdigest() != output_digest:
         raise ValueError("Changed wind capture")
     saved = json.loads(payload)
     started = datetime.fromisoformat(saved["as_of"])
@@ -136,13 +141,15 @@ def verify(archive):
     if saved != current:
         raise ValueError("Provenance changed")
     for old, new in zip(expected, actual, strict=True):
+        if datetime.fromisoformat(old["valid"]) <= completed:
+            raise ValueError("Execution was not prospective")
         a, b = old.pop("candidate"), new.pop("candidate")
         if old != new or ((a is None) != (b is None)):
             raise ValueError("Forecast key, fallback or raw value changed")
         if a is not None and not isclose(a, b, abs_tol=1e-10, rel_tol=0):
             raise ValueError("Wind prediction changed")
     print(
-        "06 UTC capture verified at 42 site/lead endpoints, 40 wind shadows, 2 raw exclusions"
+        f"{snapshot.issue:%H} UTC capture verified at 42 site/lead endpoints, 40 wind shadows, 2 raw exclusions"
     )
 
 

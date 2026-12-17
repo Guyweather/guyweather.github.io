@@ -1,0 +1,71 @@
+"""Real UTC boundary smoke, six-site research service, no clock overrides."""
+import os, json, time, threading, logging
+from pathlib import Path
+from datetime import datetime, timezone
+from field_refresh import Refresh,daily
+from local_field import server
+from test_local_field import example
+from playwright.sync_api import sync_playwright
+
+def utc():
+    return datetime.now(timezone.utc)
+logging.basicConfig(level=logging.INFO)
+cycles=Path("../newcycles")
+store=Refresh(cycles, model_archive=Path("../phase_training.zip"))
+store.update()
+old=store.current()
+assert old and old.issue.hour==12
+r=dict(head="6ab843e758f978e4668b1cd2b755da5913eaa725",start=utc().isoformat(),previous=old.digest,old_issue=old.issue.isoformat(),expires=old.expires.isoformat(),synthetic_field=True,clock="wall UTC",public_site=False)
+thread=threading.Thread(target=store.loop,daemon=True)
+thread.start()
+with server(refresh=store) as app,sync_playwright() as pw:
+    threading.Thread(target=app.serve_forever,daemon=True).start()
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROME_BIN'))
+    page=browser.new_page(viewport=dict(width=375,height=820))
+    page.route("https://api.open-meteo.com/**",lambda req:req.abort())
+    origin='http://'+app.address
+    def post(token):
+        return page.request.post(origin+'/check',headers={'Origin':origin},data=dict(example('enhanced'),snapshot=token)).status
+    def field():
+        page.goto(origin+'/')
+        e=page.locator
+        e("#place").select_option(label="Lethem")
+        case=example('baseline')
+        for k,v in case['field'].items():
+            if k in ('mode','location'):continue
+            item=e('[name='+k+']')
+            if k=='crop_id':item.select_option(v)
+            else:item.fill(str(v))
+        e('#farm button').click()
+        for i,v in enumerate(case['durations']):
+            e(f'[name=stage{i}]').fill(str(v))
+        e('#scenario button').click()
+        e('#check-result').filter(has_text="Six days checked").wait_for(timeout=6000)
+        assert e('#daily-rows tr').count()==6
+        return e('#daily-rows').inner_text()
+    before=field()
+    r['previous_accepted']=post(old.digest)
+    assert r['previous_accepted']==200
+    print('Waiting for real expiry',r,flush=True)
+    page.locator('#check-result').filter(has_text="Weather expired").wait_for(timeout=int((old.expires-utc()).total_seconds()*1000)+20000)
+    r['expiry_seen']=utc().isoformat()
+    assert page.locator('#daily-rows tr').count()==0 and page.locator('#scenario button').is_disabled()
+    r['after_expiry']=post(old.digest)
+    assert r['after_expiry']==409
+    print('Stale page cleared, prior digest rejected',r,flush=True)
+    for i in range(90):
+        if store.current():break
+        time.sleep(1)
+    new=store.current()
+    assert new and new.digest!=old.digest and new.issue.hour==18
+    r.update(new_issue=new.issue.isoformat(),received=new.received.isoformat(),digest=new.digest,site_days=len(list(daily(new))),stale_after_reload=post(old.digest),new_accepted=post(new.digest))
+    assert r['site_days']==36 and r['stale_after_reload']==409 and r['new_accepted']==200
+    after=field()
+    r['weather_table_changed']=before!=after
+    assert r['weather_table_changed']
+    r['finished']=utc().isoformat()
+    print(r,flush=True)
+    Path('../nightroll.json').write_text(json.dumps(r,indent=2)+'\n')
+    store.stop.set()
+    browser.close()
+    app.shutdown()

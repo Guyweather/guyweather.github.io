@@ -47,7 +47,16 @@ def replay(route):
     assert query['models'] == ['gfs_seamless']
     i, = [i for i,p in enumerate(places) if all(float(query[k][0]) == p[v]
             for k,v in [('latitude','lat'),('longitude','lon')])]
-    route.fulfill(json=snapshot[i])
+    # Provider data is never an authority for publication. Try a plausible
+    # matching decision with a conspicuous temperature; all 80 rows per site
+    # must still equal the original hourly data.
+    valid = datetime.fromisoformat(snapshot[i]["hourly"]["time"][24]) + timedelta(hours=4)
+    candidate = dict(location=places[i]["name"], variable="temperature_2m", unit="°C",
+                     value=-79.8, model_version="untrusted", lead_day=1,
+                     issued_at=(valid-timedelta(hours=6)).isoformat()+"Z",
+                     valid_at=valid.isoformat()+"Z")
+    route.fulfill(json=dict(snapshot[i], derived=[candidate],
+                            approvals=[dict(candidate, approved=True, evidence="untrusted")]))
 
 
 with sync_playwright() as pw:
@@ -100,6 +109,8 @@ with sync_playwright() as pw:
         assert 'Local AI corrections are off' in el('header').inner_text()
         assert 'withheld pending validation' in el('main').inner_text()
     print('Forecast coverage passed',len(places) if snapshot else 2,flush=True)
+    if snapshot:
+        print("Provider-supplied approvals ignored across 3200 raw rows",flush=True)
     for j in range(10):
         el('#day').select_option(index=j)
         assert el('#rows tr').count()==8

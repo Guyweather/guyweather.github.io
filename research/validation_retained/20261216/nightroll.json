@@ -1,0 +1,21 @@
+{
+  "head": "6ab843e758f978e4668b1cd2b755da5913eaa725",
+  "start": "2026-12-16T23:57:30.841260+00:00",
+  "previous": "8c3d71affd5af2ad7c98cb69c580fd794ae88634677ded21df26146b5cc6ef01",
+  "old_issue": "2026-12-16T12:00:00+00:00",
+  "expires": "2026-12-17T00:00:00+00:00",
+  "synthetic_field": true,
+  "clock": "wall UTC",
+  "public_site": false,
+  "previous_accepted": 200,
+  "expiry_seen": "2026-12-17T00:00:00.188734+00:00",
+  "after_expiry": 409,
+  "new_issue": "2026-12-16T18:00:00+00:00",
+  "received": "2026-12-17T00:00:06.799191+00:00",
+  "digest": "6d08b8e49301bd53648d1c0c96b3ce8241bba097fc3fff7022f9406a851abd78",
+  "site_days": 36,
+  "stale_after_reload": 409,
+  "new_accepted": 200,
+  "weather_table_changed": true,
+  "finished": "2026-12-17T00:00:08.237434+00:00"
+}

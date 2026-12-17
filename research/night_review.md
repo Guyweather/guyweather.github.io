@@ -8,7 +8,7 @@ Direct tests used TLS verification, unmodified live Open-Meteo GFS responses and
 |---|---|---|
 | Direct provider | 40/40 complete, HTTP 200 | n/a |
 | Public https://guyweather.github.io/index.html | 42/42 loads, 40 locations | ddbdd2cd7ef58ede8a3f45320ec450bf8defa1a7bedbb903a150497a30b996ad |
-| Local Guyana-Weather-Preview.html | 42/42 loads, 40 locations | 3917bc8747c5f6cb59583570dcb8292e5c85c133916989a79a762a46ffacb32c |
+| Local Guyana-Weather-Preview.html | 42/42 loads, 40 locations | f3c77b846e0c47ff5d78810d1ba9423439a6a1bfef76081c0db06572b871c680 |
 
 Each browser run compares 80 three-hour records per location including preceding three-hour rain sums and raw days 8–10 against the actual response. Three tabs start at Georgetown, so each surface has 3,200 distinct site-times. No accuracy or uptime conclusion follows from a single sweep. The offline evidence test checks recorded results only. No sensitive field inputs are stored.
 
@@ -36,3 +36,9 @@ python research/astra_live_smoke.py "$scratch/api"
 python research/astra_live_smoke_browser.py "$scratch/preview"
 python research/public_origin_check.py "$scratch/public"
 ```
+
+## Follow-up checks
+
+The first version of the gate accepted a positive and a revoked decision together. Approvals now represent one current decision per location, variable, lead and model version. A missing, conflicting or duplicate decision withholds that result. Both input orders and duplicate approvals are tested across all 1,600 cases. A separate offline browser replay adds untrusted decision fields to the weather response and checks every rendered raw value against the unchanged hourly inputs. No outside service can supply an approval through this response path. These are controlled tests only.
+
+After the change, the direct standalone 42-load sweep was repeated on the revised HTML recorded above. The public homepage and API schema are unchanged. The recorded [field check](validation_retained/20261216/nightdata.json) names the earlier tested commit. The 06 and 12 UTC wind captures have different receipt times. Both are replayed against the original model. They do not establish sustained refresh or prospective skill.

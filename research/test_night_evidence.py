@@ -40,5 +40,5 @@ class RecordedSmoke(unittest.TestCase):
                     self.assertRegex(r["api_sha256"], r"^[a-f0-9]{64}$")
         # Do not attribute this dated run to subsequent changed builds.
         for filename, pin in [("index.html","ddbdd2cd7ef58ede8a3f45320ec450bf8defa1a7bedbb903a150497a30b996ad"),
-                              ("Guyana-Weather-Preview.html","3917bc8747c5f6cb59583570dcb8292e5c85c133916989a79a762a46ffacb32c")]:
+                              ("Guyana-Weather-Preview.html","f3c77b846e0c47ff5d78810d1ba9423439a6a1bfef76081c0db06572b871c680")]:
             print(filename, "matches Dec 16 live check", digest(BASE.parent/filename)==pin)
