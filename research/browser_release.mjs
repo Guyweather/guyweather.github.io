@@ -53,6 +53,9 @@ export async function exercise() {
   await reject(view,envelope,{...raw,value:raw.value+1});
   await reject(view,envelope,{...raw,location:'Annai'});
   await reject(view,null);
+  const pending = view.show(raw,envelope);
+  view.clear();
+  check(!await pending && output.hidden,'stale async view');
   await reject(releasePreview(output),envelope);
   for (const patch of [{scope:'other'},{expires:now},{rows:[row,row]},
       {approvals:[]},{approvals:[approval,approval]},
@@ -65,9 +68,27 @@ export async function exercise() {
   check(await transient.show(raw,brief.envelope) && !output.hidden,'brief preview');
   await new Promise(done=>setTimeout(done,200));
   check(output.hidden && !output.textContent,'expired preview remained visible');
-  const pending = view.show(raw,envelope);
-  view.clear();
-  check(!await pending && output.hidden,'stale async view');
+  // Simulate a trusted decision feed withdrawing approval or replacing it.
+  const withdrawal = new AbortController();
+  const live = releasePreview(output,{...trust,signal:withdrawal.signal});
+  check(await live.show(raw,envelope),'active decision');
+  withdrawal.abort();
+  check(output.hidden && !output.textContent,'withdrawal must remove current preview');
+  check(!await live.show(raw,envelope) && output.hidden,'withdrawn packet replay');
+  const early = new AbortController();
+  const checking = releasePreview(output,{...trust,signal:early.signal});
+  const verifying = checking.show(raw,envelope);
+  early.abort();
+  check(!await verifying && output.hidden,'withdrawal during verification');
+  const stale = releasePreview(output,trust);
+  const previous = stale.show(raw,envelope);
+  const replacement = releasePreview(output,trust);
+  check(!await previous && output.hidden,'replacement during verification');
+  check(await replacement.show(raw,envelope),'new active decision');
+  stale.clear();
+  check(!await stale.show(raw,envelope) && !output.hidden,'obsolete adapter reactivation');
+  replacement.clear();
+  check(output.hidden && !output.textContent,'final cleanup');
   output.remove();
   return denied;
 }

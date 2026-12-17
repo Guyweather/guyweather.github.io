@@ -104,7 +104,7 @@ with sync_playwright() as pw:
                 el('#day').select_option(index=0)
                 denied=page.evaluate("async () => (await import('./research/browser_release.mjs')).exercise()")
                 assert denied == 13
-                print('Signed preview control, 13 denials and stale-view cancellation passed',flush=True)
+                print('Signed preview control, 13 denials, expiry, withdrawal and replacement passed',flush=True)
             assert len(rows)==80
             for row,k in zip(rows,range(24,264,3),strict=True):
                 assert row[0]+'T'+row[1]==h['time'][k]

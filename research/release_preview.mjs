@@ -5,16 +5,34 @@ import {publication} from './publication_gate.mjs';
 const hex = bytes => Array.from(new Uint8Array(bytes),
   x => x.toString(16).padStart(2,'0')).join('');
 
+// A newer trusted decision permanently retires the previous view for this node.
+const owners = new WeakMap();
+
 export function releasePreview(output, trust) {
   const key = trust?.key, digest = trust?.digest;
-  let sequence = 0, timer;
+  const signal = trust?.signal;
+  owners.get(output)?.();
+  let sequence = 0, timer, retired = false;
+  function retire() {
+    if (retired) return;
+    clear();
+    retired = true;
+    owners.delete(output);
+    signal?.removeEventListener('abort',retire);
+  }
+  owners.set(output,retire);
+  clear();
+  if (signal?.aborted) retire();
+  else signal?.addEventListener('abort',retire,{once:true});
   function clear() {
+    if (retired) return;
     ++sequence;
     clearTimeout(timer);
     output.replaceChildren();
     output.hidden = true;
   }
   async function show(raw, envelope) {
+    if (retired || signal?.aborted) return false;
     clear();
     const ticket = sequence;
     try {
@@ -36,7 +54,7 @@ export function releasePreview(output, trust) {
       const now = Date.now(), start = Date.parse(row.issued_at);
       const until = Math.min(record.expires, start + 6*3600000, Date.parse(row.valid_at));
       if (!Number.isSafeInteger(record.expires) || start > now || now >= until ||
-          ticket !== sequence) return false;
+          retired || signal?.aborted || ticket !== sequence) return false;
       output.textContent = [row.location, row.valid_at, row.variable,
         'GFS ' + raw.value + ' ' + row.unit,
         'Research preview ' + row.value + ' ' + row.unit].join(' · ');
