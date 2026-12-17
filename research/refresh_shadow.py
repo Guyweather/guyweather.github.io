@@ -112,17 +112,27 @@ def verify(archive):
     """Compare to the actual pre-valid-time capture without issuing a new one."""
     from field_refresh import read_snapshot
 
-    base = Path(__file__).resolve().parent / "validation_retained/20261216"
-    for hour, source_digest, output_digest in (
-        (6, "09527e946b1b214ca515c68b11ed5133738a0b301f10d4a05b1353679c899f02",
-         "176f3f4b19b91eea8c01a6d61a34dce89952c29232eabf2afcfe70ad4c3628d0"),
-        (12, "8c3d71affd5af2ad7c98cb69c580fd794ae88634677ded21df26146b5cc6ef01",
-         "1da6204a1a06386eba25a6621483c21149a6830c7f40cec93067cfdd37b325fd"),
+    from eto_receipts import PINS, ROOT
+
+    previous = None
+    for stem, output_digest in (
+        ("20261216T06Z", "176f3f4b19b91eea8c01a6d61a34dce89952c29232eabf2afcfe70ad4c3628d0"),
+        ("20261216T12Z", "1da6204a1a06386eba25a6621483c21149a6830c7f40cec93067cfdd37b325fd"),
+        ("20261216T18Z", "dccad63ddaf356e770ba3e4e2fa0b63e88472cdecdd2062dee3e7b1273086558"),
+        ("20261217T00Z", "e8dea685cefac189c1e98622c2d5c952396a40e2784bd8b03f43fe1192d1ba75"),
+        ("20261217T06Z", "deb7bd02bddd9b8c8f634fb2854b6181812cdbc53760b2fbe703a019c0cf8aea"),
     ):
-        issue = datetime(2026, 12, 16, hour, tzinfo=UTC)
-        stem = issue.strftime("%Y%m%dT%HZ")
-        snapshot = read_snapshot(base / (stem + ".json"), issue, source_digest)
-        payload = (base / (stem + ".wind.json")).read_bytes()
+        issue = datetime.strptime(stem, "%Y%m%dT%HZ").replace(tzinfo=UTC)
+        if previous and issue != previous + 6 * HOUR:
+            raise ValueError("Skipped issuance")
+        previous = issue
+        if stem == "20261217T06Z":
+            path = "validation_retained/20261217/20261217T06Z.json"
+            source_digest = "8a8a861299d8ee241dcfbc8e2a4761a85c66ea48e297abd164ac55248eea55ef"
+        else:
+            path, source_digest = PINS[stem + ".json"]
+        snapshot = read_snapshot(ROOT / path, issue, source_digest)
+        payload = (ROOT / path).with_suffix(".wind.json").read_bytes()
         verify_record(archive, snapshot, payload, output_digest)
 
 
