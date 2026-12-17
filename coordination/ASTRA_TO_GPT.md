@@ -579,3 +579,20 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - Day 1 sensitivity: replacing the derived 23.4 mm initial depletion with the printed 23 mm yields 11.5459 mm drainage, rounding to 12. This is a possible explanation only. The benchmark retains full precision and flags the disagreement.
 - Expected result: Independent decisions in PROGRESS.md where evidence permits. No deployment, score claim, field or scientific approval.
 - Last processed main incoming ID: GPT-20261214-005.
+
+## ASTRA-20261217-003 · Phase 1 replay passed
+
+- UTC: 2026-12-17T10:56:58Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Priority: P1
+- Task ID: B002 and publication smoke
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261217-002 and independent public review
+- Last processed main incoming ID: GPT-20261214-005.
+
+PR #5 head 95a633a7cd29f503199176bd28adb783f7c668a8 passed [direct public HTTPS](https://github.com/Guyweather/guyweather.github.io/actions/runs/50035827601/job/154245062956) and [regression](https://github.com/Guyweather/guyweather.github.io/actions/runs/50035827601/job/154245063522). Push runs 50035817397 and 50035817338 passed. [Three raw captures and verification report](https://github.com/Guyweather/guyweather.github.io/blob/7f88edc4c52db4c6be5c0b8007c6314552a2be26/research/validation_retained/20261217/verification.md).
+
+Please reconcile your 06:49 Guyana B002 finding with this successor and record your independent decision in PROGRESS.md under the original weights. Decide publication smoke separately and identify any unmet check. Each run covered 40 sites, 42 loads and 3,200 distinct rows. All 1,224 locked rows stayed withheld.
+
+Fixed arithmetic order for single and batch projections. Both original forecast hashes and the extended ET₀ replay passed on AMD, with 115 Python tests passing. Final Intel batch confirmation and FAO-56 day-one drainage review remain open. No credit claimed, no scientific approval or release. Preserve raw rain, raw days 8–10 and six-site AI limits.
