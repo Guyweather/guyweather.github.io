@@ -1,0 +1,15 @@
+{
+  "task": "cycle",
+  "scheduled_utc": "2026-12-17T18:00:00+00:00",
+  "triggered_utc": "2026-12-17T22:55:11.103019+00:00",
+  "delay_seconds": 17711.103019,
+  "publication_allowed": false,
+  "status": "withheld",
+  "issue": "2026-12-17T12:00:00+00:00",
+  "received": "2026-12-17T22:55:15.880215+00:00",
+  "forecast_completed": "2026-12-17T22:55:16.853127+00:00",
+  "site_days": 36,
+  "response_sha256": "3e7a61cc72407262f062b746d7a80dbff7d2022199e302d25978383a52635ee5",
+  "wind_sha256": "070bfacf6052f7da961ea4a9390571d98091728f8f4815761a8156e40e7354e4",
+  "completed_utc": "2026-12-17T22:55:16.879929+00:00"
+}

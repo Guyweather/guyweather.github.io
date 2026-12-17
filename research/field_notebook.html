@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>Plot diary · Guyana Weather</title>
+<style>
+*{box-sizing:border-box}body{background:#eef4ed;color:#153443;font:17px/1.45 system-ui;margin:0}main{max-width:760px;margin:auto;padding:20px}header{background:#103847;color:white;border-radius:18px;padding:24px}small{color:#a9efd3;letter-spacing:2px;font-weight:bold}h1{margin:6px 0;font-size:32px}section,details{padding:20px;background:white;border-radius:16px;margin:14px 0}h2,summary{font-size:20px;font-weight:700;margin:0 0 12px}summary{cursor:pointer}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}label{font-size:15px;font-weight:600;display:flex;flex-direction:column;justify-content:space-between;min-width:0}input,select,button{background:white;border:1px solid #77948d;border-radius:8px;color:inherit;width:100%;min-width:0;font:17px system-ui;padding:12px;margin-top:5px}button{background:#09624c;color:white;font-weight:bold;cursor:pointer}output{display:block;font-weight:600;margin-top:12px}
+</style>
+<main><header><small>GUYANA WEATHER • OFFLINE</small><h1>Plot diary</h1>One plot per day, Guyana time. Use an anonymous code. No names or contact details.</header>
+<noscript>Open in a browser with JavaScript enabled to record measurements.</noscript>
+<form id=diary autocomplete=off>
+<section><h2>1 · Identify the plot</h2><div>
+<label>Plot code (required)<input required name=plot_id maxlength=32 pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" title="Start with a letter or digit. Use letters, digits, underscores or hyphens."></label>
+<label>Observation date (required)<input required name=day type=date></label>
+<label>Crop<select name=crop_id><option value="">Unknown or unlisted</option><option value=cassava_first_year>Cassava, first year</option><option value=field_maize>Field maize</option><option value=tomato>Tomato</option><option value=cabbage>Cabbage</option></select></label>
+<label>Planting date<input name=planting_date type=date></label></div></section>
+<section><h2>2 · Record what happened</h2><p>Leave unknown values blank. Enter 0 only for a confirmed zero. Use measured daily totals, never forecasts or suggested watering amounts.</p>
+<p>Use the same root zone and method for both moisture readings. Enter volumetric fractions (20% = 0.20).</p><div id=observed></div></section>
+<details><summary>3 · Additional inputs for research</summary><p>Use documented values only. Keep the source and measurement method with your private records. Fractions range from 0 to 1.</p><div id=extra></div></details>
+<section><h2>Save this day</h2>Nothing is sent online. Download before closing or reloading. Keep files private. Only complete records can proceed to scientific checks.
+<button>Download CSV</button><output aria-live=polite></output></section></form></main>
+<script>
+const fields='plot_id,day,planting_date,crop_id,initial_days,development_days,mid_days,late_days,root_depth_m,field_capacity,wilting_point,depletion_fraction,efficiency,theta_start,theta_end,rain_mm,runoff_mm,capillary_mm,irrigation_gross_mm,eto_mm,infiltration_limit_mm'.split(','),form=document.querySelector('form'),msg=document.querySelector('output');
+const labels=['Initial stage (days)','Development (days)','Mid-season (days)','Late season (days)','Root depth (m)','Field capacity (fraction)','Wilting point (fraction)','Depletion fraction','Application efficiency (fraction)','Start moisture (fraction)','End moisture (fraction)','Rain (mm)','Runoff (mm)','Capillary rise (mm)','Water applied, gross (mm)','Reference ET₀ (mm)','Infiltration limit (mm)'];
+for(const i of [15,18,13,14,4,5,6,7,8,9,10,11,12,16,17,19,20]){
+ const label=document.createElement('label'),input=document.createElement('input');
+ label.textContent=labels[i-4];
+ Object.assign(input,{name:fields[i],type:'number',min:0,step:i<8?1:'any',inputMode:i<8?'numeric':'decimal'});
+ if(i>=9&&i<=14)input.max=1;
+ label.append(input);document.getElementById([13,14,15,18].includes(i)?'observed':'extra').append(label);
+}
+form.oninput=()=>{msg.textContent='Changes have not been downloaded.'};
+form.addEventListener('invalid',e=>{if(e.target.closest('details'))e.target.closest('details').open=true},true);
+form.onsubmit=e=>{
+ e.preventDefault();
+ const data=new FormData(form),values=fields.map(k=>data.get(k)),[plot,day,plant]=values;
+ if(plant&&plant>day){msg.textContent='Check planting date. It follows the observation date.';return}
+ if(values.some(x=>x===null||/^[=+@-]/.test(x))){msg.textContent='Check entries. Use unsigned numbers.';return}
+ const missing=values.filter(x=>x==='').length;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([fields.join(',')+'\r\n'+values.join(',')+'\r\n'],{type:'text/csv'}));
+ a.download=plot+'_'+day+(missing?'_partial':'_review')+'.csv';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ msg.textContent='Check your downloads for '+a.download+'. '+(missing?missing+' blank fields. Keep as a partial record.':'All fields entered. Scientific review still required.');
+};
+</script></html>
