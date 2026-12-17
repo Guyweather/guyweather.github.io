@@ -54,6 +54,29 @@ def _features(rows, as_of, receipts):
     return result
 
 
+def fixed_projection(hidden, weight, bias):
+    """One-row float32 output layer, matching the original CPU sum order.
+
+    The locked model has exactly 16 hidden units. Separate multiply/add
+    operations prevent fused instructions and CPU-specific BLAS reductions.
+    The order was recovered with cancellation probes, not forecast values.
+    """
+    import numpy as np
+
+    if hidden.shape != (16,) or weight.shape != (16,):
+        raise ValueError("Expected a single 16-unit projection")
+    terms = np.multiply(hidden, weight, dtype=np.float32)
+    # Four scalar terms, two groups of four lanes, four scalar terms.
+    partial = ((terms[0] + terms[1]) + terms[2]) + terms[3]
+    lanes = terms[4:8].copy()
+    lanes[0] += partial
+    lanes += terms[8:12]
+    total = (lanes[0] + lanes[2]) + (lanes[1] + lanes[3])
+    for value in terms[12:]:
+        total += value
+    return total + np.float32(bias)
+
+
 def _load_lstm(data):
     import numpy as np
     import torch
@@ -80,12 +103,16 @@ def _load_lstm(data):
     model = LSTM(n)
     model.load_state_dict(ck["state"], strict=True)
     model.eval()
+    head_weight = model.head.weight.detach()[0].numpy()
+    head_bias = model.head.bias.detach()[0].item()
 
     def predict(xs):
         x = np.asarray(xs, dtype=np.float32)
         with torch.inference_mode():
             z = torch.tensor((x - mean) / scale, dtype=torch.float32).unsqueeze(0)
-            return (model(z) * ys + ym).item()
+            last = model.rnn(z)[0][0, -1].numpy()
+            projection = fixed_projection(last, head_weight, head_bias)
+            return (torch.tensor(projection, dtype=torch.float32) * ys + ym).item()
 
     return predict
 

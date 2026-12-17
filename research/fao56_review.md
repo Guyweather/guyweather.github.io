@@ -40,3 +40,11 @@ node research/test_publication_matrix.mjs
 ```
 
 For a new direct public observation with Playwright Chromium installed, run `python research/public_origin_check.py "$(mktemp -d)/live"`. A new run must be assessed for its own time window. Do not overwrite the comparison records.
+
+## Replay follow-up
+
+Run 50033948991 passed the live site job. The separate model job on Intel Xeon 6975P-C differed by one stored decimal unit at zero-based indices 304 and 482 of the second lock. Both hashes of the original files still matched. AVX2 limits alone did not guarantee identical arithmetic.
+
+Tracing the 16-to-1 final linear layer showed a CPU library matrix product. On the reference AMD EPYC 9V74 runner the result also depended on buffer alignment. The projection now specifies float32 multiplication and addition order explicitly for single-sequence inference. No weights, model inputs, forecast files, precision or comparison thresholds changed. To identify the reduction order, use aligned torch tensors of shapes (1,16), (1,16), (1,) with ones for the weights and zero bias. For each pair of positions set the inputs there to +1e10 and −1e10, a third position to 1 and all others to zero. Pairs that preserve 1 for every other position can be reduced first. Collapse each such pair and repeat. No stored forecast is used to derive this order.
+
+Local cross-checks matched all 552 original pre-scaling projections and 1,024 synthetic aligned reference projections bit for bit. The synthetic digest in test_locked.py uses the specified random seed, a single thread and fixed aligned torch.empty buffers. Copy each row into those buffers and compute torch.nn.functional.linear on one row at a time. Check SHA-256 over little-endian float32 outputs. The same vectors exposed buffer-dependent differences when directly wrapping independently allocated NumPy slices. Independent processor coverage remains important.

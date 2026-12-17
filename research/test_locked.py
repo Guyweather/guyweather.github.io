@@ -36,3 +36,17 @@ class LockedTests(unittest.TestCase):
              self.assertRaisesRegex(ValueError, "not byte exact"):
             audit.audit(None)
         self.assertIn("Replay divergence", str(logged.call_args_list))
+
+    def test_projection_on_synthetic_vectors(self):
+        """Golden digest from aligned, single-thread EPYC PyTorch linear calls."""
+        import hashlib
+        import numpy as np
+        from phase1_inference import fixed_projection
+
+        rows = np.random.default_rng(20261217).standard_normal((1024, 33)).astype("<f4")
+        outputs = np.array([fixed_projection(r[:16], r[16:32], r[-1])
+                            for r in rows], dtype="<f4")
+        self.assertEqual(hashlib.sha256(outputs.tobytes()).hexdigest(),
+                         "8b82337dd2c37446d08557698248f27b20a83a72270a8d82734b8b23bfc09dba")
+        with self.assertRaises(ValueError):
+            fixed_projection(rows[0,:15], rows[0,16:32], 0)
