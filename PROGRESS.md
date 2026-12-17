@@ -106,13 +106,13 @@ Weights sum to 100; count only fully accepted items, not partial implementation.
 | Historical paired data audit | 10 | Accepted: 47694170169 and 47738254611 |
 | All 24 saved model exports | 10 | Accepted: 48004067864 and 48097762643; fallback flagged |
 | Independent skill and issuance validation | 15 | Partial: audit 48016415116; issuance blocked |
-| ET0 complete acquisition and independent validation | 10 | Partial: 47968354005 failed |
+| ET0 complete acquisition and independent validation | 10 | Accepted Dec 17 · [independent historical technical comparison](https://github.com/Guyweather/guyweather.github.io/blob/99301513bb408508e69b9288ae0ece636cf07854/research/weekly_review.md) |
 | Crop scheduler and physical/field validation | 15 | Partial: 48029557675 regression only |
 | Three-mode UI, input and schedule end-to-end | 15 | Accepted Dec 17 · [controlled browser workflow](https://github.com/Guyweather/guyweather.github.io/blob/23f05a64f305730157c9d47c76fcf88c8cc03acd/research/controlled_review.md) |
 | Six-hour refresh and monthly retraining | 10 | Pending operational verification |
 | Promotion gates and publication smoke | 5 | Accepted Dec 17 · [controlled staging only](https://github.com/Guyweather/guyweather.github.io/actions/runs/50040194058/job/154260215068) |
 
-**Accepted weight on December 17 — 50/100.** Integration maintains this checklist. Scientific owners retain their approval decisions. Earlier scores below reflect past checkpoints. No fixture publication.
+**Accepted weight on December 17 — 60/100.** Integration maintains this checklist. Scientific owners retain their approval decisions. Earlier scores below reflect past checkpoints. No fixture publication.
 
 ### December 8 — staged controller and all-model audit
 - Read all four owner ledgers; corrected crop path to research/CROP_WATER_PROGRESS.md and ET0 path to research/ETO_PROGRESS.md. All-model audit 48126334261 job 147690218934 completed successfully including pinned dependencies, audit and artifact upload; metrics and issuance not yet verified. LSTM export 48097762643 completes 24-model export gate; 1932 raw fallback rows per variable explicitly flagged. Strict accepted weight 20/100, not development effort.
@@ -190,3 +190,15 @@ The manual Integration & QA task ran inline. Astra is recording the separate QA 
 **ET₀ HOLD.** Six retained issues passed independent receipt and arithmetic checks, including 108 matched rows and maximum ET₀ difference below 0.0000005 mm/day. Those rows cover 18 unique site-days on December 18–20. Outcomes are pending. A 30-hour cycle gap, historical issuance uncertainty and lack of field calibration remain. Issue #6 stays open.
 
 The fixed checklist now totals **50/100**. This is technical acceptance of a controlled local workflow with synthetic fields, not scientific approval, operational readiness or release authorization. The public site continues to withhold irrigation advice and AI corrections.
+
+## December 17 · Independent ET₀ technical acceptance
+
+The independent QA reviewer verified the eight weekly audit files against [candidate 9930151](https://github.com/Guyweather/guyweather.github.io/commit/99301513bb408508e69b9288ae0ece636cf07854), including the compressed responses. The manual Integration & QA review runs inline. Astra is recording the separate reviewer's decision.
+
+**ACCEPT 10/10 for ET₀ acquisition and independent technical validation.** Twenty focused tests passed. The original [December 6 requirements](https://github.com/Guyweather/guyweather.github.io/blob/61f97485023aa143c68e0f4be29eba291ebe315e/PROGRESS.md#L22-L30) cover elevation, radiation, complete local days and chronological reference comparison. The [fixed checklist](https://github.com/Guyweather/guyweather.github.io/blob/61f97485023aa143c68e0f4be29eba291ebe315e/PROGRESS.md#L100-L113) separately assigns points for AI issuance and skill, crop field validation and scheduled operation. No weights changed.
+
+The earlier hold on the six pre-target captures was justified. A new [independent comparison](https://github.com/Guyweather/guyweather.github.io/blob/99301513bb408508e69b9288ae0ece636cf07854/research/weekly_review.md) identifies one archived GFS run per site-day, 26 issues in total. It covers every local day from June 2 through November 24 at all six sites. Reconstructing both ET₀ series from hourly data reproduced the 1,056 pairs within 0.000000005 mm/day. Raw GFS ET₀ exceeded ERA5 by 1.085 mm/day on average. Lethem had the largest mean absolute difference at 1.996 mm/day.
+
+**Scientific and release decisions remain open.** All historical records were retrieved after their targets. This result does not demonstrate timely operational availability, seven independently verified lead times per day or issuance in the earlier AI training set. ERA5 is a reanalysis. The specialist's scientific hold and [issue #6](https://github.com/Guyweather/guyweather.github.io/issues/6) remain for further review. The 18 pre-target site-days still need reference outcomes. No calibrated irrigation advice, AI release or deployment was authorized.
+
+The [candidate checks](https://github.com/Guyweather/guyweather.github.io/actions/runs/50110210217) passed. Technical acceptance totals **60/100**. The remaining items are independent AI skill and issuance (15), crop scheduling and field validation (15), and six-hour refresh with monthly retraining (10). Five consecutive issue timestamps and 48 experimental refits are recorded as engineering evidence only.
