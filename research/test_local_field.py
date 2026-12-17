@@ -108,3 +108,21 @@ class Local(unittest.TestCase):
                 self.assertAlmostEqual(row["eto_mm_day"], reference)
                 # Cassava age 15..20 days, initial Kc including transition start.
                 self.assertAlmostEqual(row["crop_et_mm"], reference * 0.30)
+
+
+class PrivateSchedule(unittest.TestCase):
+    def test_default_hides_amounts(self):
+        for mode in ("baseline", "accurate", "enhanced"):
+            payload = dict(example(mode), audit=True)
+            for row in m.run(payload)["daily"]:
+                self.assertNotIn("audit", row)
+
+    def test_full_soil(self):
+        for mode in ("accurate", "enhanced"):
+            payload = example(mode)
+            payload["field"]["current_moisture"] = payload["field"]["field_capacity"]
+            report = m.run(payload, audit=True)
+            for row in report["daily"]:
+                for item in row["audit"]:
+                    self.assertEqual(item["litres"], 0)
+                    self.assertEqual(item["reason"], "no irrigation needed")

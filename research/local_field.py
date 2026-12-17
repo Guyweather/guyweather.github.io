@@ -19,7 +19,7 @@ def archive():
     return read_snapshot(SOURCE, ISSUE, PIN)
 
 
-def run(payload, snapshot=None):
+def run(payload, snapshot=None, *, audit=False):
     snapshot = snapshot or archive()
     field = payload["field"]
     if (
@@ -85,6 +85,12 @@ def run(payload, snapshot=None):
     result = evaluate(field, crop, cycle, days)
     if len(result) != 6:
         raise ValueError("Incomplete result")
+    if audit and soil:
+        # Recompute all six days with zero effective rain. Carry a separate
+        # depletion history and preserve the original GFS record.
+        dry = evaluate(field, crop, cycle, [
+            dict(day, rain_low=0.0, runoff_low=0.0) for day in days
+        ])
     daily = []
     for start, row in zip(snapshot.dates, result, strict=True):
         if row["date"] != start.date().isoformat():
@@ -130,6 +136,27 @@ def run(payload, snapshot=None):
             )
             if not math.isclose(change, net, abs_tol=1e-8):
                 raise ValueError("Balance failed")
+        if audit:
+            efficiency = field["efficiency_fraction"]
+            def amount(balance, effective):
+                if balance is None:
+                    net = max(0.0, row["crop_et_mm"] - effective)
+                    reason = "Conditional replacement" if net else "Rain covers demand"
+                else:
+                    net = balance["net_irrigation_mm"]
+                    reason = balance["reason"]
+                    if balance["threshold_exceeded"]:
+                        reason = "Residual stress risk at daily limit"
+                gross = net / efficiency
+                litres = gross * field["area_ha"] * 10000
+                if not all(math.isfinite(x) and x >= 0 for x in (net, gross, litres)):
+                    raise ValueError("Invalid QA volume")
+                return dict(net=net, gross=gross, litres=litres, reason=reason)
+            other = dry[len(daily)-1]["diagnostic_balance"] if soil else None
+            daily[-1]["audit"] = [
+                amount(row.get("diagnostic_balance"), row["raw_rain_mm"]),
+                amount(other, 0.0),
+            ]
     return dict(
         site=field["location"],
         mode=field["mode"],
@@ -141,11 +168,12 @@ def run(payload, snapshot=None):
     )
 
 
-def panel(snapshot, live):
+def panel(snapshot, live, audit=False):
     if snapshot is None:
         return "<p>Field weather unavailable. Reload later. No irrigation advice issued.</p>"
     template = (HERE / "local_panel.html").read_text()
     values = dict(
+        audit="true" if audit else "false",
         kind="REFRESHED" if live else "ARCHIVED",
         issue=snapshot.issue.strftime("%Y-%m-%d %H UTC"),
         received=snapshot.received.strftime("%Y-%m-%d %H:%M UTC"),
@@ -178,7 +206,7 @@ class Handler(BaseHTTPRequestHandler):
         page = (HERE.parent / "Guyana-Weather-Preview.html").read_text()
         self.reply(
             200,
-            (page + panel(self.server.snapshot(), self.server.live)).encode(),
+            (page + panel(self.server.snapshot(), self.server.live, self.server.audit)).encode(),
             "text/html",
         )
 
@@ -200,7 +228,7 @@ class Handler(BaseHTTPRequestHandler):
             snap = self.server.snapshot()
             if snap is None or payload.get("snapshot") != snap.digest:
                 return self.reply(409, b"{}")
-            report = run(payload, snap)
+            report = run(payload, snap, audit=self.server.audit)
             if self.server.snapshot() is not snap:
                 return self.reply(409, b"{}")
             data = json.dumps(
@@ -217,8 +245,9 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, data)
 
 
-def server(port=0, refresh=None):
+def server(port=0, refresh=None, *, audit=False):
     app = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    app.audit = audit is True  # Test harness only. No CLI or request switch.
     app.live = refresh is not None
     if app.live:
         app.snapshot = refresh.current

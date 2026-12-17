@@ -1,0 +1,26 @@
+{
+  "20261214T18Z.json": [
+    "validation_retained/20261215/20261214T18Z.json",
+    "ec2e4883dda821a3b2685566739b4c3ad67d8791e0ede731d7bc832234c7baae"
+  ],
+  "20261215T00Z.json": [
+    "validation_retained/20261215/20261215T00Z.json",
+    "584ec032e8a8b01171d392ecd2b56d9f8218176a22005481a373f5324bb74d17"
+  ],
+  "20261216T06Z.json": [
+    "validation_retained/20261216/20261216T06Z.json",
+    "09527e946b1b214ca515c68b11ed5133738a0b301f10d4a05b1353679c899f02"
+  ],
+  "20261216T12Z.json": [
+    "validation_retained/20261216/20261216T12Z.json",
+    "8c3d71affd5af2ad7c98cb69c580fd794ae88634677ded21df26146b5cc6ef01"
+  ],
+  "20261216T18Z.json": [
+    "validation_retained/20261216/20261216T18Z.json",
+    "6d08b8e49301bd53648d1c0c96b3ce8241bba097fc3fff7022f9406a851abd78"
+  ],
+  "20261217T00Z.json": [
+    "validation_retained/20261217/20261217T00Z.json",
+    "45988cbe8d1ae4a393904666c98c8f926e11fc4e4a47ab913493808c46f15ffe"
+  ]
+}

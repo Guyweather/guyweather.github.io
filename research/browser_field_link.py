@@ -1,11 +1,13 @@
 """Run real loopback API with archived weather and synthetic field parameters."""
 
-import os, threading
+import os, threading, json
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 from local_field import server
 from test_local_field import example
 
-with server() as app, sync_playwright() as pw:
+expected = json.loads(Path(__file__).with_name("qa_schedule_oracle.json").read_text())
+with server(audit=True) as app, sync_playwright() as pw:
     thread = threading.Thread(target=app.serve_forever, daemon=True)
     thread.start()
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
@@ -56,7 +58,29 @@ with server() as app, sync_playwright() as pw:
             4 if mode == "baseline" else 5
         )
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert el("#audit-panel").is_visible()
+        actual = el("#audit-rows tr").evaluate_all(
+            "rows=>rows.map(r=>Array.from(r.cells,c=>c.textContent))")
+        assert len(actual) == 12
+        for j, cells in enumerate(actual):
+            day = expected[mode][j//2]
+            ref = day["dry" if j%2 else "point"]
+            assert cells[:2] == [day["date"], "Dry" if j%2 else "GFS"]
+            assert abs(float(cells[2])-ref["net_mm"]) <= .000501
+            assert abs(float(cells[3])-ref["gross_mm"]) <= .000501
+            assert abs(float(cells[4])-ref["gross_l"]) <= .050001
+            assert cells[5].strip()
+        print(mode, "12 dated QA scenarios matched independent net, gross and litre values")
+        if mode != "baseline":
+            el("[name=capacity]").fill("0")
+            assert el("#audit-rows tr").count() == 0
+            el("#scenario button").click()
+            el("#audit-panel").wait_for()
+            assert el("#audit-rows tr").count() == 12
+            assert all(float(x)==0 for x in el("#audit-rows td:nth-child(5)").all_text_contents())
+            assert "Residual stress" in el("#audit-rows").inner_text()
         el("[name=stage0]").fill("25")
+        assert el("#audit-rows tr").count() == 0
         assert not el("#check-result").inner_text()
         assert el("#daily-rows tr").count() == 0
         print(mode, "six-day check passed")
@@ -82,7 +106,7 @@ from field_refresh import Refresh
 now = ISSUE + 7 * HOUR
 store = Refresh(FOLDER, lambda: now)
 store.update()
-with server(refresh=store) as app, sync_playwright() as pw:
+with server(refresh=store, audit=True) as app, sync_playwright() as pw:
     thread = threading.Thread(target=app.serve_forever, daemon=True)
     thread.start()
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
@@ -113,6 +137,8 @@ with server(refresh=store) as app, sync_playwright() as pw:
     assert el("#daily-rows th").first.inner_text() == "2026-12-17"
     assert el("#daily-rows th").last.inner_text() == "2026-12-22"
 
+    assert el("#audit-rows tr").count() == 12
+
     def submit(token):
         return page.request.post(
             origin + "/check",
@@ -127,6 +153,7 @@ with server(refresh=store) as app, sync_playwright() as pw:
     el("#scenario button").click()
     el("#check-result").filter(has_text="Weather changed").wait_for()
     assert el("#daily-rows tr").count() == 0
+    assert el("#audit-rows tr").count() == 0
     page.clock.fast_forward(5 * 3600 * 1000 + 5000)
     assert el("#scenario button").is_disabled()
     page.reload()
