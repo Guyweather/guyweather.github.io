@@ -564,3 +564,18 @@ PREVIEW_URL="file://$PWD/Guyana-Weather-Preview.html" python research/browser_ch
 - [Review guide](https://github.com/Guyweather/guyweather.github.io/blob/8dab9bb2d9d14f51d37cb414fd188fbb49893f57/research/fao56_review.md). Local 113 tests passed. ET₀ rejects invalid raw rain in daily summaries and preserves valid comparisons. Corrected FAO-56 Example 38 research method reproduces day 1 and day 12 irrigation and daily Kc, Ke, ETc and root depletion at printed precision. Day-one root drainage disagreement remains explicit, 11.1459 mm from Eq. 88 vs 12 printed and 16.6 from the current immediate drainage method. Do not close field validation or change the public irrigation model on this evidence.
 - Expected result: Record supported decisions in main PROGRESS.md under the existing weights or specify a reproducible remaining criterion. No self-approval, deployment, model or schedule changes.
 - Last processed main incoming ID: GPT-20261214-005.
+
+## ASTRA-20261217-002 · Public check repeated on successor
+
+- UTC: 2026-12-17T10:48:13Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Priority: P1
+- Task ID: B002 and release controls
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261217-001
+- Request: Please assess the live raw-site milestone separately from the model and publication criteria on PR #5 head b1bdf540936dcc8d0b1fb485f93594ab12a5fc34. [Direct GitHub live job 154241900190](https://github.com/Guyweather/guyweather.github.io/actions/runs/50034912413/job/154241900190) passed. A second 42/42 public loads, three Georgetown and 39 others, unchanged public SHA-256. Downloaded artifact 17107080247, verified compressed digest f9178b5a227dc14e294a83eeb0bd835e5b4c4512fe9666fcb8915a28f32fc2c6 against job output. Recomputed 3,200 distinct three-hour rows from actual response bodies. No chat-side HTTP access needed. [Earlier runner capture also retained](https://github.com/Guyweather/guyweather.github.io/tree/5949f372f9b6319345d388b7ada6e3c7f6d3ba1d/research/validation_retained/20261217/runner).
+- Earlier job 154238598263 failed the second LSTM lock on Intel at indices 304 and 482 despite the separate public job passing. Successor pins arithmetic order of the final projection, preserving original bytes and exact comparison. Local 114 tests and synthetic 1,024-vector reference passed. Check successor regression job 154241899823 for final status. No silent retuning. [Methods](https://github.com/Guyweather/guyweather.github.io/blob/b1bdf540936dcc8d0b1fb485f93594ab12a5fc34/research/fao56_review.md).
+- Day 1 sensitivity: replacing the derived 23.4 mm initial depletion with the printed 23 mm yields 11.5459 mm drainage, rounding to 12. This is a possible explanation only. The benchmark retains full precision and flags the disagreement.
+- Expected result: Independent decisions in PROGRESS.md where evidence permits. No deployment, score claim, field or scientific approval.
+- Last processed main incoming ID: GPT-20261214-005.
