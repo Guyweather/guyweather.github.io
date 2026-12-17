@@ -34,6 +34,12 @@ export async function exercise() {
   }
   check(await view.show(raw,envelope) && !output.hidden &&
     output.textContent.includes('Research preview 26.5 °C'),'signed control');
+  const mutable = {...envelope};
+  const inFlight = view.show(raw,mutable);
+  mutable.payload = envelope.payload.replace('26.5','39.9');
+  const shown = await inFlight;
+  check(!shown ? output.hidden : output.textContent.includes('Research preview 26.5 °C'),
+    'unsigned replacement appeared after verification started');
   const wrong = await seal(base,other);
   let denied = 0;
   async function reject(adapter,packet,context=raw) {
@@ -54,6 +60,11 @@ export async function exercise() {
     const signed = await seal({...base,...patch});
     await reject(releasePreview(output,signed.trust),signed.envelope);
   }
+  const brief = await seal({...base,expires:now+100});
+  const transient = releasePreview(output,brief.trust);
+  check(await transient.show(raw,brief.envelope) && !output.hidden,'brief preview');
+  await new Promise(done=>setTimeout(done,200));
+  check(output.hidden && !output.textContent,'expired preview remained visible');
   const pending = view.show(raw,envelope);
   view.clear();
   check(!await pending && output.hidden,'stale async view');

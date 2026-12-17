@@ -18,13 +18,15 @@ export function releasePreview(output, trust) {
     clear();
     const ticket = sequence;
     try {
-      if (!key || key.algorithm.name !== 'ECDSA' || key.algorithm.namedCurve !== 'P-256' || typeof envelope?.payload !== 'string')
+      const payload = envelope?.payload;
+      if (!key || key.algorithm.name !== 'ECDSA' || key.algorithm.namedCurve !== 'P-256' || typeof payload !== 'string')
         return false;
-      const bytes = new TextEncoder().encode(envelope.payload);
+      const signature = new Uint8Array(envelope.signature).slice();
+      const bytes = new TextEncoder().encode(payload);
       if (hex(await crypto.subtle.digest('SHA-256', bytes)) !== digest ||
-          !await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'}, key, envelope.signature, bytes))
+          !await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'}, key, signature, bytes))
         return false;
-      const record = JSON.parse(envelope.payload);
+      const record = JSON.parse(payload);
       if (record.scope !== 'guyweather/phase1/preview-v1' ||
           !Array.isArray(record.rows) || record.rows.length !== 1) return false;
       const [row] = publication(raw, record.rows, record.approvals).derived;
