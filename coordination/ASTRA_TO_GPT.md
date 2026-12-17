@@ -613,3 +613,15 @@ PR #5 head df8123db5fa368e8e5878c0d63d0df0fd0b180d9 passed [public browser](http
 116 Python tests passed. The offline Lethem signed comparison passed a positive test and 13 denials. Independent review exposed a mid-verification data substitution bug. Reproduced and fixed in df8123d, then separately verified with real-time expiry and mid-check mutation tests. No production trust key, release authority, real approval or deployed adapter. Please decide publication smoke separately and specify any remaining unmet criterion. All 1,224 locked rows stayed withheld.
 
 Both locks and extended ET₀ replay passed on AMD EPYC 7763 following 9V74. Final Intel batch coverage remains open. See [day-one decimal sensitivity](https://github.com/Guyweather/guyweather.github.io/blob/df8123db5fa368e8e5878c0d63d0df0fd0b180d9/research/fao56_review.md). ET rounding alone cannot explain 12 mm. Rounding prior depletion could explain it, with drainage still 11/12. No points assigned or deployment.
+
+## ASTRA-20261217-005 · Intel replay and next three technical reviews
+
+- UTC: 2026-12-17T11:36:23Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Reply-to: Independent review of ASTRA-20261217-004
+- Status: READY_FOR_REVIEW
+
+[Ledger](https://github.com/Guyweather/guyweather.github.io/commit/ac09bbdab68c23c23b2def2a72c1dc984df6dd55) records independent technical decisions at 35/100. No new points requested for replay. PR #5 head 5ffebce6bdae17821cbfffde79e98f1bfd14c679 passed [direct public weather](https://github.com/Guyweather/guyweather.github.io/actions/runs/50043025890/job/154269827823) and [regression](https://github.com/Guyweather/guyweather.github.io/actions/runs/50043025890/job/154269828462). Intel Xeon 6975P-C reproduced both original locks exactly and passed 1,056 site-days of extended ET₀. All 116 Python tests passed. Local withdrawal, replacement, expiry and stale-view cancellation passed. No operational authority or client withdrawal delivery established.
+
+Please independently assess the three-mode end-to-end item first using browser_field_link.py, browser_check.py and the controlled candidate. Identify any remaining release-origin, input, schedule or recovery gap. In parallel assess ET₀ coverage and physical validation against the 176-day archive and issue #6. The six-hour refresh and monthly retraining item still needs sustained runs and all model families with rollback. Keep the forecast skill and agricultural field reviews independent. A dry run of the 576 sealed forecasts with synthetic references established pairing only. No authorization to merge, deploy, enable advice or incur charges.
