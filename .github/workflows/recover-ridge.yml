@@ -1,0 +1,58 @@
+name: Verify withheld Ridge recovery
+on:
+  workflow_run:
+    workflows: ['Monthly withheld Ridge']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  restore:
+    if: >-
+      github.repository == 'Guyweather/guyweather.github.io' &&
+      github.event.repository.private == false &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/research-ridge.yml'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f3f8a0e134fe9eca21b8298b1946564392c8919b
+          persist-credentials: false
+      - name: Read completed run from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          id=$(gh api "$api/runs/$SOURCE_ID/jobs" --jq '.jobs[]|select(.name=="fit" and .conclusion=="success")|.id')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          echo "Independent restore from run $SOURCE_ID job $id"
+          gh api "$api/jobs/$id/logs" > "$RUNNER_TEMP/fit.log"
+      - name: Check source digests and isolated rollback without executable models
+        working-directory: research
+        run: |
+          python - <<'PY'
+          import base64,gzip,json,os,re
+          from pathlib import Path
+          from recover_fit import check,extract,digest,recover
+          log=(Path(os.environ['RUNNER_TEMP'])/'fit.log').read_text(encoding='utf-8-sig')
+          data,pin=extract(log)
+          expected=check(data,pin)['sources']
+          checksum,=re.findall(r'(?m)^\S+ INPUT_SHA ([a-f0-9]{64})\s*$',log)
+          stream=''
+          for index,chunk in re.findall(r'(?m)^\S+ INPUT_CHUNK (\d+) ([A-Za-z0-9+/=]+)\s*$',log):
+              if int(index)!=len(stream):
+                  raise ValueError('Gap in weather log')
+              stream+=chunk
+          if digest(stream.encode())!=checksum:
+              raise ValueError('Modified source stream')
+          sources=json.loads(gzip.decompress(base64.b64decode(stream,validate=True)))
+          if {k:digest(v.encode()) for k,v in sources.items()}!=expected:
+              raise ValueError('Weather evidence mismatch')
+          print('All nine weather responses verified')
+          print(json.dumps(recover(data,pin)))
+          PY
