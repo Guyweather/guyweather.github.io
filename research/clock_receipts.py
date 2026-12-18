@@ -46,11 +46,25 @@ def unpack(log):
     return files
 
 
-def audit(log, archive, expected):
-    files = unpack(log)
+# Derived from artifact 15943989706. Only the unchanged wind MLP is
+# retained. refresh_shadow.evaluate also checks the inner model digest.
+WIND_ARCHIVE = "4fb526cc3a5e653c9e222a0616cbae5d90136300f73e36d17716057b180c2d37"
+
+
+def check_archive(archive, expected):
+    allowed = {PIN}
+    if tuple(expected) == ("cycle",):
+        allowed.add(WIND_ARCHIVE)
     with Path(archive).open("rb") as f:
-        if hashlib.file_digest(f,"sha256").hexdigest() != PIN:
+        if hashlib.file_digest(f,"sha256").hexdigest() not in allowed:
             raise ValueError("Incorrect training archive")
+
+
+
+def audit(log, archive, expected):
+    expected = tuple(expected)
+    check_archive(archive, expected)
+    files = unpack(log)
     results = {}
     for kind in expected:
         done, = [k for k in files if re.fullmatch(kind+r'-\d{8}T\d{2}Z\.json',k)]
