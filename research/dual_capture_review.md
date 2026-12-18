@@ -1,0 +1,5 @@
+# Two scheduled weather captures through the dual diagnostic
+
+Copy check_dual_captures.py alongside the research tests at 51eb5e38a9c2727ee21a822b89e09143e53e333c. Run python research/check_dual_captures.py with assertions enabled. This local software regression compares both equations on six forecast dates per site (December 19–24, 2026), the same dates in both issues. It uses 36 unique site-days and 72 paired computations. Eight forecast totals were positive. All 72 kept the same ET₀ and raw GFS rain and met the daily infiltration and conservation checks.
+
+The plot, rooting depth, hydraulic capacity and coefficient inputs are synthetic fixtures. The full-wetting scenario uses the raw forecast total as both rain bounds, zero runoff and a test-only significant rain cut at 5 mm. No threshold was calibrated. The output must not be used for farm advice. These checks add no observed field outcomes.
