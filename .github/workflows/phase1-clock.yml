@@ -1,0 +1,90 @@
+name: Phase 1 research clock
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/phase1-clock.yml']
+  schedule:
+    - cron: '13 0,6,12,18 * * *'
+    - cron: '43 1 1 * *'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    concurrency: phase1-clock-${{ github.event.schedule || 'startup' }}
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      CLOCK_EVENT: ${{ github.event_name }}
+      CLOCK_CRON: ${{ github.event.schedule }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 657591a5def6f912e30f162a6bcd4ac62948b9f5
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify fixed research inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = 657591a5def6f912e30f162a6bcd4ac62948b9f5
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15943989706/zip" > "$RUNNER_TEMP/training.zip"
+          echo "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723  $RUNNER_TEMP/training.zip" | sha256sum -c -
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0
+      - name: Withheld research only
+        working-directory: research
+        run: |
+          python - <<'PY'
+          import base64, gzip, hashlib, json, os, tempfile, time
+          from pathlib import Path
+          from research_clock import run_once, now, target
+          event = os.environ["CLOCK_EVENT"]
+          cron = os.environ["CLOCK_CRON"]
+          tasks = {("push", ""): ["cycle","monthly"],
+                   ("schedule","13 0,6,12,18 * * *"): ["cycle"],
+                   ("schedule","43 1 1 * *"): ["monthly"]}[event, cron]
+          print("Research only", event, cron, os.environ["GITHUB_RUN_ID"], flush=True)
+          archive = Path(os.environ["RUNNER_TEMP"])/"training.zip"
+          with tempfile.TemporaryDirectory() as work:
+              root = Path(work)
+              original = target(now())
+              for task in tasks:
+                  for attempt in range(3):
+                      if task == "cycle" and target(now()) != original:
+                          raise RuntimeError("Slot expired")
+                      try:
+                          status = run_once(root, archive, task)
+                          break
+                      except Exception as exc:
+                          print("Attempt failed", task, attempt+1, type(exc).__name__, flush=True)
+                          if task != "cycle" or attempt == 2:
+                              raise
+                          time.sleep(60)
+                  done, = root.glob(task+"-????????T??Z.json")
+                  row = json.loads(done.read_bytes())
+                  if row["publication_allowed"] is not False or row["status"] != status:
+                      raise RuntimeError("Unexpected release state")
+                  if task == "cycle":
+                      if status != "withheld" or row["site_days"] != 36:
+                          raise RuntimeError("Incomplete cycle")
+                  elif row["fits"] != 48 or row["active_changed"] or row["eligible"]:
+                      raise RuntimeError("Monthly rehearsal changed release state")
+                  print(json.dumps({k:v for k,v in row.items() if k != "report"}), flush=True)
+                  # Retain only public weather evidence and research metadata in run logs.
+                  for path in sorted(root.glob("*.json")):
+                      if task == "monthly" and not path.name.startswith("monthly-"):
+                          continue
+                      data = path.read_bytes()
+                      encoded = base64.b64encode(gzip.compress(data,mtime=0)).decode()
+                      print("CLOCK_FILE", path.name, hashlib.sha256(data).hexdigest(), len(encoded))
+                      for i in range(0,len(encoded),768):
+                          print("CLOCK_PART",path.name,i,encoded[i:i+768])
+          PY
