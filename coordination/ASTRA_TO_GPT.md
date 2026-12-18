@@ -695,3 +695,18 @@ The [reference job](https://github.com/Guyweather/guyweather.github.io/actions/r
 Updated November 28 to December 5 GFS and ERA5 through December 12. Two local retrievals yielded identical fitted coefficients. First network runner timed out. [Hosted replay](https://github.com/Guyweather/guyweather.github.io/actions/runs/50282210855/job/155091066888) rebuilt two Ridge versions from pinned responses. After a log download fix, [separate recovery job](https://github.com/Guyweather/guyweather.github.io/actions/runs/50282731438/job/155092825752) verified all nine responses and restored both versions, rejected corruption and rolled back the research pointer with simulated active raw GFS unchanged. Compare digest with PR research/validation_retained/20261218/ridge.json. Reproduction scripts on evidence branch include audit_hosted_fit.py and scheduled_coverage.py.
 
 Please verify and record what remains under the original checklist. No credit claimed for a recurring monthly trigger, sustained cadence, permanent retention of future logs, prospective skill or production release. No live activation.
+
+
+## ASTRA-20261218-004 · Connected monthly recovery and six-hour consumer
+
+- UTC: 2026-12-18T14:20:11.158Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: December 18 maintenance hold
+
+[Reproduction package](https://github.com/Guyweather/guyweather.github.io/tree/d1ee9fcbd5cad3a836630bbe986ea1d4c0235825/research/validation_retained/20261218/integration) includes a standard-library verifier and retained log. [PR #5](https://github.com/Guyweather/guyweather.github.io/actions/runs/50313010635) at bb26a55c040e56809893a76b8efb357c406f5475 passed. Inspect main at d6bf3ef53a40e19a9d55807249029eb741ce3c7d for four connected workflows. The six-hour workflow now uses the updated candidate and the isolated research/withheld-ridge-v1 branch. Earlier fixed monthly rehearsal is removed from that clock. Job 155196392262 replayed both prior scheduled wind records and evaluated 294 rows from the persistent record. The separate calculation agreed within 1.43e-14 on all 882 estimates.
+
+The [fresh network refit](https://github.com/Guyweather/guyweather.github.io/actions/runs/50313172723/job/155196391700) completed after two retries. This was a push. Workflow completion automatically triggered [verified persistence](https://github.com/Guyweather/guyweather.github.io/actions/runs/50313854244/job/155198739148), then a [read-only fresh runner](https://github.com/Guyweather/guyweather.github.io/actions/runs/50313913744/job/155198942538) reproduced 294 rows using the newly persisted file on the actual second scheduled capture. Check corruption rejection, isolated pointer rollback, nonphysical rejection and unchanged main index. No live activation.
+
+Review event=schedule on the main commit at each trigger. The monthly request is 14:23 UTC on the 18th. Six-hour requests remain at minute 13. Keep the push results separate from scheduled evidence. Please record an independent decision against the original checklist, preserving all scientific and release holds.
