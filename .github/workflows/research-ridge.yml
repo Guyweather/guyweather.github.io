@@ -27,10 +27,48 @@ jobs:
         run: |
           python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
           python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0
-      - name: Verify prior coefficients and fetch the current research window
+      - name: Verify prior coefficients and fit the matching research window
         run: |
           python research/replay_rolling.py
-          python research/rolling_fit.py "$RUNNER_TEMP/inputs"
+          PYTHONPATH=research python - <<'PY'
+          import base64, gzip, json, os, time
+          from pathlib import Path
+          from datetime import datetime
+          from urllib.error import HTTPError
+          from rolling_fit import UTC,period,build,encode,sha,collect,fetch
+          import rolling_fit
+          folder = Path(os.environ['RUNNER_TEMP'])/'inputs'
+          issues = period(datetime.now(UTC))
+          def retry(fn,*args):
+              for n in range(3):
+                  try:
+                      return fn(*args)
+                  except OSError as exc:
+                      if isinstance(exc,HTTPError) and exc.code<500 and exc.code!=429:
+                          raise
+                      if n==2:
+                          raise
+                      print('Network retry',n+1,type(exc).__name__,flush=True)
+                      time.sleep(10*(n+1))
+          if os.environ['GITHUB_EVENT_NAME']=='push' and str(issues[0].date())=='2026-11-28':
+              print('DECEMBER ARCHIVE REPLAY ONLY, no live retrieval')
+              root=Path('research/validation_retained/20261218')
+              files=json.loads(gzip.decompress(base64.b64decode((root/'inputs.gz.b64').read_bytes(),validate=True)))
+              folder.mkdir()
+              for name,data in files.items():
+                  if Path(name).name!=name or not name.endswith('.json'):
+                      raise ValueError('Unexpected input path')
+                  (folder/name).write_bytes(data.encode())
+          else:
+              # Retry a failed transfer only. Validation errors stop immediately.
+              rolling_fit.fetch=lambda *args:retry(fetch,*args)
+              open_url=rolling_fit.urlopen
+              rolling_fit.urlopen=lambda u,timeout:retry(open_url,u,None,timeout)
+              collect(folder,issues)
+          payload=encode(build(folder,issues))
+          print('RESEARCH_DIGEST',sha(payload))
+          print('RESEARCH_BUNDLE',payload.decode())
+          PY
           python - <<'PY'
           import os, gzip, base64, json, hashlib
           from pathlib import Path
