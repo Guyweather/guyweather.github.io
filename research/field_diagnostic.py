@@ -23,13 +23,15 @@ def supported_density(field):
     return low*(1-1e-12) <= density <= high*(1+1e-12)
 
 
-def evaluate(field, crop, cycle, scenarios):
+def evaluate(field, crop, cycle, scenarios, *, dual=None):
     location = field['location']
     mode = field['mode']
     if location not in LOCATIONS or mode not in ('baseline', 'accurate', 'enhanced'):
         raise ValueError('Unsupported field')
     if cycle['location'] != location or field['crop_id'] != crop['crop_id']:
         raise ValueError('Site or crop mismatch')
+    if dual is not None and mode=='baseline':
+        raise ValueError('Dual diagnostics require measured soil inputs')
     issue = cycle['issue']
     if issue.utcoffset() != timedelta(0) or not cycle['source'].strip():
         raise ValueError('UTC issue and provenance required')
@@ -72,7 +74,15 @@ def evaluate(field, crop, cycle, scenarios):
                            p=crop['p'], added_layer_depletion_fraction=s.get('layer_depletion'),
                            **{k:s[k] for k in ('rain_low','rain_high','max_gross_mm',
                                               'runoff_low','capillary','infiltration_limit_mm')}))
+        if dual is not None:
+            inputs[-1].update({k:s.get(k) for k in ('kcb','kcmax','exposed_fraction',
+                                                     'irrigation_wetted_fraction','significant_rain')})
     if inputs:
-        for row, balance in zip(output, dated_threshold_schedule(inputs,initial,eff,area), strict=True):
+        for row, balance in zip(output, dated_threshold_schedule(inputs,initial,eff,area,dual=dual), strict=True):
+            if dual is not None:
+                row['single_kc_reference']=row['kc']
+                row['single_demand_mm']=row['crop_et_mm']
+                row['kc']=balance['kc']
+                row['crop_et_mm']=balance['actual_etc']
             row['diagnostic_balance'] = balance
     return output

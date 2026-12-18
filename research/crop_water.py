@@ -107,13 +107,17 @@ def _threshold_fixture_tests():
     assert threshold_irrigation_day(5,1,20,48,100,.5,.5,20,0,0)["gross_irrigation_mm"] == 0
 
 
-def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
+def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha, *, dual=None):
     """Diagnostic daily schedule with explicit root-layer moisture; explicit conservative rain per day.
     Input dates are local ISO dates; no field advice or inferred soil inputs.
     """
     from datetime import date, timedelta
     if not days or not math.isfinite(area_ha) or area_ha <= 0:
         raise ValueError("Nonempty weather and positive area required")
+    engine = None
+    if dual is not None:
+        from dual_schedule import EarlyWetting
+        engine = EarlyWetting(dual)
     previous = None
     depletion = initial_depletion
     output = []
@@ -141,8 +145,15 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
         # infiltration budget remains outside the root zone.
         after_runoff = low - row["runoff_low"]
         admitted = min(after_runoff, limit)
-        result = threshold_irrigation_day(row["eto"], row["kc"], admitted,
-            depletion, taw, row["p"], efficiency, capacity, 0, row["capillary"])
+        if engine is not None:
+            result = engine.advance(row, depletion, admitted, capacity, efficiency)
+            reason = result["reason"]
+        else:
+            result = threshold_irrigation_day(row["eto"], row["kc"], admitted,
+                depletion, taw, row["p"], efficiency, capacity, 0, row["capillary"])
+            reason = ("threshold risk" if result["gross_irrigation_mm"] else
+                      "capacity unavailable" if result["threshold_without_irrigation"] else
+                      "no irrigation needed")
         result.update(rain_infiltrated_mm=admitted,
                       surface_excess_mm=after_runoff-admitted)
         gross = result["gross_irrigation_mm"]
@@ -152,7 +163,7 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
             start_depletion_mm=depletion, taw_mm=taw, gross_litres_per_ha=litres(gross,1),
             net_litres_per_ha=litres(net,1), gross_total_litres=litres(gross,area_ha),
             net_total_litres=litres(net,area_ha),
-            reason="threshold risk" if gross else ("capacity unavailable" if result["threshold_without_irrigation"] else "no irrigation needed"),
+            reason=reason,
             actionable=False))
         depletion = result["depletion"]
         previous = day
