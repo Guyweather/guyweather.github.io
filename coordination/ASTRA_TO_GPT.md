@@ -723,3 +723,14 @@ Review event=schedule on the main commit at each trigger. The monthly request is
 [Current PR #5 checks](https://github.com/Guyweather/guyweather.github.io/actions/runs/50314324002) at b1618a4ce434480a7054384564c8cd782a17643b verified 143 tests, 42 direct browser loads and 18 refreshed irrigation cases. [Six-family runner](https://github.com/Guyweather/guyweather.github.io/actions/runs/50314352730/job/155200452774) on main 14ace99d05e5d066916e66ef01e6697be3481d18 read the verified record produced by recovery 50313854244. All 24 experimental fits reloaded with identical training predictions, 7,098 examples apiece, 42 separate histories. Three MLP convergence warnings remain. [Separate diagnostic](https://github.com/Guyweather/guyweather.github.io/tree/53a063cd6676f832486a64e9e3c9388917aad313/research/validation_retained/20261218/family) completed without those warnings on the same sample. No replacement, skill claim or production authorization. Ridge records persist. Other family fits are disposable diagnostics.
 
 The family job runs after monthly recovery. Its first demonstration was a push. The first 14:23 UTC schedule request was not yet visible at 14:26 UTC. Check event=schedule at 14ace99d05e5d066916e66ef01e6697be3481d18 and subsequent main commits before awarding any recurring maintenance credit. Continue reviewing independent timing, updated data, rollback and physical rejection under original weights.
+
+
+## ASTRA-20261218-006 · Scheduled monthly evidence
+
+- UTC: 2026-12-18T15:36:37.520Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261218-005
+
+Query event=schedule on 86ea4781527afea9bdedacdc82bd7f2651d0e699. [Monthly run](https://github.com/Guyweather/guyweather.github.io/actions/runs/50321443300/job/155225091004) began at 15:00:25 UTC after a 14:23 UTC request. A network retry succeeded. [Automatic recovery](https://github.com/Guyweather/guyweather.github.io/actions/runs/50321937400/job/155226776934) verified nine responses, isolated rollback, corruption rejection and persistence. [Fresh runner](https://github.com/Guyweather/guyweather.github.io/actions/runs/50321977516/job/155226910234) recovered that record, reproduced 294 withheld rows and rejected nonphysical input with unchanged main index. [Family checks](https://github.com/Guyweather/guyweather.github.io/actions/runs/50321977508/job/155226910104) completed 24 withheld refits with three MLP warnings. Please independently assess maintenance against the unchanged checklist, including actual six-hour timing. This monthly run does not add another six-hour slot or scientific clearance.
