@@ -1,0 +1,7 @@
+{
+  "task": "cycle",
+  "scheduled_utc": "2026-12-17T12:00:00+00:00",
+  "triggered_utc": "2026-12-17T17:05:59.898563+00:00",
+  "delay_seconds": 18359.898563,
+  "publication_allowed": false
+}

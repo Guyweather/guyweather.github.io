@@ -166,16 +166,22 @@
   <main>
     <header>
       <h1>Guyana Weather with AI</h1>
-      <p>40 locations · 10 regions · 10-day outlook</p>
+      <p id="weather-coverage"></p>
       <small style="color: #c7e6e3"
         >GFS forecast · Local AI corrections are off pending validation</small
       >
     </header>
     <section>
+      <label id="pilot-control" hidden>
+        <input type="checkbox" id="pilot-only" style="width:auto">
+        Show only hinterland pilot sites
+      </label>
+      <p id="site-scope" role="status"></p>
       <label for="place">Choose your location</label
       ><select id="place"></select>
       <div class="choices" id="choices"></div>
       <button id="refresh">Refresh forecast</button>
+      <small>Raw forecasts refresh every six hours while this page is visible. At midnight in Guyana, refresh to start a new day.</small>
       <p id="status" role="status">Loading…</p>
       <div id="result" hidden>
         <label for="day">Forecast date (Guyana time)</label
@@ -200,7 +206,7 @@
       </div>
     </section>
     <section>
-      <small>REGION 9 &nbsp; / &nbsp; RESEARCH PREVIEW</small>
+      <small>GUYANA HINTERLAND &nbsp; / &nbsp; RESEARCH PREVIEW</small>
       <h2>Irrigation planner</h2>
       <p id="coverage"></p>
       <form id="farm" hidden novalidate>
@@ -220,6 +226,7 @@
         <button>Check field inputs</button>
         <p id="feedback" role="status"></p>
       </form>
+      <a id="save-field" hidden download="field.json">Save checked inputs for offline research (JSON)</a>
       <small
         >Input checks only. Reference evapotranspiration (ET₀), watering amounts
         and dates are withheld pending validation.</small
@@ -239,246 +246,46 @@
   </main>
   <script>
     const locations = [
-      {
-        name: "Mabaruma",
-        region: "Region 1 \u2014 Barima-Waini",
-        lat: 8.2,
-        lon: -59.78,
-      },
-      {
-        name: "Moruca",
-        region: "Region 1 \u2014 Barima-Waini",
-        lat: 7.65,
-        lon: -58.95,
-      },
-      {
-        name: "Port Kaituma",
-        region: "Region 1 \u2014 Barima-Waini",
-        lat: 7.73,
-        lon: -59.88,
-      },
-      {
-        name: "Adventure",
-        region: "Region 2 \u2014 Pomeroon-Supenaam",
-        lat: 7.03,
-        lon: -58.49,
-      },
-      {
-        name: "Anna Regina",
-        region: "Region 2 \u2014 Pomeroon-Supenaam",
-        lat: 7.27,
-        lon: -58.48,
-      },
-      {
-        name: "Charity",
-        region: "Region 2 \u2014 Pomeroon-Supenaam",
-        lat: 7.4,
-        lon: -58.6,
-      },
-      {
-        name: "Suddie",
-        region: "Region 2 \u2014 Pomeroon-Supenaam",
-        lat: 7.12,
-        lon: -58.48,
-      },
-      {
-        name: "Leonora",
-        region: "Region 3 \u2014 Essequibo Islands-West Demerara",
-        lat: 6.86,
-        lon: -58.31,
-      },
-      {
-        name: "Parika",
-        region: "Region 3 \u2014 Essequibo Islands-West Demerara",
-        lat: 6.87,
-        lon: -58.43,
-      },
-      {
-        name: "Vreed-en-Hoop",
-        region: "Region 3 \u2014 Essequibo Islands-West Demerara",
-        lat: 6.807,
-        lon: -58.195,
-      },
-      {
-        name: "Wales",
-        region: "Region 3 \u2014 Essequibo Islands-West Demerara",
-        lat: 6.68,
-        lon: -58.22,
-      },
-      {
-        name: "Buxton",
-        region: "Region 4 \u2014 Demerara-Mahaica",
-        lat: 6.79,
-        lon: -58.05,
-      },
-      {
-        name: "Georgetown",
-        region: "Region 4 \u2014 Demerara-Mahaica",
-        lat: 6.8013,
-        lon: -58.1551,
-      },
-      {
-        name: "Mahaica",
-        region: "Region 4 \u2014 Demerara-Mahaica",
-        lat: 6.69,
-        lon: -57.92,
-      },
-      {
-        name: "Timehri",
-        region: "Region 4 \u2014 Demerara-Mahaica",
-        lat: 6.5,
-        lon: -58.25,
-      },
-      {
-        name: "Fort Wellington",
-        region: "Region 5 \u2014 Mahaica-Berbice",
-        lat: 6.4,
-        lon: -57.6,
-      },
-      {
-        name: "Mahaicony",
-        region: "Region 5 \u2014 Mahaica-Berbice",
-        lat: 6.55,
-        lon: -57.8,
-      },
-      {
-        name: "Rosignol",
-        region: "Region 5 \u2014 Mahaica-Berbice",
-        lat: 6.27,
-        lon: -57.54,
-      },
-      {
-        name: "Black Bush Polder",
-        region: "Region 6 \u2014 East Berbice-Corentyne",
-        lat: 6.1,
-        lon: -57.24,
-      },
-      {
-        name: "Corriverton",
-        region: "Region 6 \u2014 East Berbice-Corentyne",
-        lat: 5.88,
-        lon: -57.17,
-      },
-      {
-        name: "New Amsterdam",
-        region: "Region 6 \u2014 East Berbice-Corentyne",
-        lat: 6.25,
-        lon: -57.52,
-      },
-      {
-        name: "Rose Hall",
-        region: "Region 6 \u2014 East Berbice-Corentyne",
-        lat: 6.27,
-        lon: -57.35,
-      },
-      {
-        name: "Skeldon",
-        region: "Region 6 \u2014 East Berbice-Corentyne",
-        lat: 5.88,
-        lon: -57.13,
-      },
-      {
-        name: "Bartica",
-        region: "Region 7 \u2014 Cuyuni-Mazaruni",
-        lat: 6.4,
-        lon: -58.62,
-      },
-      {
-        name: "Imbaimadai",
-        region: "Region 7 \u2014 Cuyuni-Mazaruni",
-        lat: 5.71,
-        lon: -60.29,
-      },
-      {
-        name: "Issano",
-        region: "Region 7 \u2014 Cuyuni-Mazaruni",
-        lat: 6.13,
-        lon: -59.66,
-      },
-      {
-        name: "Kamarang",
-        region: "Region 7 \u2014 Cuyuni-Mazaruni",
-        lat: 5.87,
-        lon: -60.62,
-      },
-      {
-        name: "Kato",
-        region: "Region 8 \u2014 Potaro-Siparuni",
-        lat: 4.66,
-        lon: -59.83,
-      },
-      {
-        name: "Mahdia",
-        region: "Region 8 \u2014 Potaro-Siparuni",
-        lat: 5.27,
-        lon: -59.15,
-      },
-      {
-        name: "Orinduik",
-        region: "Region 8 \u2014 Potaro-Siparuni",
-        lat: 4.72,
-        lon: -60.04,
-      },
-      {
-        name: "Paramakatoi",
-        region: "Region 8 \u2014 Potaro-Siparuni",
-        lat: 4.7,
-        lon: -59.71,
-      },
-      {
-        name: "Aishalton",
-        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
-        lat: 2.53,
-        lon: -59.32,
-      },
-      {
-        name: "Annai",
-        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
-        lat: 3.95,
-        lon: -59.13,
-      },
-      {
-        name: "Karasabai",
-        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
-        lat: 4.03,
-        lon: -59.53,
-      },
-      {
-        name: "Lethem",
-        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
-        lat: 3.38,
-        lon: -59.8,
-      },
-      {
-        name: "Rupunau",
-        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
-        lat: 2.85,
-        lon: -59.25,
-      },
-      {
-        name: "Surama",
-        region: "Region 9 \u2014 Upper Takutu-Upper Essequibo",
-        lat: 4.13,
-        lon: -59.06,
-      },
-      {
-        name: "Ituni",
-        region: "Region 10 \u2014 Upper Demerara-Berbice",
-        lat: 5.55,
-        lon: -58.25,
-      },
-      {
-        name: "Kwakwani",
-        region: "Region 10 \u2014 Upper Demerara-Berbice",
-        lat: 5.28,
-        lon: -58.05,
-      },
-      {
-        name: "Linden",
-        region: "Region 10 \u2014 Upper Demerara-Berbice",
-        lat: 6.0,
-        lon: -58.3,
-      },
+      {"name": "Mabaruma", "region": "Region 1 \u2014 Barima-Waini", "lat": 8.2, "lon": -59.78},
+      {"name": "Moruca", "region": "Region 1 \u2014 Barima-Waini", "lat": 7.65, "lon": -58.95},
+      {"name": "Port Kaituma", "region": "Region 1 \u2014 Barima-Waini", "lat": 7.73, "lon": -59.88},
+      {"name": "Adventure", "region": "Region 2 \u2014 Pomeroon-Supenaam", "lat": 7.03, "lon": -58.49},
+      {"name": "Anna Regina", "region": "Region 2 \u2014 Pomeroon-Supenaam", "lat": 7.27, "lon": -58.48},
+      {"name": "Charity", "region": "Region 2 \u2014 Pomeroon-Supenaam", "lat": 7.4, "lon": -58.6},
+      {"name": "Suddie", "region": "Region 2 \u2014 Pomeroon-Supenaam", "lat": 7.12, "lon": -58.48},
+      {"name": "Leonora", "region": "Region 3 \u2014 Essequibo Islands-West Demerara", "lat": 6.86, "lon": -58.31},
+      {"name": "Parika", "region": "Region 3 \u2014 Essequibo Islands-West Demerara", "lat": 6.87, "lon": -58.43},
+      {"name": "Vreed-en-Hoop", "region": "Region 3 \u2014 Essequibo Islands-West Demerara", "lat": 6.807, "lon": -58.195},
+      {"name": "Wales", "region": "Region 3 \u2014 Essequibo Islands-West Demerara", "lat": 6.68, "lon": -58.22},
+      {"name": "Buxton", "region": "Region 4 \u2014 Demerara-Mahaica", "lat": 6.79, "lon": -58.05},
+      {"name": "Georgetown", "region": "Region 4 \u2014 Demerara-Mahaica", "lat": 6.8013, "lon": -58.1551},
+      {"name": "Mahaica", "region": "Region 4 \u2014 Demerara-Mahaica", "lat": 6.69, "lon": -57.92},
+      {"name": "Timehri", "region": "Region 4 \u2014 Demerara-Mahaica", "lat": 6.5, "lon": -58.25},
+      {"name": "Fort Wellington", "region": "Region 5 \u2014 Mahaica-Berbice", "lat": 6.4, "lon": -57.6},
+      {"name": "Mahaicony", "region": "Region 5 \u2014 Mahaica-Berbice", "lat": 6.55, "lon": -57.8},
+      {"name": "Rosignol", "region": "Region 5 \u2014 Mahaica-Berbice", "lat": 6.27, "lon": -57.54},
+      {"name": "Black Bush Polder", "region": "Region 6 \u2014 East Berbice-Corentyne", "lat": 6.1, "lon": -57.24},
+      {"name": "Corriverton", "region": "Region 6 \u2014 East Berbice-Corentyne", "lat": 5.88, "lon": -57.17},
+      {"name": "New Amsterdam", "region": "Region 6 \u2014 East Berbice-Corentyne", "lat": 6.25, "lon": -57.52},
+      {"name": "Rose Hall", "region": "Region 6 \u2014 East Berbice-Corentyne", "lat": 6.27, "lon": -57.35},
+      {"name": "Skeldon", "region": "Region 6 \u2014 East Berbice-Corentyne", "lat": 5.88, "lon": -57.13},
+      {"name": "Bartica", "region": "Region 7 \u2014 Cuyuni-Mazaruni", "lat": 6.4, "lon": -58.62},
+      {"name": "Imbaimadai", "region": "Region 7 \u2014 Cuyuni-Mazaruni", "lat": 5.71, "lon": -60.29},
+      {"name": "Issano", "region": "Region 7 \u2014 Cuyuni-Mazaruni", "lat": 6.13, "lon": -59.66},
+      {"name": "Kamarang", "region": "Region 7 \u2014 Cuyuni-Mazaruni", "lat": 5.87, "lon": -60.62},
+      {"name": "Kato", "region": "Region 8 \u2014 Potaro-Siparuni", "lat": 4.66, "lon": -59.83},
+      {"name": "Mahdia", "region": "Region 8 \u2014 Potaro-Siparuni", "lat": 5.27, "lon": -59.15},
+      {"name": "Orinduik", "region": "Region 8 \u2014 Potaro-Siparuni", "lat": 4.72, "lon": -60.04},
+      {"name": "Paramakatoi", "region": "Region 8 \u2014 Potaro-Siparuni", "lat": 4.7, "lon": -59.71},
+      {"name": "Aishalton", "region": "Region 9 \u2014 Upper Takutu-Upper Essequibo", "lat": 2.53, "lon": -59.32},
+      {"name": "Annai", "region": "Region 9 \u2014 Upper Takutu-Upper Essequibo", "lat": 3.95, "lon": -59.13},
+      {"name": "Karasabai", "region": "Region 9 \u2014 Upper Takutu-Upper Essequibo", "lat": 4.03, "lon": -59.53},
+      {"name": "Lethem", "region": "Region 9 \u2014 Upper Takutu-Upper Essequibo", "lat": 3.38, "lon": -59.8},
+      {"name": "Rupunau", "region": "Region 9 \u2014 Upper Takutu-Upper Essequibo", "lat": 2.85, "lon": -59.25},
+      {"name": "Surama", "region": "Region 9 \u2014 Upper Takutu-Upper Essequibo", "lat": 4.13, "lon": -59.06},
+      {"name": "Ituni", "region": "Region 10 \u2014 Upper Demerara-Berbice", "lat": 5.55, "lon": -58.25},
+      {"name": "Kwakwani", "region": "Region 10 \u2014 Upper Demerara-Berbice", "lat": 5.28, "lon": -58.05},
+      {"name": "Linden", "region": "Region 10 \u2014 Upper Demerara-Berbice", "lat": 6, "lon": -58.3}
     ];
     const $ = (id) => document.getElementById(id);
     const vars = [
@@ -490,7 +297,10 @@
     let selected = 0,
       data = [],
       seq = 0;
-    for (const region of new Set(locations.map((x) => x.region))) {
+    const regions = new Set(locations.map(x => x.region));
+    $("weather-coverage").textContent =
+      locations.length + " locations · " + regions.size + " regions · 10-day outlook";
+    for (const region of regions) {
       const g = document.createElement("optgroup");
       g.label = region;
       locations.forEach((x, i) => {
@@ -542,7 +352,16 @@
           .join("") +
         "</svg>";
     }
-    let expiresAt = 0, expiryTimer;
+    let expiresAt = 0, expiryTimer, refreshAt = 0, autoTimer;
+    function refreshIfDue() {
+      if (!refreshAt || document.hidden) return;
+      clearTimeout(autoTimer);
+      if (Date.now() >= expiresAt) return expire();
+      if (Date.now() >= refreshAt) return load();
+      autoTimer = setTimeout(refreshIfDue, refreshAt - Date.now());
+    }
+    window.addEventListener("pageshow", refreshIfDue);
+    document.addEventListener("visibilitychange", refreshIfDue);
     function expire() {
       if (!expiresAt) return;
       clearTimeout(expiryTimer);
@@ -557,6 +376,8 @@
     document.addEventListener("visibilitychange", expire);
     function clearForecast() {
       clearTimeout(expiryTimer);
+      clearTimeout(autoTimer);
+      refreshAt = 0;
       expiresAt = 0;
       data = [];
       $("result").hidden = true;
@@ -668,7 +489,9 @@
             : "");
         render();
         expiresAt = Date.parse(date + "T00:00:00-04:00") + 86400000;
+        refreshAt = Date.now() + 6 * 3600000;
         expire();
+        refreshIfDue();
       } catch (e) {
         if (token === seq)
           $("status").textContent =

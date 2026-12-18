@@ -16,7 +16,26 @@ class LSTM(nn.Module):
     def forward(self,x):
         return self.head(self.rnn(x)[0][:,-1]).squeeze(-1)
 
-def predict(d, checkpoint, j):
+def batch_projection(hidden, weight, bias):
+    """Reproduce aligned float32 reference order for batches of 16-unit rows."""
+    if hidden.ndim != 2 or hidden.shape[1] != 16 or weight.shape != (16,):
+        raise ValueError("Expected a batch of 16-unit hidden states")
+    t = np.multiply(hidden, weight, dtype=np.float32)
+    partial = ((t[:, 0] + t[:, 1]) + t[:, 2]) + t[:, 3]
+    lanes = t[:, 4:8].copy()
+    lanes[:, 0] += partial
+    lanes += t[:, 8:12]
+    lanes += t[:, 12:16]
+    result = (lanes[:, 0] + lanes[:, 2]) + (lanes[:, 1] + lanes[:, 3]) + np.float32(bias)
+    # Reference kernel handles a trailing partial group as individual rows.
+    if len(hidden) % 4:
+        from phase1_inference import fixed_projection
+        for i in range(len(hidden) - len(hidden) % 4, len(hidden)):
+            result[i] = fixed_projection(hidden[i], weight, bias)
+    return result
+
+
+def predict(d, checkpoint, j, *, stable_head=False):
     n=len(FEATURES)
     mean=np.asarray(checkpoint['mean'])
     scale=np.asarray(checkpoint['scale'])
@@ -39,7 +58,12 @@ def predict(d, checkpoint, j):
             for start in range(0,len(indices),1024):
                 ids=indices[start:start+1024]
                 x=torch.tensor((windows[ids]-mean)/scale,dtype=torch.float32)
-                p=m(x).numpy()*ys+ym
+                if stable_head:
+                    hidden = m.rnn(x)[0][:, -1].numpy()
+                    projected = batch_projection(hidden, m.head.weight[0].numpy(), m.head.bias.item())
+                    p = projected * ys + ym
+                else:
+                    p=m(x).numpy()*ys+ym
                 if not np.isfinite(p).all(): raise ValueError('Nonfinite LSTM output')
                 rows=g.index.to_numpy()[ids+23]
                 result[rows]=p

@@ -107,13 +107,17 @@ def _threshold_fixture_tests():
     assert threshold_irrigation_day(5,1,20,48,100,.5,.5,20,0,0)["gross_irrigation_mm"] == 0
 
 
-def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
+def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha, *, dual=None):
     """Diagnostic daily schedule with explicit root-layer moisture; explicit conservative rain per day.
     Input dates are local ISO dates; no field advice or inferred soil inputs.
     """
     from datetime import date, timedelta
     if not days or not math.isfinite(area_ha) or area_ha <= 0:
         raise ValueError("Nonempty weather and positive area required")
+    engine = None
+    if dual is not None:
+        from dual_schedule import EarlyWetting
+        engine = EarlyWetting(dual)
     previous = None
     depletion = initial_depletion
     output = []
@@ -132,9 +136,26 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
         if not 0 <= low <= row["rain"] <= high or not math.isfinite(high):
             raise ValueError("Invalid rainfall bounds")
         # Conservative scenario; runoff must correspond to low rainfall.
-        result = threshold_irrigation_day(row["eto"], row["kc"], low,
-            depletion, taw, row["p"], efficiency, infiltration_limited_gross(row["max_gross_mm"], row["infiltration_limit_mm"], low, row["runoff_low"], efficiency) if "infiltration_limit_mm" in row else row["max_gross_mm"],
-            row["runoff_low"], row["capillary"])
+        limit = row.get("infiltration_limit_mm")
+        if type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0:
+            raise ValueError("Explicit daily infiltration limit required in mm")
+        capacity = infiltration_limited_gross(
+            row["max_gross_mm"], limit, low, row["runoff_low"], efficiency)
+        # No surface storage in this daily bucket. Rain beyond the shared
+        # infiltration budget remains outside the root zone.
+        after_runoff = low - row["runoff_low"]
+        admitted = min(after_runoff, limit)
+        if engine is not None:
+            result = engine.advance(row, depletion, admitted, capacity, efficiency)
+            reason = result["reason"]
+        else:
+            result = threshold_irrigation_day(row["eto"], row["kc"], admitted,
+                depletion, taw, row["p"], efficiency, capacity, 0, row["capillary"])
+            reason = ("threshold risk" if result["gross_irrigation_mm"] else
+                      "capacity unavailable" if result["threshold_without_irrigation"] else
+                      "no irrigation needed")
+        result.update(rain_infiltrated_mm=admitted,
+                      surface_excess_mm=after_runoff-admitted)
         gross = result["gross_irrigation_mm"]
         net = result["net_irrigation_mm"]
         output.append(dict(result, date=day.isoformat(), source=row["source"],
@@ -142,7 +163,7 @@ def dated_threshold_schedule(days, initial_depletion, efficiency, area_ha):
             start_depletion_mm=depletion, taw_mm=taw, gross_litres_per_ha=litres(gross,1),
             net_litres_per_ha=litres(net,1), gross_total_litres=litres(gross,area_ha),
             net_total_litres=litres(net,area_ha),
-            reason="threshold risk" if gross else ("capacity unavailable" if result["threshold_without_irrigation"] else "no irrigation needed"),
+            reason=reason,
             actionable=False))
         depletion = result["depletion"]
         previous = day
@@ -178,3 +199,29 @@ def continuous_paddy_balance(days, initial, bund, target, efficiency, gross_capa
         storage=available-et-loss-overflow
         results.append(dict(start=start,end=storage,rain=rain,net=net,gross=net/efficiency,et=et,seepage=loss,overflow=overflow,unmet_et=etc-et,advice_allowed=False))
     return results
+
+
+def dual_root_zone_day(*, eto, kcb, ke, taw, p, depletion, rain_net, irrigation_net):
+    """FAO-56 early wetting with root drainage after ET (Ex. 38).
+
+    Research only. Rain and irrigation are infiltrating depths after losses.
+    The caller supplies Ke from the evaporation-layer balance. No capillary
+    input or ponding. Stress scales basal transpiration, not soil evaporation.
+    """
+    inputs = (eto, kcb, ke, taw, p, depletion, rain_net, irrigation_net)
+    if any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in inputs):
+        raise ValueError("Invalid dual coefficient input")
+    if taw <= 0 or depletion > taw or not 0 < p < 1:
+        raise ValueError("Invalid root storage or depletion threshold")
+    incoming = rain_net + irrigation_net
+    start = max(0., depletion - incoming)
+    ks = min(1., (taw - start) / (taw * (1 - p)))
+    kc = ks * kcb + ke
+    etc = eto * kc
+    if not all(math.isfinite(x) for x in (incoming, kc, etc)):
+        raise ValueError("Water balance overflow")
+    deficit = depletion - incoming + etc
+    if deficit > taw + 1e-10:
+        raise ValueError("ET exceeds available water, check evaporation layer")
+    return dict(start=start, ks=ks, kc=kc, etc=etc, dp=max(0., -deficit),
+                end=min(taw, max(0., deficit)), actionable=False, publication_allowed=False)
