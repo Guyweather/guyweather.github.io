@@ -1,0 +1,58 @@
+name: Monthly six-family training checks
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/monthly-family-check.yml']
+  workflow_run:
+    workflows: ['Verify withheld Ridge recovery']
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    if: >-
+      github.repository == 'Guyweather/guyweather.github.io' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/recover-ridge.yml'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b1618a4ce434480a7054384564c8cd782a17643b
+          persist-credentials: false
+      - name: Read verified monthly data only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESTORE_RUN: ${{ github.event.workflow_run.id || '50313854244' }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          read_log() {
+            id=$(gh api "$api/actions/runs/$1/jobs" --jq '.jobs[]|select(.conclusion=="success")|.id')
+            [[ "$id" =~ ^[0-9]+$ ]]
+            curl --fail --silent --show-error --location --proto '=https' --retry 2 -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$api/actions/jobs/$id/logs" --output "$2"
+          }
+          read_log "$RESTORE_RUN" "$RUNNER_TEMP/restore.log"
+          name=$(awk '/Z (Verified persisted record|Existing identical record) / {print $NF}' "$RUNNER_TEMP/restore.log")
+          [[ "$name" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+-[0-9a-f]{64}\.json$ ]]
+          gh api "$api/contents/withheld/$name?ref=research/withheld-ridge-v1" --jq .content | base64 -d > "$RUNNER_TEMP/$name"
+          echo "RECOVERED=$name" >> "$GITHUB_ENV"
+          echo "Source recovery $RESTORE_RUN and inputs $name"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0
+      - name: Check all six families without publishing models
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          python research/monthly_family_check.py "$RUNNER_TEMP/$RECOVERED"
