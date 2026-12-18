@@ -1,0 +1,83 @@
+name: Test stored research model on a separate runner
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/post-recovery.yml']
+  workflow_run:
+    workflows: ['Verify withheld Ridge recovery']
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    if: >-
+      github.repository == 'Guyweather/guyweather.github.io' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/recover-ridge.yml'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bb26a55c040e56809893a76b8efb357c406f5475
+          persist-credentials: false
+      - name: Recover named research record and latest scheduled receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESTORE_RUN: ${{ github.event.workflow_run.id || '50313172743' }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          read_log() {
+            id=$(gh api "$api/actions/runs/$1/jobs" --jq '.jobs[]|select(.conclusion=="success")|.id')
+            [[ "$id" =~ ^[0-9]+$ ]]
+            curl --fail --silent --show-error --location --proto '=https' --retry 2 -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$api/actions/jobs/$id/logs" --output "$2"
+          }
+          read_log "$RESTORE_RUN" "$RUNNER_TEMP/restore.log"
+          name=$(awk '/Z (Verified persisted record|Existing identical record) / {print $NF}' "$RUNNER_TEMP/restore.log")
+          [[ "$name" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+-[0-9a-f]{64}\.json$ ]]
+          gh api "$api/contents/withheld/$name?ref=research/withheld-ridge-v1" --jq .content | base64 -d > "$RUNNER_TEMP/$name"
+          cycle=$(gh api "$api/actions/workflows/phase1-clock.yml/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          [[ "$cycle" =~ ^[0-9]+$ ]]
+          read_log "$cycle" "$RUNNER_TEMP/scheduled.log"
+          echo "RECOVERED=$name" >> "$GITHUB_ENV"
+          echo "Recovery run $RESTORE_RUN, scheduled replay $cycle, record $name"
+          gh api "$api/contents/index.html?ref=main" --jq .sha > "$RUNNER_TEMP/before"
+      - name: Recompute research outputs and test physical rejection
+        working-directory: research
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from registry_link import load, evaluate, digest
+          from test_registry_link import captured
+          folder=Path(os.environ['RUNNER_TEMP'])
+          name=os.environ['RECOVERED']
+          model,proof=load(name,(folder/name).read_bytes())
+          issue,weather=captured(folder/'scheduled.log')
+          rows=evaluate(model,weather,issue)
+          if len(rows)!=294 or proof['publication_allowed']:
+              raise ValueError('Unexpected output')
+          print(json.dumps(proof))
+          print('Verified scheduled replay',issue.isoformat(),len(rows),'withheld rows',
+                digest(json.dumps(rows,separators=(',',':')).encode()))
+          model['versions'][max(model['versions'])]['offset'][0]+=500
+          try:
+              evaluate(model,weather,issue)
+          except ValueError as err:
+              if str(err)!='Rejected nonphysical version':
+                  raise
+              print('PASS injected nonphysical temperature rejected')
+          else:
+              raise ValueError('Unsuitable version was accepted')
+          PY
+      - name: Compare main website file before and after verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/index.html?ref=main" --jq .sha | cmp - "$RUNNER_TEMP/before"
+          echo "Unchanged main index $(cat "$RUNNER_TEMP/before")"
