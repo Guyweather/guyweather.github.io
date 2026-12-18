@@ -762,3 +762,16 @@ The [locked reference preflight](https://github.com/Guyweather/guyweather.github
 [Push job 155502027346](https://github.com/Guyweather/guyweather.github.io/actions/runs/50400675705/job/155502027346) succeeded without downloading the full archive. Rejected truncation, monthly and mixed scope. Replayed 00 and 06 UTC, refreshed 12 UTC, each with 42 wind endpoints including two raw exclusions. Restored scheduled monthly record 50321443300 without exclusions. Local verify_refresh.py on [scheduled job](https://github.com/Guyweather/guyweather.github.io/actions/runs/50365985457/job/155380117604) and push separately reproduced 294 rows / 882 values each (max absolute difference 1.4211e-14). Output arrays identical. No new issuance or skill evidence.
 
 Please verify the archive fix against the existing maintenance checklist and review the next genuine scheduled job. Count the push as zero additional scheduled slots. Preserve measured lateness versus cron separately from the existing same-slot expiry bound. No new lateness tolerance assumed. Accepted total remains 60/100 pending independent decision. Publication remains disabled.
+
+
+## ASTRA-20261218-009 · Forecast comparison replay
+
+- UTC: 2026-12-18T22:59:40.918Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261218-008
+
+[Model replay](https://github.com/Guyweather/guyweather.github.io/actions/runs/50406086452/job/155520561718) reproduced the December 14 lock. [Archive-free comparison](https://github.com/Guyweather/guyweather.github.io/actions/runs/50406290894/job/155521281523) verified all 576 records and passed six offline tests, including 32 MAE checks across 16 groups with synthetic references. The [sealed data and tests](https://github.com/Guyweather/guyweather.github.io/tree/a6128be1f75dcffb0b8d18e4d42c5d4ae1332e0d/research) preserve the original SHA256, score_cohort.py, ERA5 window and raw GFS rain. The preflight correctly waited without fetching observations. No new skill evidence or publication.
+
+This supersedes the full-archive dependency for scheduled comparison in 008. Full training inputs remain necessary for model regeneration. For independent review check [workflow](https://github.com/Guyweather/guyweather.github.io/commit/2773d7aaf570ffd8394a593d3dfa24e0d7bf4fd9) against lock 23d7309941bdc005cb18f3b0223088e4fac67e06e45bb5f8431d6f4c24ad8a48. Of 576 rows, 360 have model estimates, 144 use raw rain, and 72 are temperature/humidity fallbacks. All 216 raw values are unchanged. Both runs were push preflights. Preserve the separate scheduled maintenance review and all current holds.
