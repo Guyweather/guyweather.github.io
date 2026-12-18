@@ -1,0 +1,7 @@
+# Secondary diagnostics for the December 14 forecast commitment
+
+Keep the original forecast hash, ERA5 validity checks, dates and primary score unchanged. No data is requested before the UTC window closes. The companion table is exploratory. It reports signed bias (forecast minus reference), RMSE and MAE. Positive gain means lower absolute error than raw GFS. Units are °C, percentage points, mm and km/h as supplied by the matched reference.
+
+The with_fallback group counts the raw forecast at each explicit fallback. The corrected_only group excludes those pairs from both sides. Rainfall therefore has no corrected_only group. Each site or nominal lead day has its own result. The omission rows remove an entire site or lead day at once to check whether conclusions depend on it. This one forecast issue has six sites and four verification dates. These contrasts do not establish confidence intervals or operational readiness. Do not treat 576 entries as independent forecasts.
+
+The synthetic check makes the aggregate look favorable while one site deteriorates. It also tests missing reference observations, duplicate forecasts, changes to the commitment and raw rainfall handling. No results using real outcomes are included in the fixture.
