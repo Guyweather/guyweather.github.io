@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/research-ridge.yml']
   schedule:
-    - cron: '29 9 18 * *'
+    - cron: '23 14 18 * *'
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f3f8a0e134fe9eca21b8298b1946564392c8919b
+          ref: bb26a55c040e56809893a76b8efb357c406f5475
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -50,21 +50,11 @@ jobs:
                           raise
                       print('Network retry',n+1,type(exc).__name__,flush=True)
                       time.sleep(10*(n+1))
-          if os.environ['GITHUB_EVENT_NAME']=='push' and str(issues[0].date())=='2026-11-28':
-              print('DECEMBER ARCHIVE REPLAY ONLY, no live retrieval')
-              root=Path('research/validation_retained/20261218')
-              files=json.loads(gzip.decompress(base64.b64decode((root/'inputs.gz.b64').read_bytes(),validate=True)))
-              folder.mkdir()
-              for name,data in files.items():
-                  if Path(name).name!=name or not name.endswith('.json'):
-                      raise ValueError('Unexpected input path')
-                  (folder/name).write_bytes(data.encode())
-          else:
-              # Retry a failed transfer only. Validation errors stop immediately.
-              rolling_fit.fetch=lambda *args:retry(fetch,*args)
-              open_url=rolling_fit.urlopen
-              rolling_fit.urlopen=lambda u,timeout:retry(open_url,u,None,timeout)
-              collect(folder,issues)
+          # Retry a failed transfer only. Validation errors stop immediately.
+          rolling_fit.fetch=lambda *args:retry(fetch,*args)
+          open_url=rolling_fit.urlopen
+          rolling_fit.urlopen=lambda u,timeout:retry(open_url,u,None,timeout)
+          collect(folder,issues)
           payload=encode(build(folder,issues))
           print('RESEARCH_DIGEST',sha(payload))
           print('RESEARCH_BUNDLE',payload.decode())

@@ -5,7 +5,6 @@ on:
     paths: ['.github/workflows/phase1-clock.yml']
   schedule:
     - cron: '13 0,6,12,18 * * *'
-    - cron: '43 1 1 * *'
 permissions:
   contents: read
   actions: read
@@ -23,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 657591a5def6f912e30f162a6bcd4ac62948b9f5
+          ref: bb26a55c040e56809893a76b8efb357c406f5475
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -32,13 +31,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git rev-parse HEAD)" = 657591a5def6f912e30f162a6bcd4ac62948b9f5
+          test "$(git rev-parse HEAD)" = bb26a55c040e56809893a76b8efb357c406f5475
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15943989706/zip" > "$RUNNER_TEMP/training.zip"
           echo "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723  $RUNNER_TEMP/training.zip" | sha256sum -c -
       - name: Install CPU dependencies
         run: |
           python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
           python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0
+      - name: Read inert records from one immutable registry snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          head=$(gh api "$api/git/ref/heads/research/withheld-ridge-v1" --jq '.object.sha')
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+          echo "Research registry $head"
+          mkdir "$RUNNER_TEMP/registry"
+          gh api "$api/contents/withheld?ref=$head" --jq '.[].name' > "$RUNNER_TEMP/entries"
+          grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+-[0-9a-f]{64}\.json$' "$RUNNER_TEMP/entries" | sort -r | sed -n '1,4p' > "$RUNNER_TEMP/versions"
+          while read -r name; do
+            gh api "$api/contents/withheld/$name?ref=$head" --jq .content | base64 -d > "$RUNNER_TEMP/registry/$name"
+          done < "$RUNNER_TEMP/versions"
+      - name: Replay first two scheduled wind captures
+        run: |
+          for log in scheduled second; do
+            python research/clock_receipts.py "research/validation_retained/20261218/$log.log" "$RUNNER_TEMP/training.zip" cycle
+          done
       - name: Withheld research only
         working-directory: research
         run: |
@@ -48,9 +66,8 @@ jobs:
           from research_clock import run_once, now, target
           event = os.environ["CLOCK_EVENT"]
           cron = os.environ["CLOCK_CRON"]
-          tasks = {("push", ""): ["cycle","monthly"],
-                   ("schedule","13 0,6,12,18 * * *"): ["cycle"],
-                   ("schedule","43 1 1 * *"): ["monthly"]}[event, cron]
+          tasks = {("push", ""): ["cycle"],
+                   ("schedule","13 0,6,12,18 * * *"): ["cycle"]}[event, cron]
           print("Research only", event, cron, os.environ["GITHUB_RUN_ID"], flush=True)
           archive = Path(os.environ["RUNNER_TEMP"])/"training.zip"
           with tempfile.TemporaryDirectory() as work:
@@ -75,13 +92,11 @@ jobs:
                   if task == "cycle":
                       if status != "withheld" or row["site_days"] != 36:
                           raise RuntimeError("Incomplete cycle")
-                  elif row["fits"] != 48 or row["active_changed"] or row["eligible"]:
-                      raise RuntimeError("Monthly rehearsal changed release state")
+                  from registry_link import attach
+                  attach(root,row,(Path(os.environ['RUNNER_TEMP'])/'registry').glob('*.json'))
                   print(json.dumps({k:v for k,v in row.items() if k != "report"}), flush=True)
                   # Retain only public weather evidence and research metadata in run logs.
                   for path in sorted(root.glob("*.json")):
-                      if task == "monthly" and not path.name.startswith("monthly-"):
-                          continue
                       data = path.read_bytes()
                       encoded = base64.b64encode(gzip.compress(data,mtime=0)).decode()
                       print("CLOCK_FILE", path.name, hashlib.sha256(data).hexdigest(), len(encoded))
