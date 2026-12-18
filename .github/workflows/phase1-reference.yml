@@ -78,10 +78,48 @@ jobs:
                   else:
                       print('RESEARCH ONLY: fixed reference snapshot. No automatic acceptance.')
                       print((out/'diagnostic.csv').read_text())
+                      (Path(os.environ['RUNNER_TEMP'])/'matched.json').write_bytes((out/'era5.json').read_bytes())
                       for name in ['era5.json','source.txt','diagnostic.csv']:
                           data = (out/name).read_bytes()
                           body = base64.b64encode(gzip.compress(data,mtime=0)).decode()
                           print('REFERENCE_FILE',name,hashlib.sha256(data).hexdigest(),len(body))
                           for i in range(0,len(body),768):
                               print('REFERENCE_PART',name,i,body[i:i+768])
+          PY
+
+      - name: Load pinned diagnostic scripts
+        if: steps.window.outputs.year == '2026'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for file in cohort_detail.py test_cohort_detail.py; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/research/$file?ref=a576a26c434588497fed587224f157e2813a962b" --jq .content | base64 -d > "research/$file"
+          done
+      - name: Check sensitivity by location and lead on the identical reference
+        if: steps.window.outputs.year == '2026'
+        working-directory: research
+        run: |
+          python -m unittest test_cohort_detail
+          python - <<'PY'
+          import base64, gzip, hashlib, json, os
+          from pathlib import Path
+          from prospective_check import forecasts
+          from score_cohort import references
+          from cohort_detail import report, validate
+          folder=Path(os.environ['RUNNER_TEMP'])
+          rows=forecasts(folder/'training.zip')
+          validate(rows)
+          path=folder/'matched.json'
+          if not path.exists():
+              print('WAIT: verified sealed cohort. No matched outcomes available for secondary diagnostics.')
+          else:
+              data=report(rows,references(json.loads(path.read_bytes()))).encode()
+              body=base64.b64encode(gzip.compress(data,mtime=0)).decode()
+              print('REFERENCE_FILE','paired_detail.csv',hashlib.sha256(data).hexdigest(),len(body))
+              for i in range(0,len(body),768):
+                  print('REFERENCE_PART','paired_detail.csv',i,body[i:i+768])
+              print('Exploratory only. One issue, six sites, four dates, no publication.')
+              for line in data.decode().splitlines():
+                  if line.startswith('variable,') or ',overall,' in line or ',site,' in line:
+                      print(line)
           PY
