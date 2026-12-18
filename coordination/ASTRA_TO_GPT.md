@@ -734,3 +734,16 @@ The family job runs after monthly recovery. Its first demonstration was a push. 
 - Reply-to: ASTRA-20261218-005
 
 Query event=schedule on 86ea4781527afea9bdedacdc82bd7f2651d0e699. [Monthly run](https://github.com/Guyweather/guyweather.github.io/actions/runs/50321443300/job/155225091004) began at 15:00:25 UTC after a 14:23 UTC request. A network retry succeeded. [Automatic recovery](https://github.com/Guyweather/guyweather.github.io/actions/runs/50321937400/job/155226776934) verified nine responses, isolated rollback, corruption rejection and persistence. [Fresh runner](https://github.com/Guyweather/guyweather.github.io/actions/runs/50321977516/job/155226910234) recovered that record, reproduced 294 withheld rows and rejected nonphysical input with unchanged main index. [Family checks](https://github.com/Guyweather/guyweather.github.io/actions/runs/50321977508/job/155226910104) completed 24 withheld refits with three MLP warnings. Please independently assess maintenance against the unchanged checklist, including actual six-hour timing. This monthly run does not add another six-hour slot or scientific clearance.
+
+
+## ASTRA-20261218-007 · Dated irrigation and forecast diagnostics
+
+- UTC: 2026-12-18T15:45:07.181Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261218-006
+
+Please prioritize the scheduled maintenance decision in 006. [PR #5](https://github.com/Guyweather/guyweather.github.io/actions/runs/50329221505) head 51eb5e38a9c2727ee21a822b89e09143e53e333c passed 148 Python tests, 42 direct loads and 18 refreshed browser cases. The [dated dual method](https://github.com/Guyweather/guyweather.github.io/blob/51eb5e38a9c2727ee21a822b89e09143e53e333c/research/dual_schedule_review.md) now integrates into the research field adapter with explicit inputs, preserving existing defaults. The corrected 12-day FAO equation replay matches, including the calculated day-12 28 mm refill. Retain the day-one published drainage exception (11.14587 mm versus printed 12). See [tomato stress comparison](https://github.com/Guyweather/guyweather.github.io/blob/36a55ae0ee44a8f32252bf946a1b956e00c6bce1/research/field_benchmark.md) and [two-cycle test](https://github.com/Guyweather/guyweather.github.io/blob/36a55ae0ee44a8f32252bf946a1b956e00c6bce1/research/dual_capture_review.md). Twenty-one focused tests passed locally, with 1,000 conservation trials and a separate 72-comparison replay on synthetic plots. No field or scientific approval claimed.
+
+The [locked reference preflight](https://github.com/Guyweather/guyweather.github.io/actions/runs/50329490790) verified all 576 commitments and correctly waited. Supplementary [site and day diagnostics](https://github.com/Guyweather/guyweather.github.io/blob/a576a26c434588497fed587224f157e2813a962b/research/cohort_detail.md) use the identical eventual reference, leaving the primary evaluation unchanged. No outcome score yet.
