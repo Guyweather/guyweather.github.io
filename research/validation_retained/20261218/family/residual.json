@@ -1,0 +1,26 @@
+[
+  {
+    "target": "temperature",
+    "rows": 7098,
+    "iterations": 47,
+    "warnings": 0,
+    "physical_rejections": 0,
+    "publication_allowed": false
+  },
+  {
+    "target": "humidity",
+    "rows": 7098,
+    "iterations": 61,
+    "warnings": 0,
+    "physical_rejections": 0,
+    "publication_allowed": false
+  },
+  {
+    "target": "wind",
+    "rows": 7098,
+    "iterations": 28,
+    "warnings": 0,
+    "physical_rejections": 0,
+    "publication_allowed": false
+  }
+]
