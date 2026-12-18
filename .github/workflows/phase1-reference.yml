@@ -1,0 +1,87 @@
+name: Phase 1 locked forecast comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/phase1-reference.yml']
+  schedule:
+    - cron: '31 0 19-30 12 *'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    concurrency: phase1-reference-${{ github.event.schedule || 'startup' }}
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ONEDNN_MAX_CPU_ISA: AVX2
+      ATEN_CPU_CAPABILITY: avx2
+      MKL_ENABLE_INSTRUCTIONS: AVX2
+      OPENBLAS_CORETYPE: Haswell
+    steps:
+      - id: window
+        run: echo "year=$(date -u +%Y)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.year == '2026'
+        with:
+          ref: 657591a5def6f912e30f162a6bcd4ac62948b9f5
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.year == '2026'
+        with:
+          python-version: '3.12'
+      - name: Verify fixed research inputs
+        if: steps.window.outputs.year == '2026'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = 657591a5def6f912e30f162a6bcd4ac62948b9f5
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15943989706/zip" > "$RUNNER_TEMP/training.zip"
+          echo "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723  $RUNNER_TEMP/training.zip" | sha256sum -c -
+      - name: Install CPU dependencies
+        if: steps.window.outputs.year == '2026'
+        run: |
+          python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0
+      - name: Check sealed cohort and await complete reference
+        if: steps.window.outputs.year == '2026'
+        working-directory: research
+        run: |
+          python - <<'PY'
+          import base64, gzip, hashlib, json, os, tempfile
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from score_cohort import main, START, HOUR
+          from prospective_check import LOCK, forecasts, seal
+
+          archive = Path(os.environ['RUNNER_TEMP'])/'training.zip'
+          if seal(forecasts(archive)) != json.loads(LOCK.read_text()):
+              raise RuntimeError('Forecast commitment mismatch')
+          print('Forecast digest verified, 576 entries, no release')
+          now = datetime.now(timezone.utc)
+          if now < START+96*HOUR:
+              print('WAIT: UTC window still open, no observations fetched')
+          elif os.environ['GITHUB_EVENT_NAME'] != 'schedule':
+              print('Preflight only')
+          else:
+              with tempfile.TemporaryDirectory() as work:
+                  out = Path(work)/'result'
+                  try:
+                      main(archive,out)
+                  except ValueError as error:
+                      if str(error) != 'ERA5 incomplete or invalid':
+                          raise
+                      print('::warning::Incomplete or invalid ERA5, no score')
+                  else:
+                      print('RESEARCH ONLY: fixed reference snapshot. No automatic acceptance.')
+                      print((out/'diagnostic.csv').read_text())
+                      for name in ['era5.json','source.txt','diagnostic.csv']:
+                          data = (out/name).read_bytes()
+                          body = base64.b64encode(gzip.compress(data,mtime=0)).decode()
+                          print('REFERENCE_FILE',name,hashlib.sha256(data).hexdigest(),len(body))
+                          for i in range(0,len(body),768):
+                              print('REFERENCE_PART',name,i,body[i:i+768])
+          PY
