@@ -22,18 +22,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: bb26a55c040e56809893a76b8efb357c406f5475
+          ref: 1f1ab97a7c0e30872ce2f7ff46f39c23fe60ea6a
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify fixed research inputs
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify durable cycle-only wind archive
         run: |
-          test "$(git rev-parse HEAD)" = bb26a55c040e56809893a76b8efb357c406f5475
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15943989706/zip" > "$RUNNER_TEMP/training.zip"
-          echo "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723  $RUNNER_TEMP/training.zip" | sha256sum -c -
+          test "$(git rev-parse HEAD)" = 1f1ab97a7c0e30872ce2f7ff46f39c23fe60ea6a
+          base64 -d research/withheld/wind-only.zip.b64 > "$RUNNER_TEMP/training.zip"
+          echo "4fb526cc3a5e653c9e222a0616cbae5d90136300f73e36d17716057b180c2d37  $RUNNER_TEMP/training.zip" | sha256sum -c -
       - name: Install CPU dependencies
         run: |
           python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
@@ -54,6 +52,22 @@ jobs:
           done < "$RUNNER_TEMP/versions"
       - name: Replay first two scheduled wind captures
         run: |
+          PYTHONPATH=research python - <<'PY'
+          from clock_receipts import check_archive
+          import os
+          from pathlib import Path
+          archive = Path(os.environ['RUNNER_TEMP']) / 'training.zip'
+          check_archive(archive, ['cycle'])
+          damaged = archive.with_suffix('.truncated')
+          damaged.write_bytes(archive.read_bytes()[:-1])
+          for source, tasks in [(archive, ['monthly']), (archive, ['cycle','monthly']), (damaged, ['cycle'])]:
+              try:
+                  check_archive(source, tasks)
+              except ValueError:
+                  continue
+              raise RuntimeError('Archive guard failed')
+          print('Rejected wrong scope and truncation')
+          PY
           for log in scheduled second; do
             python research/clock_receipts.py "research/validation_retained/20261218/$log.log" "$RUNNER_TEMP/training.zip" cycle
           done
