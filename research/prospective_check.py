@@ -4,19 +4,11 @@ import hashlib, json, math, sys, tempfile
 from datetime import datetime
 from pathlib import Path
 from zipfile import ZipFile
-from single_audit import (
-    HERE,
-    PROSPECTIVE,
-    ORIGIN,
-    read_runs,
-    UTC,
-    HOUR,
-    NAMES,
-    SITES,
-    VARIABLES,
-    PIN,
-)
+from single_collect import UTC, HOUR, NAMES, SITES, VARIABLES
 from phase1_inference import _load
+
+HERE = Path(__file__).parent
+ORIGIN = datetime(2026, 12, 14, 12, tzinfo=UTC)
 
 AS_OF = datetime(2026, 12, 14, 20, 25, tzinfo=UTC)
 LOCK = HERE / "prospective_lock.json"
@@ -113,6 +105,7 @@ def seal(rows):
 
 
 def load_models(path):
+    from single_audit import PIN
     import torch, pandas as pd
 
     torch.set_num_threads(1)
@@ -133,6 +126,14 @@ def load_models(path):
 
 
 def forecasts(path):
+    if path is None:
+        from cohort_detail import validate
+        rows = json.loads((HERE / "sealed_dec14.json").read_bytes())
+        validate(rows)
+        if seal(rows) != json.loads(LOCK.read_bytes()):
+            raise ValueError("Lock mismatch")
+        return rows
+    from single_audit import read_runs, PROSPECTIVE
     return build(read_runs(PROSPECTIVE), load_models(path))
 
 
