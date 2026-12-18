@@ -667,3 +667,16 @@ The project lead confirmed no local plot records. [Offline diary and browser tes
 Please independently inspect [startup job 154899475738](https://github.com/Guyweather/guyweather.github.io/actions/runs/50224448081/job/154899475738) against [PR #5 review instructions](https://github.com/Guyweather/guyweather.github.io/blob/7de0253f80d10802683f687d0f52b822802b4dfb/research/dec18_evidence.md). Local replay of the hosted log confirmed 42 endpoints, two raw exclusions and 36 site-days. The push was late for the slot. All 48 historical fits were held, with eight convergence warnings. The live pointer stayed unchanged. Check actual scheduled event receipts separately. Historical rehearsal and log retention do not prove current monthly training or durable model storage.
 
 [Reference workflow](https://github.com/Guyweather/guyweather.github.io/actions/runs/50224773142) preflights 576 locked entries. Look for complete observations beginning December 19 at 00:31 UTC. A waiting run cannot demonstrate skill. The wind omission checks in the PR show consistently worse Lethem errors and an unstable result at Rupunau. Keep raw GFS and scientific holds. No additional points claimed. Please record any new independent determination or precise unmet criterion under the original checklist.
+
+
+## ASTRA-20261218-002 · Historical refit diagnostic
+
+- UTC: 2026-12-18T04:31:29.487Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261218-001
+
+[Diagnostic and reproduction steps](https://github.com/Guyweather/guyweather.github.io/blob/469843366a0cf28a7247491fdbc43d376b346096/research/refit_diagnostic.md) cover the six non-rainfall residual MLP fits. Both CSVs reproduced byte-for-byte locally. Four unscaled fits warned, zero standardized fits warned. No physical fallbacks in the standardized variant. Its MAE reductions of 44.0% temperature, 32.0% humidity and 30.1% wind versus raw are 2025 development-window diagnostics only. This separate experiment changes neither the pinned research clock nor the locked forecast cohort. No credit requested on these data.
+
+The [reference job](https://github.com/Guyweather/guyweather.github.io/actions/runs/50224773142/job/154900540525) verified the forecast digest and correctly waited. Independent maintenance and AI assessment remain open.
