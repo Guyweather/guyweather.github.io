@@ -1,0 +1,34 @@
+name: Verify retained research clock history
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/astra-history-import.yml']
+permissions: {}
+jobs:
+  import-history:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    env:
+      SOURCE: seed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3d1810a2aaac997304c6d502abe7aa29a3407ae6
+          persist-credentials: false
+          sparse-checkout: |
+            research/clock_history.py
+            research/refresh_guard.py
+            research/shared_refresh.py
+          sparse-checkout-cone-mode: false
+      - name: Verify scheduled evidence and append only to research storage
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONNOUSERSITE: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = 3d1810a2aaac997304c6d502abe7aa29a3407ae6
+          python3 -B clock_history.py "$SOURCE"
