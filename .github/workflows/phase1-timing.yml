@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e0209b09ab8eb14b8a61d0fde40eff0d1a7f9662
+          ref: 87d614dc1f3fb72359c4da312ee52722efc376a2
           persist-credentials: false
       - name: Measure actual scheduled intervals without changing acceptance
         env:
