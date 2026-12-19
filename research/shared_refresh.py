@@ -110,8 +110,30 @@ def acquire(slot, worker):
         return new,put(new,obj['sha'])
 
 
-def guarded_cycle(slot, worker, last, compute):
+def prior_completion(slot):
+    """Require the immediately previous slot. Missing history needs reconciliation."""
+    previous = utc(slot)-SIX
+    path = key(previous)
+    obj = api(path+'?ref='+BRANCH)
+    record = json.loads(base64.b64decode(obj['content']))
+    require(record['state']=='done' and record['publication_allowed'] is False
+            and record['slot']==previous.isoformat()
+            and type(record['generation']) is int and record['generation']>=1
+            and re.fullmatch(r'[1-9][0-9]*:[1-9][0-9]*',record['worker']))
+    require(all(re.fullmatch('[0-9a-f]{64}',record[k])
+                for k in ('response_sha256','wind_sha256')))
+    start, end = time_of(record['start']), time_of(record['completed'])
+    require(previous <= start <= end < time_of(record['until'])
+            == min(start+TTL, previous+SIX))
+    prior = time_of(record['last_completed'])
+    require(previous-SIX <= prior < previous)
+    require(record['overrun_seconds']==max(0.,(end-prior-SIX).total_seconds()))
+    return end
+
+
+def guarded_cycle(slot, worker, compute):
     """compute returns a withheld research_clock cycle. Abort on uncertain writes."""
+    last = prior_completion(slot)
     lease, version = acquire(slot,worker)
     cycle = compute()
     record = finish(lease,cycle,datetime.now(UTC),last)
