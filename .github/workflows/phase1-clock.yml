@@ -22,20 +22,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1f1ab97a7c0e30872ce2f7ff46f39c23fe60ea6a
+          ref: 6b754e0e2c91400f46ded23b713c2dd2400c2b44
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Verify durable cycle-only wind archive
         run: |
-          test "$(git rev-parse HEAD)" = 1f1ab97a7c0e30872ce2f7ff46f39c23fe60ea6a
+          test "$(git rev-parse HEAD)" = 6b754e0e2c91400f46ded23b713c2dd2400c2b44
           base64 -d research/withheld/wind-only.zip.b64 > "$RUNNER_TEMP/training.zip"
           echo "4fb526cc3a5e653c9e222a0616cbae5d90136300f73e36d17716057b180c2d37  $RUNNER_TEMP/training.zip" | sha256sum -c -
       - name: Install CPU dependencies
         run: |
-          python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1
+          PYTHONPATH=research python -c "import research_clock, registry_link, clock_receipts, sys; assert 'torch' not in sys.modules"
       - name: Read inert records from one immutable registry snapshot
         env:
           GH_TOKEN: ${{ github.token }}
