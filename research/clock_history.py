@@ -18,7 +18,7 @@ SITES = {'Annai','Aishalton','Rupunau','Lethem','Surama','Karasabai'}
 
 
 def fetch(path):
-    return subprocess.check_output(['gh','api',ROOT+path],timeout=60)
+    return subprocess.check_output(['gh','api',ROOT+path]+(['--allow-escape-sequences'] if path.endswith('/logs') else []),timeout=60)
 
 
 def extract(log, run):
