@@ -1,0 +1,231 @@
+name: Verify cross-runner research recovery
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/astra-cross-runner.yml']
+permissions: {}
+jobs:
+  claim:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    env:
+      PHASE: claim
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 116727864d579a53b6577f99533806b9c7607a47
+          persist-credentials: false
+          sparse-checkout: |
+            research/clock_history.py
+            research/refresh_guard.py
+            research/shared_refresh.py
+          sparse-checkout-cone-mode: false
+      - name: Synthetic recovery on isolated storage
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONNOUSERSITE: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = 116727864d579a53b6577f99533806b9c7607a47
+          python3 -B - <<'PY'
+          import os, json, base64
+          from datetime import UTC, datetime, timedelta
+          import shared_refresh as g
+          g.BRANCH='research/refresh-race-1219'
+          slot=datetime(2000,1,2,tzinfo=UTC)
+          phase=os.environ['PHASE']
+          def read():
+              obj=g.api(g.key(slot)+'?ref='+g.BRANCH)
+              return json.loads(base64.b64decode(obj['content'])),obj['sha']
+          def done(rec,t):
+              x=t.isoformat()
+              row=dict(task='cycle',site_days=36,publication_allowed=False,status='withheld',
+                       scheduled_utc=slot.isoformat(),issue=(slot-g.SIX).isoformat(),
+                       triggered_utc=x,received=x,forecast_completed=x,completed_utc=x,
+                       response_sha256='0'*64,wind_sha256='1'*64)
+              return g.finish(rec,row,t,slot-g.SIX)
+          if phase=='claim':
+              first=g.claim(None,slot,slot,'1:1')
+              sha=g.put(first,None)
+              assert read()==(first,sha)
+              print('Synthetic worker stopped before completion',sha)
+          elif phase=='recover':
+              first,sha=read()
+              assert first['state']=='leased'
+              try:
+                  g.claim(first,slot,slot+timedelta(minutes=19),'2:1')
+              except g.Busy:
+                  pass
+              else:
+                  raise RuntimeError('Unexpired lease reused')
+              t=slot+g.TTL
+              second=g.claim(first,slot,t,'2:1')
+              new=g.put(second,sha)
+              try:
+                  g.put(done(first,slot),sha)
+              except g.subprocess.CalledProcessError as exc:
+                  assert '409' in exc.stderr+exc.stdout
+              else:
+                  raise RuntimeError('Stale worker accepted')
+              assert read()==(second,new)
+              print('Recovered generation 2 after simulated timeout. Stale write rejected',g.put(done(second,t),new))
+          else:
+              row,sha=read()
+              assert row['state']=='done' and row['generation']==2
+              assert g.prior_completion(slot+g.SIX)==slot+g.TTL
+              print('Fresh job verified recovered synthetic slot',sha)
+          PY
+  recover:
+    needs: claim
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    env:
+      PHASE: recover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 116727864d579a53b6577f99533806b9c7607a47
+          persist-credentials: false
+          sparse-checkout: |
+            research/clock_history.py
+            research/refresh_guard.py
+            research/shared_refresh.py
+          sparse-checkout-cone-mode: false
+      - name: Synthetic recovery on isolated storage
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONNOUSERSITE: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = 116727864d579a53b6577f99533806b9c7607a47
+          python3 -B - <<'PY'
+          import os, json, base64
+          from datetime import UTC, datetime, timedelta
+          import shared_refresh as g
+          g.BRANCH='research/refresh-race-1219'
+          slot=datetime(2000,1,2,tzinfo=UTC)
+          phase=os.environ['PHASE']
+          def read():
+              obj=g.api(g.key(slot)+'?ref='+g.BRANCH)
+              return json.loads(base64.b64decode(obj['content'])),obj['sha']
+          def done(rec,t):
+              x=t.isoformat()
+              row=dict(task='cycle',site_days=36,publication_allowed=False,status='withheld',
+                       scheduled_utc=slot.isoformat(),issue=(slot-g.SIX).isoformat(),
+                       triggered_utc=x,received=x,forecast_completed=x,completed_utc=x,
+                       response_sha256='0'*64,wind_sha256='1'*64)
+              return g.finish(rec,row,t,slot-g.SIX)
+          if phase=='claim':
+              first=g.claim(None,slot,slot,'1:1')
+              sha=g.put(first,None)
+              assert read()==(first,sha)
+              print('Synthetic worker stopped before completion',sha)
+          elif phase=='recover':
+              first,sha=read()
+              assert first['state']=='leased'
+              try:
+                  g.claim(first,slot,slot+timedelta(minutes=19),'2:1')
+              except g.Busy:
+                  pass
+              else:
+                  raise RuntimeError('Unexpired lease reused')
+              t=slot+g.TTL
+              second=g.claim(first,slot,t,'2:1')
+              new=g.put(second,sha)
+              try:
+                  g.put(done(first,slot),sha)
+              except g.subprocess.CalledProcessError as exc:
+                  assert '409' in exc.stderr+exc.stdout
+              else:
+                  raise RuntimeError('Stale worker accepted')
+              assert read()==(second,new)
+              print('Recovered generation 2 after simulated timeout. Stale write rejected',g.put(done(second,t),new))
+          else:
+              row,sha=read()
+              assert row['state']=='done' and row['generation']==2
+              assert g.prior_completion(slot+g.SIX)==slot+g.TTL
+              print('Fresh job verified recovered synthetic slot',sha)
+          PY
+  readback:
+    needs: recover
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    env:
+      PHASE: readback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 116727864d579a53b6577f99533806b9c7607a47
+          persist-credentials: false
+          sparse-checkout: |
+            research/clock_history.py
+            research/refresh_guard.py
+            research/shared_refresh.py
+          sparse-checkout-cone-mode: false
+      - name: Synthetic recovery on isolated storage
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONNOUSERSITE: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = 116727864d579a53b6577f99533806b9c7607a47
+          python3 -B - <<'PY'
+          import os, json, base64
+          from datetime import UTC, datetime, timedelta
+          import shared_refresh as g
+          g.BRANCH='research/refresh-race-1219'
+          slot=datetime(2000,1,2,tzinfo=UTC)
+          phase=os.environ['PHASE']
+          def read():
+              obj=g.api(g.key(slot)+'?ref='+g.BRANCH)
+              return json.loads(base64.b64decode(obj['content'])),obj['sha']
+          def done(rec,t):
+              x=t.isoformat()
+              row=dict(task='cycle',site_days=36,publication_allowed=False,status='withheld',
+                       scheduled_utc=slot.isoformat(),issue=(slot-g.SIX).isoformat(),
+                       triggered_utc=x,received=x,forecast_completed=x,completed_utc=x,
+                       response_sha256='0'*64,wind_sha256='1'*64)
+              return g.finish(rec,row,t,slot-g.SIX)
+          if phase=='claim':
+              first=g.claim(None,slot,slot,'1:1')
+              sha=g.put(first,None)
+              assert read()==(first,sha)
+              print('Synthetic worker stopped before completion',sha)
+          elif phase=='recover':
+              first,sha=read()
+              assert first['state']=='leased'
+              try:
+                  g.claim(first,slot,slot+timedelta(minutes=19),'2:1')
+              except g.Busy:
+                  pass
+              else:
+                  raise RuntimeError('Unexpired lease reused')
+              t=slot+g.TTL
+              second=g.claim(first,slot,t,'2:1')
+              new=g.put(second,sha)
+              try:
+                  g.put(done(first,slot),sha)
+              except g.subprocess.CalledProcessError as exc:
+                  assert '409' in exc.stderr+exc.stdout
+              else:
+                  raise RuntimeError('Stale worker accepted')
+              assert read()==(second,new)
+              print('Recovered generation 2 after simulated timeout. Stale write rejected',g.put(done(second,t),new))
+          else:
+              row,sha=read()
+              assert row['state']=='done' and row['generation']==2
+              assert g.prior_completion(slot+g.SIX)==slot+g.TTL
+              print('Fresh job verified recovered synthetic slot',sha)
+          PY
