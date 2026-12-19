@@ -26,6 +26,7 @@ URL = "https://archive-api.open-meteo.com/v1/archive?" + urlencode(
 
 def references(batch, start=START):
     result = {}
+    gaps = {}
     hours = [start + i * HOUR for i in range(96)]
     for i, (name, x) in enumerate(zip(NAMES, batch, strict=True)):
         if (
@@ -49,12 +50,24 @@ def references(batch, start=START):
                         else v < 0 or (k == VARIABLES[2] and v > 100)
                     )
                 ):
-                    raise ValueError("ERA5 incomplete or invalid")
+                    reason = "missing" if v is None else "invalid"
+                    key = f"{t.date()} {name} {k} {reason}"
+                    gaps[key] = gaps.get(key, 0) + 1
+                    continue
                 result[name, t.isoformat(), k] = v
+    if gaps:
+        raise Incomplete(len(result), gaps)
     return result
 
 
-def main(archive, target):
+class Incomplete(ValueError):
+    def __init__(self, valid, gaps):
+        super().__init__("ERA5 incomplete or invalid")
+        self.valid = valid
+        self.gaps = gaps
+
+
+def main(archive, target, *, probe=False):
     if datetime.now(UTC) < START + 96 * HOUR:
         raise ValueError("Observation window has not closed")
     predictions = forecasts(archive)
@@ -64,7 +77,18 @@ def main(archive, target):
         if r.url != URL or r.status != 200:
             raise ValueError("Unexpected response")
         body = r.read()
-    scores = score(predictions, references(json.loads(body)))
+    import hashlib
+    print("ERA5 response SHA256", hashlib.sha256(body).hexdigest())
+    try:
+        matched = references(json.loads(body))
+    except Incomplete as err:
+        print("ERA5 valid cells", err.valid, "of", len(NAMES)*96*len(VARIABLES))
+        print("ERA5 gaps by UTC date, site, variable and reason", json.dumps(err.gaps,sort_keys=True))
+        raise
+    if probe:
+        print("Complete ERA5 reference available. Probe only, no score.")
+        return
+    scores = score(predictions, matched)
     if len(scores) != 16 or not (scores.n == 36).all():
         raise ValueError("Unpaired report")
     folder = Path(target)
