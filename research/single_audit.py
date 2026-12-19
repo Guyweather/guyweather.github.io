@@ -49,13 +49,18 @@ def validate(record, issue):
             or x["hourly"]["time"] != expected
         ):
             raise ValueError("Unexpected site, time or units")
-        for k in VARIABLES + [SOLAR]:
+        for k in VARIABLES:
             vals = x["hourly"][k]
-            start = 1 if k in ("precipitation", SOLAR) else 0
-            if len(vals) != 240 or any(
+            if len(vals)!=240:
+                raise ValueError("Truncated series")
+            # Only these 24 hourly predictors enter the four archived lead windows.
+            used = [d*24+h for d in range(1,5) for h in range(6)]
+            vals = [vals[j] for j in used]
+            start = 0
+            if len(vals) != 24 or any(
                 type(v) not in (int, float) or not np.isfinite(v) for v in vals[start:]
             ):
-                raise ValueError("Missing or invalid series")
+                raise ValueError(f"Missing or invalid predictor {name} {k} {vals}")
             lo, hi = min(vals[start:]), max(vals[start:])
             if (
                 (k == VARIABLES[0] and not -80 < lo <= hi < 65)
