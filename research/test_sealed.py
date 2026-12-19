@@ -62,3 +62,26 @@ class Replay(TestCase):
         with patch('prospective_check.Path.read_bytes',return_value=json.dumps(self.rows).encode()):
             with self.assertRaisesRegex(ValueError,'commitment'):
                 forecasts(None)
+
+    def test_diagnostic_counts(self):
+        self.batch[0]['hourly']['temperature_2m'][0] = None
+        self.batch[-1]['hourly']['relative_humidity_2m'][-1] = 101
+        with self.assertRaises(sc.Incomplete) as error:
+            sc.references(self.batch)
+        self.assertEqual(error.exception.valid, 2302)
+        self.assertEqual(error.exception.gaps, {
+            '2026-12-15 Aishalton temperature_2m missing': 1,
+            '2026-12-18 Surama relative_humidity_2m invalid': 1})
+
+    def test_probe_never_scores(self):
+        with patch.object(sc,'urlopen') as fetch, patch.object(sc,'datetime',wraps=datetime) as clock, patch.object(sc,'score') as score:
+            clock.now.return_value = sc.START + 96*sc.HOUR
+            response = fetch.return_value.__enter__.return_value
+            response.status, response.url = 200, sc.URL
+            response.read.return_value = json.dumps(self.batch).encode()
+            sc.main(None,None,probe=True)
+            self.batch[0]['hourly']['precipitation'][0] = None
+            response.read.return_value = json.dumps(self.batch).encode()
+            with self.assertRaises(sc.Incomplete):
+                sc.main(None,None)
+            score.assert_not_called()
