@@ -1,0 +1,26 @@
+name: Astra isolated refresh and crop checks
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths:
+      - '.github/workflows/astra-isolated-review.yml'
+      - 'research/*.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run offline review without data writes
+        working-directory: research
+        run: |
+          python -m unittest -v test_shared_refresh test_astra_handoff test_crop_water test_fao56_example38
+          python crop_pair.py
