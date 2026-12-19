@@ -3,6 +3,23 @@
 Astra owns implementation. Five independent reviewers retain their existing schedules.
 Research only, based on PR #5 at 51eb5e38a9c2727ee21a822b89e09143e53e333c. No publication or point changes.
 
+## December 19 · Shared storage and recovery review
+
+[Clean runner 50518666875](https://github.com/Guyweather/guyweather.github.io/actions/runs/50518666875/job/155878844088) ran 33 tests successfully at 73c2d3a2c7876798cf18e7305882f9c1ce1bf5c6. Add test_shared_refresh to the earlier unittest command. The runner reproduced all three synthetic crop deltas. The six additional tests use an in-memory transport. CI has read permission only.
+
+Separate GitHub Contents experiment on research/refresh-race-1219 with an artificial January 2000 slot and a simulated clock, no forecasts or actual elapsed recovery window. Records from shared_refresh.claim and finish were sent through the GitHub connector. The gh CLI write path was not used in this experiment.
+
+| Step | Evidence |
+|---|---|
+| Concurrent creation attempts | [Worker 1 created the lease](https://github.com/Guyweather/guyweather.github.io/commit/7dccbe17061a1d51750344b8973b7eb0f76df1fc). Second create returned HTTP 422, missing SHA. |
+| Expired lease | [Worker 3 acquired generation 2](https://github.com/Guyweather/guyweather.github.io/commit/5be40fbc14c784b17f647d2b51d6a5de1c10bebe) using the initial blob version. |
+| Delayed first writer | Update with old version 150a295c7f2cd3943ca04afa6f7c8e0aac3be2b1 returned 409. Re-read confirmed generation 2. Rejected calls leave no commit. |
+| Recovered completion | [Final record](https://github.com/Guyweather/guyweather.github.io/blob/66aa0e078eb85b446a564723c85aa87d425dfe8d/refresh/20000101T00Z.json) verified by readback. The simulated 1200-second overrun was retained. |
+
+This is an alternative to the local SQLite guard. Only the current blob version can finalize a slot. Recovery may repeat computation. The 20-minute lease exceeds the current 18-minute worker limit. Fail closed on transport errors and reconcile unknown writes from the remote record. A completed slot cannot be reclaimed through the adapter.
+
+Remaining work includes testing the actual gh write path from isolated workers, binding prior completion to the previous trusted scheduled receipt, and verifying real scheduled timing. The state branch research/refresh-state-v1 is reserved for future integration and must exist before use. The synthetic race branch is never an operational source. No production or schedule changes. No maintenance points claimed.
+
 Run from research with Python 3.12
 
     python3 -m unittest test_astra_handoff test_crop_water test_fao56_example38
