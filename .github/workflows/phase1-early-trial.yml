@@ -1,0 +1,144 @@
+name: Phase 1 early refresh timing trial
+on:
+  schedule:
+    - cron: '53 17,23 19 12 *'
+    - cron: '53 5,11 20 12 *'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    concurrency: phase1-early-research-1219
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      CLOCK_EVENT: ${{ github.event_name }}
+      CLOCK_CRON: ${{ github.event.schedule }}
+    steps:
+      - name: Bind to four UTC windows only, independently of the locked clock
+        id: trial
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          import os
+          now = datetime.now(timezone.utc)
+          times = {'53 17,23 19 12 *': [(19,18),(20,0)], '53 5,11 20 12 *': [(20,6),(20,12)]}
+          for d,h in times[os.environ['CLOCK_CRON']]:
+              slot = datetime(2026,12,d,h,tzinfo=timezone.utc)
+              if slot-timedelta(minutes=7) <= now < slot+timedelta(minutes=55):
+                  with open(os.environ['GITHUB_ENV'],'a') as out:
+                      print('TRIAL_SLOT='+slot.isoformat(),file=out)
+                  break
+          else:
+              raise SystemExit('Outside the December 2026 trial. Do not infer a fresh forecast.')
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b754e0e2c91400f46ded23b713c2dd2400c2b44
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify durable cycle-only wind archive
+        run: |
+          test "$(git rev-parse HEAD)" = 6b754e0e2c91400f46ded23b713c2dd2400c2b44
+          base64 -d research/withheld/wind-only.zip.b64 > "$RUNNER_TEMP/training.zip"
+          echo "4fb526cc3a5e653c9e222a0616cbae5d90136300f73e36d17716057b180c2d37  $RUNNER_TEMP/training.zip" | sha256sum -c -
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1
+          PYTHONPATH=research python -c "import research_clock, registry_link, clock_receipts, sys; assert 'torch' not in sys.modules"
+      - name: Read inert records from one immutable registry snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          head=$(gh api "$api/git/ref/heads/research/withheld-ridge-v1" --jq '.object.sha')
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+          echo "Research registry $head"
+          mkdir "$RUNNER_TEMP/registry"
+          gh api "$api/contents/withheld?ref=$head" --jq '.[].name' > "$RUNNER_TEMP/entries"
+          grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+-[0-9a-f]{64}\.json$' "$RUNNER_TEMP/entries" | sort -r | sed -n '1,4p' > "$RUNNER_TEMP/versions"
+          while read -r name; do
+            gh api "$api/contents/withheld/$name?ref=$head" --jq .content | base64 -d > "$RUNNER_TEMP/registry/$name"
+          done < "$RUNNER_TEMP/versions"
+      - name: Replay first two scheduled wind captures
+        run: |
+          PYTHONPATH=research python - <<'PY'
+          from clock_receipts import check_archive
+          import os
+          from pathlib import Path
+          archive = Path(os.environ['RUNNER_TEMP']) / 'training.zip'
+          check_archive(archive, ['cycle'])
+          damaged = archive.with_suffix('.truncated')
+          damaged.write_bytes(archive.read_bytes()[:-1])
+          for source, tasks in [(archive, ['monthly']), (archive, ['cycle','monthly']), (damaged, ['cycle'])]:
+              try:
+                  check_archive(source, tasks)
+              except ValueError:
+                  continue
+              raise RuntimeError('Archive guard failed')
+          print('Rejected wrong scope and truncation')
+          PY
+          for log in scheduled second; do
+            python research/clock_receipts.py "research/validation_retained/20261218/$log.log" "$RUNNER_TEMP/training.zip" cycle
+          done
+      - name: Withheld research only
+        working-directory: research
+        run: |
+          python - <<'PY'
+          import base64, gzip, hashlib, json, os, tempfile, time
+          from pathlib import Path
+          from research_clock import run_once, now, target
+          event = os.environ["CLOCK_EVENT"]
+          cron = os.environ["CLOCK_CRON"]
+          from datetime import datetime, timedelta
+          slot = datetime.fromisoformat(os.environ['TRIAL_SLOT'])
+          delta = (slot-now()).total_seconds()
+          if delta > 420:
+              raise RuntimeError('Invalid preparation window')
+          time.sleep(max(0,delta))
+          if not slot <= now() < slot+timedelta(minutes=55):
+              raise RuntimeError('Outside research window')
+          tasks = ['cycle']
+          print("EARLY_TRIAL", event, cron, os.environ["GITHUB_RUN_ID"], slot.isoformat(), flush=True)
+          archive = Path(os.environ["RUNNER_TEMP"])/"training.zip"
+          with tempfile.TemporaryDirectory() as work:
+              root = Path(work)
+              original = target(now())
+              for task in tasks:
+                  for attempt in range(3):
+                      if task == "cycle" and target(now()) != original:
+                          raise RuntimeError("Slot expired")
+                      try:
+                          status = run_once(root, archive, task)
+                          break
+                      except Exception as exc:
+                          print("Attempt failed", task, attempt+1, type(exc).__name__, flush=True)
+                          if task != "cycle" or attempt == 2:
+                              raise
+                          time.sleep(60)
+                  done, = root.glob(task+"-????????T??Z.json")
+                  row = json.loads(done.read_bytes())
+                  if row["publication_allowed"] is not False or row["status"] != status:
+                      raise RuntimeError("Unexpected release state")
+                  if task == "cycle":
+                      if status != "withheld" or row["site_days"] != 36:
+                          raise RuntimeError("Incomplete cycle")
+                  from registry_link import attach
+                  attach(root,row,(Path(os.environ['RUNNER_TEMP'])/'registry').glob('*.json'))
+                  if row['scheduled_utc'] != slot.isoformat() or row['issue'] != (slot-timedelta(hours=6)).isoformat():
+                      raise RuntimeError("Wrong issue")
+                  print("TRIAL_ONLY no acceptance or publication",flush=True)
+                  print(json.dumps({k:v for k,v in row.items() if k != "report"}), flush=True)
+                  # Retain only public weather evidence and research metadata in run logs.
+                  for path in sorted(root.glob("*.json")):
+                      data = path.read_bytes()
+                      encoded = base64.b64encode(gzip.compress(data,mtime=0)).decode()
+                      print("CLOCK_FILE", path.name, hashlib.sha256(data).hexdigest(), len(encoded))
+                      for i in range(0,len(encoded),768):
+                          print("CLOCK_PART",path.name,i,encoded[i:i+768])
+          PY
