@@ -1,0 +1,33 @@
+name: Phase 1 scheduled timing audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/phase1-timing.yml']
+  workflow_run:
+    workflows: ['Phase 1 research clock']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: >-
+      github.repository == 'Guyweather/guyweather.github.io' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'push' ||
+      (github.event.workflow_run.event == 'schedule' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/phase1-clock.yml'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e0209b09ab8eb14b8a61d0fde40eff0d1a7f9662
+          persist-credentials: false
+      - name: Measure actual scheduled intervals without changing acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id || '' }}
+        run: python3 research/cadence.py
