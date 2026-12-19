@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d1286d43c652cc23c5ee3c1864e7b0ff654a8fc2
+          ref: b621b05400243c1f07236eeb909b387f5843845c
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git rev-parse HEAD)" = d1286d43c652cc23c5ee3c1864e7b0ff654a8fc2
+          test "$(git rev-parse HEAD)" = b621b05400243c1f07236eeb909b387f5843845c
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15943989706/zip" > "$RUNNER_TEMP/training.zip"
           echo "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723  $RUNNER_TEMP/training.zip" | sha256sum -c -
       - name: Install CPU dependencies
