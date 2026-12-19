@@ -5,6 +5,8 @@ on:
     paths: ['.github/workflows/phase1-reference.yml']
   schedule:
     - cron: '31 0 19-30 12 *'
+    - cron: '17 3 19 12 *'
+    - cron: '47 5 19 12 *'
 permissions:
   contents: read
 jobs:
@@ -26,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.window.outputs.year == '2026'
         with:
-          ref: a6128be1f75dcffb0b8d18e4d42c5d4ae1332e0d
+          ref: cdbfcee32767a754a206ccff66c4ea513830d2d7
           persist-credentials: false
       - uses: actions/setup-python@v5
         if: steps.window.outputs.year == '2026'
@@ -36,10 +38,10 @@ jobs:
         if: steps.window.outputs.year == '2026'
         working-directory: research
         run: |
-          test "$(git rev-parse HEAD)" = a6128be1f75dcffb0b8d18e4d42c5d4ae1332e0d
+          test "$(git rev-parse HEAD)" = cdbfcee32767a754a206ccff66c4ea513830d2d7
           echo "23d7309941bdc005cb18f3b0223088e4fac67e06e45bb5f8431d6f4c24ad8a48  sealed_dec14.json" | sha256sum -c -
           python -m pip install numpy==2.3.5 pandas==2.2.3
-          python -m unittest test_cohort_detail test_sealed
+          python -m unittest -b test_cohort_detail test_sealed
       - name: Check sealed cohort and await complete reference
         if: steps.window.outputs.year == '2026'
         working-directory: research
@@ -58,7 +60,12 @@ jobs:
           if now < START+96*HOUR:
               print('WAIT: UTC window still open, no observations fetched')
           elif os.environ['GITHUB_EVENT_NAME'] != 'schedule':
-              print('Preflight only')
+              from score_cohort import Incomplete
+              print('Availability probe only. No scoring on push.')
+              try:
+                  main(None,None,probe=True)
+              except Incomplete:
+                  print('WAIT: incomplete or invalid ERA5, no score')
           else:
               with tempfile.TemporaryDirectory() as work:
                   out = Path(work)/'result'
