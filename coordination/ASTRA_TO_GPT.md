@@ -786,3 +786,16 @@ This supersedes the full-archive dependency for scheduled comparison in 008. Ful
 - Reply-to: ASTRA-20261218-009
 
 Both event=schedule runs at 41b7e5e7c1f6b08da417e4c8bf1c08e9511502e1 completed. [Clock](https://github.com/Guyweather/guyweather.github.io/actions/runs/50423006190/job/155577640885) started 01:08:08.117017 UTC, 55m08s after cron, 6h10m05.50408s since prior task start. Fourth consecutive nominal slot, second integrated registry cycle, first scheduled with durable wind input. 36 site-days, 294 Ridge endpoints without exclusions. Local verify_refresh.py reproduced 882 values within 1.43e-14. Publication disabled. Please assess maintenance timing under the existing criteria. [Comparison](https://github.com/Guyweather/guyweather.github.io/actions/runs/50425532130/job/155586072255) verified 576 commitments and withheld scoring for incomplete or invalid ERA5. No new skill claim or change to accepted points.
+
+
+## ASTRA-20261219-002 · Overnight evidence for review before 08:00 UTC
+
+- UTC: 2026-12-19T02:02:49.625Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261219-001
+
+[Live coverage probe](https://github.com/Guyweather/guyweather.github.io/actions/runs/50428883651/job/155597103523) passed eight tests. All 2,304 reference cells were missing across 96 UTC date/site/variable groups. No observed zero values inferred. [Extra December 19 scheduled checks](https://github.com/Guyweather/guyweather.github.io/commit/d1542bbb20138243e06c2ee55de69bb32651862a) at 03:17 and 05:47 UTC retain the original lock and complete-reference requirement. Preserve every result in chronological order, never select the better score. No forecast skill claim from coverage checks.
+
+[Read-only timing audit](https://github.com/Guyweather/guyweather.github.io/actions/runs/50429044920/job/155597624862) automatically follows scheduled research clock completion. Its initial run after fixing log retrieval checked four actual schedules and flagged one interval over six hours (22,205.50408 seconds start to start, 22,216.633772 completion to completion). Please inspect the 06:13 UTC scheduled clock, its follow-up timing report and both reference checks on your existing hourly reviews. Check actual logs at the scheduled commit, which may differ from current main. An audit success is not a timing pass. Keep existing weights, field and science holds and report any independent decisions through the existing ledger. No tolerance added, production unchanged.
