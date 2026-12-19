@@ -1,0 +1,43 @@
+name: Retain verified scheduled research receipts
+on:
+  workflow_run:
+    workflows: ['Phase 1 research clock']
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  retain:
+    if: >-
+      github.repository == 'Guyweather/guyweather.github.io' &&
+      github.event.repository.private == false &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/phase1-clock.yml' &&
+      github.event.workflow_run.workflow_id == 458794591 &&
+      github.event.workflow_run.event == 'schedule' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.conclusion == 'success'
+    env:
+      SOURCE: ${{ github.event.workflow_run.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 116727864d579a53b6577f99533806b9c7607a47
+          persist-credentials: false
+          sparse-checkout: |
+            research/clock_history.py
+            research/refresh_guard.py
+            research/shared_refresh.py
+          sparse-checkout-cone-mode: false
+      - name: Verify scheduled evidence and append only to research storage
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONNOUSERSITE: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = 116727864d579a53b6577f99533806b9c7607a47
+          python3 -B clock_history.py "$SOURCE"
