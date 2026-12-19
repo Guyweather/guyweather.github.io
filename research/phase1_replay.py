@@ -15,9 +15,8 @@ if __name__ == "__main__":
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import joblib, torch
+import joblib
 from paired_export import MODELS, VARIABLES, FEATURES, export_pairs
-from replay_precision import checked_predict as predict
 from phase1_inference import _load
 
 PIN = "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723"
@@ -45,6 +44,8 @@ def site_errors(pairs, variable, used):
 
 
 def replay(root, site_path=None):
+    import torch
+    from replay_precision import checked_predict as predict
     df = pd.read_parquet(root / "paired.parquet")
     original = pd.read_csv(root / "metrics.csv").set_index(["variable", "model"])
     print("Rows", len(df), "incomplete", df.isna().any(axis=1).sum(), flush=True)
