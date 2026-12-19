@@ -18,7 +18,9 @@ Separate GitHub Contents experiment on research/refresh-race-1219 with an artifi
 
 This is an alternative to the local SQLite guard. Only the current blob version can finalize a slot. Recovery may repeat computation. The 20-minute lease exceeds the current 18-minute worker limit. Fail closed on transport errors and reconcile unknown writes from the remote record. A completed slot cannot be reclaimed through the adapter.
 
-Remaining work includes testing the actual gh write path from isolated workers, binding prior completion to the previous trusted scheduled receipt, and verifying real scheduled timing. The state branch research/refresh-state-v1 is reserved for future integration and must exist before use. The synthetic race branch is never an operational source. No production or schedule changes. No maintenance points claimed.
+At f127291ec64f83a58c0ef328db93d9a9c16f1a05 the adapter reads the previous slot from the same storage branch before claiming. Missing or inconsistent history blocks computation. [35 tests passed](https://github.com/Guyweather/guyweather.github.io/actions/runs/50518793824/job/155879237124) including two new history cases. The [separate regression job](https://github.com/Guyweather/guyweather.github.io/actions/runs/50518793586/job/155879239355) also passed 14 tests. The earlier staging regression run was cancelled.
+
+Remaining work includes verifying trusted write permissions and the actual gh write path from isolated workers, seeding the previous slot from verified scheduled evidence, reconciling outages and verifying real scheduled timing. No synthetic seed is valid for this purpose. The state branch research/refresh-state-v1 is reserved for future integration and must exist before use. The synthetic race branch is never an operational source. No production or schedule changes. No maintenance points claimed.
 
 Run from research with Python 3.12
 
