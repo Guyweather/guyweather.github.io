@@ -8,6 +8,7 @@ import base64, gzip, hashlib, json, sys, tempfile, time
 import pandas as pd
 from single_collect import HOUR, UTC, fetch
 from single_audit import validate
+from concurrent.futures import ThreadPoolExecutor
 from prospective_check import build, load_models
 from score_cohort import URL, references
 
@@ -45,30 +46,45 @@ def main(path, folder):
     print('TRAIN_END',times.max(),flush=True)
     issues=sorted({o-i*6*HOUR for o in ORIGINS for i in range(5)})
     runs={}
-    for issue in issues:
-        retry(fetch,issue,folder)
+    def collect(issue):
+        try:
+            retry(fetch,issue,folder)
+        except (ValueError,URLError,TimeoutError) as e:
+            print('UNAVAILABLE',issue,type(e).__name__,str(e))
+            return
         obj=json.loads((folder/issue.strftime('%Y%m%dT%HZ.json')).read_bytes())
         received,group=validate(obj,issue)
         print('SOURCE',issue.isoformat(),received.isoformat(),obj['sha256'],flush=True)
         # Assumed availability for historical sensitivity only. Real receipts above.
-        runs[issue]=(issue+timedelta(hours=8,minutes=25),group)
-        time.sleep(1)
+        return (issue+timedelta(hours=8,minutes=25),group)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        runs=dict(zip(issues,pool.map(collect,issues)))
     batches=[]
     for origin in ORIGINS:
+        missing=[origin-i*6*HOUR for i in range(5) if not runs[origin-i*6*HOUR]]
+        if missing:
+            print('EXCLUDED',origin,missing)
+            continue
         rows=build(runs,models,origin=origin,cutoff=runs[origin][0])
         if len(rows)!=576 or len({(r['site'],r['valid'],r['variable']) for r in rows})!=576:
             raise ValueError('Incomplete sample')
-        batches.append(rows)
+        batches.append((origin.isoformat(),rows))
     print('FORECAST_SHA',hashlib.sha256(json.dumps(batches,sort_keys=True,allow_nan=False).encode()).hexdigest(),flush=True)
     out=[]
-    for origin,rows in zip(ORIGINS,batches,strict=True):
-        ref=retry(get_ref,origin)
+    for stamp,rows in batches:
+        origin=datetime.fromisoformat(stamp)
+        try:
+            ref=retry(get_ref,origin)
+        except (ValueError,URLError,TimeoutError) as err:
+            print('REFERENCE_EXCLUDED',origin,err)
+            continue
         for r in rows:
             if r['variable']=='precipitation' and r['model']!='raw':
                 raise ValueError('Rain correction')
             y=ref[r['site'],r['valid'],r['variable']]
             out.append(dict(**r,origin=origin.isoformat(),era5=y))
         time.sleep(1)
+    if not out: raise ValueError("No complete windows")
     data=json.dumps(out,separators=(',',':'),allow_nan=False).encode()
     stream=base64.b64encode(gzip.compress(data,mtime=0)).decode()
     print('EARLIER_FILE',hashlib.sha256(data).hexdigest(),len(stream))
