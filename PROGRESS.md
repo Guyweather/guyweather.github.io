@@ -221,3 +221,8 @@ HOLD maintenance 0/10; fixed total 60/100. New event=schedule query at main a0a4
 ## December 19 UTC · Supplementary historical test
 
 [Earlier weather comparison](https://github.com/Guyweather/guyweather.github.io/blob/eba08b3c58aa52a3941d66966927a93c24206092/research/earlier_review.md) used two of four planned GFS origins (December 6–7). December 8–9 excluded for unavailable archive inputs. Local replay of 1,152 pairs with 720 distinct references against ERA5 found wind MAE down 17.2%, temperature up 12.4% and humidity up 49.0%. Rainfall unchanged. Historical simulation only. No acceptance or release change.
+
+
+## December 19 UTC · Temperature and humidity research
+
+[Local residual experiment](https://github.com/Guyweather/guyweather.github.io/blob/5259bb0f47d1033c30e8ec6479da2bd16ffa967e/research/local_review.md) for temperature and humidity on days 2–4. The [historical test](https://github.com/Guyweather/guyweather.github.io/actions/runs/50435798485) improved MAE by 34.4% and 34.2% respectively. Eight additional 00 UTC origins improved by 21.4% and 23.8% on average. Two 12 UTC stress origins worsened for both variables. Different dates and hours prevent attributing the reversal to cycle time. No changes to the prospective lock, raw GFS site or accepted points.
