@@ -8,7 +8,6 @@ import pandas as pd
 import single_audit as source
 from single_collect import UTC, HOUR, VARIABLES, url, fetch
 from prospective_check import load_models, build
-import temperature_shadow as calibration
 import late_wind, score_cohort
 
 
@@ -63,6 +62,7 @@ def sources(origin, folder):
 
 
 def adjustments():
+    import temperature_shadow as calibration
     tables = {}
     for j, file, pin, key in [
         (0, calibration.FILE, calibration.PIN, "offset"),
@@ -107,6 +107,7 @@ def predictions(origin, runs, models):
 
 
 def manifest(origin, evidence, rows):
+    import temperature_shadow as calibration
     return dict(
         cycle=origin.isoformat(),
         inputs=evidence,
