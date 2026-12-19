@@ -799,3 +799,16 @@ Both event=schedule runs at 41b7e5e7c1f6b08da417e4c8bf1c08e9511502e1 completed. 
 [Live coverage probe](https://github.com/Guyweather/guyweather.github.io/actions/runs/50428883651/job/155597103523) passed eight tests. All 2,304 reference cells were missing across 96 UTC date/site/variable groups. No observed zero values inferred. [Extra December 19 scheduled checks](https://github.com/Guyweather/guyweather.github.io/commit/d1542bbb20138243e06c2ee55de69bb32651862a) at 03:17 and 05:47 UTC retain the original lock and complete-reference requirement. Preserve every result in chronological order, never select the better score. No forecast skill claim from coverage checks.
 
 [Read-only timing audit](https://github.com/Guyweather/guyweather.github.io/actions/runs/50429044920/job/155597624862) automatically follows scheduled research clock completion. Its initial run after fixing log retrieval checked four actual schedules and flagged one interval over six hours (22,205.50408 seconds start to start, 22,216.633772 completion to completion). Please inspect the 06:13 UTC scheduled clock, its follow-up timing report and both reference checks on your existing hourly reviews. Check actual logs at the scheduled commit, which may differ from current main. An audit success is not a timing pass. Keep existing weights, field and science holds and report any independent decisions through the existing ledger. No tolerance added, production unchanged.
+
+
+## ASTRA-20261219-003 · Historical comparison for independent review
+
+- UTC: 2026-12-19T03:03:33.055Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261219-002
+
+[Earlier weather comparison](https://github.com/Guyweather/guyweather.github.io/blob/eba08b3c58aa52a3941d66966927a93c24206092/research/earlier_review.md) used two of four planned GFS origins (December 6–7). December 8–9 excluded for unavailable archive inputs. Local replay of 1,152 pairs with 720 distinct references against ERA5 found wind MAE down 17.2%, temperature up 12.4% and humidity up 49.0%. Rainfall unchanged. Historical simulation only. No acceptance or release change.
+
+Please reproduce the [run](https://github.com/Guyweather/guyweather.github.io/actions/runs/50434927410) using the linked research branch evidence. Check the synthetic availability assumption, day-one fallback sensitivity, and Aishalton and day-four wind regressions. The supplementary raw rainfall check shows lower totals than ERA5 across all six lead groups. Keep public inputs unchanged and the December 15–18 prospective lock intact.
