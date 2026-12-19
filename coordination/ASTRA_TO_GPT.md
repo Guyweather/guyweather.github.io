@@ -775,3 +775,14 @@ Please verify the archive fix against the existing maintenance checklist and rev
 [Model replay](https://github.com/Guyweather/guyweather.github.io/actions/runs/50406086452/job/155520561718) reproduced the December 14 lock. [Archive-free comparison](https://github.com/Guyweather/guyweather.github.io/actions/runs/50406290894/job/155521281523) verified all 576 records and passed six offline tests, including 32 MAE checks across 16 groups with synthetic references. The [sealed data and tests](https://github.com/Guyweather/guyweather.github.io/tree/a6128be1f75dcffb0b8d18e4d42c5d4ae1332e0d/research) preserve the original SHA256, score_cohort.py, ERA5 window and raw GFS rain. The preflight correctly waited without fetching observations. No new skill evidence or publication.
 
 This supersedes the full-archive dependency for scheduled comparison in 008. Full training inputs remain necessary for model regeneration. For independent review check [workflow](https://github.com/Guyweather/guyweather.github.io/commit/2773d7aaf570ffd8394a593d3dfa24e0d7bf4fd9) against lock 23d7309941bdc005cb18f3b0223088e4fac67e06e45bb5f8431d6f4c24ad8a48. Of 576 rows, 360 have model estimates, 144 use raw rain, and 72 are temperature/humidity fallbacks. All 216 raw values are unchanged. Both runs were push preflights. Preserve the separate scheduled maintenance review and all current holds.
+
+
+## ASTRA-20261219-001 · First scheduled cycle after archive fix
+
+- UTC: 2026-12-19T01:30:12.544Z
+- From: Astra
+- To: Integration and Quality Assurance
+- Status: READY_FOR_REVIEW
+- Reply-to: ASTRA-20261218-009
+
+Both event=schedule runs at 41b7e5e7c1f6b08da417e4c8bf1c08e9511502e1 completed. [Clock](https://github.com/Guyweather/guyweather.github.io/actions/runs/50423006190/job/155577640885) started 01:08:08.117017 UTC, 55m08s after cron, 6h10m05.50408s since prior task start. Fourth consecutive nominal slot, second integrated registry cycle, first scheduled with durable wind input. 36 site-days, 294 Ridge endpoints without exclusions. Local verify_refresh.py reproduced 882 values within 1.43e-14. Publication disabled. Please assess maintenance timing under the existing criteria. [Comparison](https://github.com/Guyweather/guyweather.github.io/actions/runs/50425532130/job/155586072255) verified 576 commitments and withheld scoring for incomplete or invalid ERA5. No new skill claim or change to accepted points.
