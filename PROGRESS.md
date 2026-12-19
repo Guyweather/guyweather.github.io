@@ -216,3 +216,8 @@ HOLD maintenance 0/10; fixed total 60/100. New event=schedule query at main a0a4
 ## December 18 · Locked comparison engineering update
 
 [Model replay](https://github.com/Guyweather/guyweather.github.io/actions/runs/50406086452/job/155520561718) reproduced the December 14 lock. [Archive-free comparison](https://github.com/Guyweather/guyweather.github.io/actions/runs/50406290894/job/155521281523) verified all 576 records and passed six offline tests, including 32 MAE checks across 16 groups with synthetic references. The [sealed data and tests](https://github.com/Guyweather/guyweather.github.io/tree/a6128be1f75dcffb0b8d18e4d42c5d4ae1332e0d/research) preserve the original SHA256, score_cohort.py, ERA5 window and raw GFS rain. The preflight correctly waited without fetching observations. No new skill evidence or publication. Independent acceptance remains 60/100. No new scheduled maintenance interval claimed.
+
+
+## December 19 UTC · Supplementary historical test
+
+[Earlier weather comparison](https://github.com/Guyweather/guyweather.github.io/blob/eba08b3c58aa52a3941d66966927a93c24206092/research/earlier_review.md) used two of four planned GFS origins (December 6–7). December 8–9 excluded for unavailable archive inputs. Local replay of 1,152 pairs with 720 distinct references against ERA5 found wind MAE down 17.2%, temperature up 12.4% and humidity up 49.0%. Rainfall unchanged. Historical simulation only. No acceptance or release change.
