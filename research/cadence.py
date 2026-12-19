@@ -61,7 +61,10 @@ def main():
             continue
         job,=[j for j in get(f'runs/{rid}/jobs')['jobs'] if j['name']=='audit' and j['conclusion']=='success']
         jid=int(job['id'])
-        log=subprocess.check_output(['gh','api',api+f'jobs/{jid}/logs']).decode('utf-8-sig')
+        url=os.environ['GITHUB_API_URL']+'/'+api+f'jobs/{jid}/logs'
+        log=subprocess.check_output(['curl','--fail','--silent','--show-error',
+            '--location','--proto','=https','--retry','2','--max-time','25',
+            '--header','@-',url],input=('Authorization: Bearer '+os.environ['GH_TOKEN']+'\n').encode()).decode('utf-8-sig')
         row=receipt(log,rid)
         print('AUDIT run',rid,'job',jid,'start',row['triggered_utc'])
         if previous:
