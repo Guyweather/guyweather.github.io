@@ -1,0 +1,42 @@
+name: Monthly source replay and multiday crop budget
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/receipt-and-water.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 91ab25dd356be496b218dee0da5a75cef78cbd8a
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve pinned data and separate diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/withheld/2026-12-05-50321443300-f3dbcb94320cd39897510fc89d036f6ef2b517a16298d20e944c0c76e7030fc2.json?ref=75b080b4d8028c2442c77d9733c06e9640e2130b' > registry.json
+          gh api repos/Guyweather/guyweather.github.io/actions/jobs/155225091004/logs > original.log
+          for file in monthly_receipt.py test_dual_sequences.py; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/Guyweather/guyweather.github.io/contents/research/$file?ref=bfb8d70f1d56fc0df74888141744a712cd6cf4ad" > "research/$file"
+          done
+      - name: Check 200 growing-root and wetting sequences against draft
+        working-directory: research
+        run: |
+          python -m pip install numpy==2.3.5 pandas==2.2.3
+          python -m unittest test_dual_sequences test_dual_schedule test_surface_evaporation test_fao56_example38
+      - name: Reconstruct monthly fit from retained December job
+        if: always()
+        run: python research/monthly_receipt.py original.log registry.json
