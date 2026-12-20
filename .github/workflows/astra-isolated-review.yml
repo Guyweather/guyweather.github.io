@@ -22,5 +22,5 @@ jobs:
       - name: Run offline review without data writes
         working-directory: research
         run: |
-          python -m unittest -v test_shared_refresh test_astra_handoff test_crop_water test_fao56_example38
+          python -m unittest -v test_shared_refresh test_astra_handoff test_crop_water test_fao56_example38 test_field_diagnostic test_dual_schedule test_surface_evaporation test_surface_budget test_score_forward_panel
           python crop_pair.py
