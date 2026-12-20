@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 4fb4e71a11d99aed4a613a02976fb320c7954503
+          ref: 817851894dcb2139c4b83a88e3b557d2bac6e5da
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -30,15 +30,20 @@ jobs:
             research/replay_worker.py
             research/timed_audit.py
             research/test_timed_audit.py
+            research/operational_timing.py
+            research/test_operational_timing.py
       - name: Verify actual worker intervals
         working-directory: research
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -m unittest -v test_timed_audit
+          python3 -m unittest -v test_timed_audit test_operational_timing
           python3 timed_audit.py
+          python3 operational_timing.py
       - uses: actions/upload-artifact@v4
         with:
           name: external-timing-${{ github.run_id }}
-          path: research/timing.json
+          path: |
+            research/timing.json
+            research/operational.json
           retention-days: 60
