@@ -54,3 +54,33 @@ class TestPanel(unittest.TestCase):
         one[SLOTS[0]]=one[SLOTS[1]]
         with self.assertRaises(ValueError):
             compare(one,self.ref)
+
+class TestCommonReference(unittest.TestCase):
+    def test_constant_gain(self):
+        TestPanel.setUpClass()
+        out=compare(TestPanel.panel,TestPanel.ref)
+        for row in out['paired_sensitivity'].values():
+            self.assertEqual((row['rows'],row['reference_cells'],row['valid_hours']),(12096,1404,234))
+            self.assertEqual(row['equal_reference_weight'],-1)
+            self.assertEqual(set(row['omit_valid_utc_date'].values()),{-1})
+            for b in row['block_hours'].values():
+                self.assertEqual((b['p2_5'],b['p97_5']),(-1.,-1.))
+
+    def test_weighting_and_reproducibility(self):
+        field={}
+        for i in range(234):
+            for s in SITES:
+                count=sum(1 for offset in range(0,168,6) if offset<=i<offset+72)
+                field[FIRST+i*H,s]=[float(i<6)]*count
+        a=summarize(field,SITES)
+        self.assertEqual(a,summarize(dict(reversed(list(field.items()))),SITES))
+        self.assertAlmostEqual(a['row_weighted'],6*6/12096)
+        self.assertAlmostEqual(a['equal_reference_weight'],6/234)
+        self.assertGreater(a['block_hours']['24']['p97_5'],0.)
+        field[next(iter(field))].append(0.)
+        with self.assertRaises(ValueError):
+            summarize(field,SITES)
+
+    def test_gap(self):
+        with self.assertRaises(ValueError):
+            summarize({},SITES)
