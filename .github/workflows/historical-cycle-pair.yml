@@ -22,6 +22,32 @@ jobs:
         run: |
           gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/withheld/2026-12-05-50321443300-f3dbcb94320cd39897510fc89d036f6ef2b517a16298d20e944c0c76e7030fc2.json?ref=75b080b4d8028c2442c77d9733c06e9640e2130b' > registry.json
           gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/paired_cycles.py?ref=d5b368ccd2a50de810e3dc1b86178a2fdf2efef8' > paired_cycles.py
+      - name: Reuse the seven prior responses and diagnose missing values
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, zipfile, io, subprocess
+          from pathlib import Path
+          import re
+          url='repos/Guyweather/guyweather.github.io/actions/runs/50577607100/artifacts'
+          a,=json.loads(subprocess.check_output(['gh','api',url]))['artifacts']
+          b=subprocess.check_output(['gh','api',a['archive_download_url'],'--allow-escape-sequences'])
+          assert hashlib.sha256(b).hexdigest()=='6fa84fa2010229a8a98f098e48ca7133bd88cb4a5cb6bf13555e4f04592d5508'
+          z=zipfile.ZipFile(io.BytesIO(b))
+          root=Path('paired')
+          root.mkdir()
+          for n in z.namelist():
+              if re.fullmatch(r'2026[0-9]{4}T12Z.json',n):
+                  (root/n).write_bytes(z.read(n))
+                  for i,site in enumerate(json.loads(z.read(n))):
+                      for v in ['temperature_2m','relative_humidity_2m']:
+                          gaps=[h for h,x in enumerate(site['hourly'][v]) if x is None]
+                          if gaps:
+                              print("NULL",n,i,v,len(gaps),min(gaps),max(gaps),sum(h//24 in (2,3,4) and h%24<12 for h in gaps))
+          assert len(list(root.glob('*.json')))==7
+          PY
       - name: Same UTC targets and frozen model, no fitting
         working-directory: research
         run: python3 -B paired_cycles.py
