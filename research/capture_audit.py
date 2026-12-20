@@ -55,6 +55,8 @@ def audit(run):
         x.split()[3] for x in log.splitlines() if x.split()[1:2]==['FORWARD_PART']),validate=True))
     check(hashlib.sha256(data).hexdigest()==result['digest'])
     record = json.loads(data)
+    from numerical_replay import replay
+    result['maximum_replay_error'] = replay(record)
     created = stamp(record['created'])
     check(stamp(original['started_at'])<=stamp(cycle['triggered_utc'])
           and stamp(job['started_at'])<=created<stamp(job['completed_at'])+timedelta(seconds=1))
