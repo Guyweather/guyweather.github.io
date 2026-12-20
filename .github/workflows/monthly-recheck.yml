@@ -1,0 +1,40 @@
+name: Monthly convergence and reload evidence
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/monthly-recheck.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b1618a4ce434480a7054384564c8cd782a17643b
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve pinned data and separate diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/withheld/2026-12-05-50321443300-f3dbcb94320cd39897510fc89d036f6ef2b517a16298d20e944c0c76e7030fc2.json?ref=75b080b4d8028c2442c77d9733c06e9640e2130b' > 2026-12-05-50321443300-f3dbcb94320cd39897510fc89d036f6ef2b517a16298d20e944c0c76e7030fc2.json
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/monthly_recheck.py?ref=5c88fa35af1df2dc7975e4549779c75c53f2f9f3' > research/monthly_recheck.py
+      - name: Repeat training and inspect convergence without promotion
+        run: |
+          python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0
+          python research/monthly_recheck.py 2026-12-05-50321443300-f3dbcb94320cd39897510fc89d036f6ef2b517a16298d20e944c0c76e7030fc2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monthly-replay-evidence
+          path: replay_summary.json
+          if-no-files-found: error
