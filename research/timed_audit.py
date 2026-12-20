@@ -32,6 +32,7 @@ def api(path,log=False):
 
 def read_result(log,run,slot):
     entries=[line.partition(' ')[2] for line in log.splitlines()]
+    ensure(not any(x.startswith('Attempt failed') for x in entries))
     mark,=[s for s in entries if s.startswith('EXTERNAL_CLOCK ')]
     ensure(mark==f'EXTERNAL_CLOCK wake push external {run} {slot.isoformat()}')
     done,=[s for s in entries if s.startswith('FINISHED ')]
@@ -71,7 +72,10 @@ def inspect(slot):
         return dict(problem=r['conclusion'] or r['status'],run=r['id'])
     job,=[j for j in api(f"actions/runs/{r['id']}/jobs")['jobs']
           if j['name']=='audit' and j['conclusion']=='success']
-    row=read_result(api(f"actions/jobs/{job['id']}/logs",True),r['id'],slot)
+    from replay_worker import replay
+    log=api(f"actions/jobs/{job['id']}/logs",True)
+    row=read_result(log,r['id'],slot)
+    row['replay']=replay(log,slot,row,api)
     ensure(sent<=utc(job['started_at'])<=utc(row['start'])
            and utc(row['ready'])<utc(job['completed_at'])+timedelta(seconds=1))
     return dict(row,marker=sha,requested=sent.isoformat(),job=job['id'])
@@ -94,7 +98,7 @@ def review(now,lookup=inspect):
                 gaps={k:(utc(row[k])-utc(previous[k])).total_seconds()
                       for k in ('start','completed','ready')}
                 row.update(gap_seconds=gaps)
-                ok=all(0<gaps[k]<=21600 for k in ('start','completed'))
+                ok=all(0<gaps[k]<=21600 for k in ('start','completed','ready'))
                 row['within_bound']=ok
                 streak=streak+1 if ok else 0
             previous=row
