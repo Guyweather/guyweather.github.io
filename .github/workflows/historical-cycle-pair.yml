@@ -1,0 +1,32 @@
+name: Matched historical forecast cycles
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/historical-cycle-pair.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c173643f438984a956c5e75dd757a60299553bde
+          persist-credentials: false
+      - name: Retrieve fixed comparison and prior registry
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/withheld/2026-12-05-50321443300-f3dbcb94320cd39897510fc89d036f6ef2b517a16298d20e944c0c76e7030fc2.json?ref=75b080b4d8028c2442c77d9733c06e9640e2130b' > registry.json
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/paired_cycles.py?ref=d5b368ccd2a50de810e3dc1b86178a2fdf2efef8' > paired_cycles.py
+      - name: Same UTC targets and frozen model, no fitting
+        working-directory: research
+        run: python3 -B paired_cycles.py
+      - uses: actions/upload-artifact@v4
+        with:
+          path: research/paired/
+          name: historical-paired-weather
+          retention-days: 60
