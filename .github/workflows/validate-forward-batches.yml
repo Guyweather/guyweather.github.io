@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: d7a25c5fdf3a9deceed1cbd5c14683f4b23bac1b
+          ref: cbd16bb5a67b11c6a534ff19241994cff9d2b1d6
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -34,11 +34,13 @@ jobs:
             research/refresh_guard.py
             research/shared_refresh.py
             research/capture_audit.py
+            research/numerical_replay.py
       - name: Verify complete issued data before scoring
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git rev-parse HEAD)" = d7a25c5fdf3a9deceed1cbd5c14683f4b23bac1b
+          test "$(git rev-parse HEAD)" = cbd16bb5a67b11c6a534ff19241994cff9d2b1d6
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/local.log?ref=c173643f438984a956c5e75dd757a60299553bde' > research/local.log
           python3 research/capture_audit.py $RUN_IDS
       - uses: actions/upload-artifact@v4
         with:
