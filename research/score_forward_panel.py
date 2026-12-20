@@ -9,6 +9,7 @@ import json, hashlib, math, sys
 
 from forward_receipt import FIRST, H, SITES, check_grid, check_source, stamp, require
 from numerical_replay import replay
+from panel_uncertainty import summarize
 
 SLOTS = tuple(FIRST+6*i*H for i in range(28))
 END = SLOTS[-1]+120*H
@@ -77,6 +78,7 @@ def compare(panel,ref):
     require(set(panel)==set(SLOTS))
     errors=defaultdict(list)
     distinct=set()
+    cells=defaultdict(lambda: defaultdict(list))
     for issue in SLOTS:
         require(check_grid(panel[issue])==issue)
         for site,lead,t,v,x,y,bad in panel[issue]['rows']:
@@ -87,6 +89,7 @@ def compare(panel,ref):
             require(type(a) in (int,float) and math.isfinite(a)
                     and (-80<a<65 if v==VARS[0] else 0<=a<=100))
             distinct.add(key)
+            cells[v][stamp(t),site].append(abs(y-a)-abs(x-a))
             for group in ('overall','site/'+site,'day/'+str(lead),'cycle/'+str(issue.hour),
                           'origin/'+issue.isoformat(),'site_day/'+site+'/'+str(lead)):
                 errors[v,group].append((abs(x-a),abs(y-a),bad))
@@ -97,7 +100,12 @@ def compare(panel,ref):
         result.append(dict(variable=v,group=g,n=len(rows),fallback=sum(flags),
                            raw_mae=mean(raw),candidate_mae=mean(corrected),
                            difference=mean(corrected)-mean(raw)))
-    return dict(distinct_reference_cells=len(distinct),rows=28*864,metrics=result,
+    sensitivity={v:summarize(cells[v],SITES) for v in VARS}
+    for row in result:
+        if row['group']=='overall':
+            require(math.isclose(row['difference'],sensitivity[row['variable']]['row_weighted'],
+                                 rel_tol=1e-10,abs_tol=1e-10))
+    return dict(paired_sensitivity=sensitivity,distinct_reference_cells=len(distinct),rows=28*864,metrics=result,
                 publication_allowed=False,automatic_approval=False)
 
 
