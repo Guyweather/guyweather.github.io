@@ -40,7 +40,7 @@ jobs:
       - if: steps.window.outputs.active == 'true'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 6252f27dc13a5d4d30c30b7eff68ea1eac14c195
+          ref: 47cdc1b00fe9575c252ba9ed1d775e67ca12b6ee
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -50,6 +50,7 @@ jobs:
             research/shared_refresh.py
             research/capture_audit.py
             research/numerical_replay.py
+            research/panel_uncertainty.py
             research/score_forward_panel.py
             research/test_score_forward_panel.py
             research/collect_panel.py
@@ -59,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git rev-parse HEAD)" = 6252f27dc13a5d4d30c30b7eff68ea1eac14c195
+          test "$(git rev-parse HEAD)" = 47cdc1b00fe9575c252ba9ed1d775e67ca12b6ee
           gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/local.log?ref=c173643f438984a956c5e75dd757a60299553bde' > research/local.log
           cd research
           python3 -m unittest -bv test_score_forward_panel
