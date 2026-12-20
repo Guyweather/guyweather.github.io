@@ -21,7 +21,7 @@ class Audit(unittest.TestCase):
         self.assertEqual(r['observed_streak'],1)
 
     def test_microsecond(self):
-        for k in ('start','completed'):
+        for k in ('start','completed','ready'):
             def late(t):
                 row=sample(t)
                 if t==FIRST+4*SIX:
@@ -36,6 +36,6 @@ class Audit(unittest.TestCase):
                publication_allowed=False,status='withheld')
         log=f'Z EXTERNAL_CLOCK wake push external 10 {t}\nZ FINISHED wake {t} {t} {t} {t} 294\nZ {json.dumps(c)}'
         self.assertEqual(read_result(log,10,FIRST)['run'],10)
-        for changed in (log.replace('wake','probe'),log.replace('294','293'),log+'\n'+log):
+        for changed in ('Z Attempt failed cycle 1 TimeoutError\n'+log,log.replace('wake','probe'),log.replace('294','293'),log+'\n'+log):
             with self.assertRaises(ValueError):
                 read_result(changed,10,FIRST)
