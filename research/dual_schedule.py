@@ -51,14 +51,22 @@ class EarlyWetting:
         start=max(0.,self.de-wetted)
         surface_dp=max(0.,wetted-self.de)
         kr=min(1.,(self.tew-start)/(self.tew-self.rew))
-        ke=min(kr*(kcmax-kcb),few*kcmax)
-        end=min(self.tew,start+ke*eto/few)
+        demand_ke=min(kr*(kcmax-kcb),few*kcmax)
+        # Surface depletion is local to the exposed wetted fraction. Apply
+        # its field-average water limit to both layers before updating state.
+        available=(self.tew-start)*few
+        limited=demand_ke*eto>available
+        ke=available/eto if limited else demand_ke
+        evaporation=ke*eto
+        end=self.tew if limited else min(self.tew,start+evaporation/few)
         b=dual_root_zone_day(eto=eto,kcb=kcb,ke=ke,taw=taw,p=p,depletion=prior,
                              rain_net=rain,irrigation_net=net)
         self.de,self.fw=end,fw
         return dict(method='dual_early',diagnostic_only=True,publication_allowed=False,
                     applied_observation=prescribed,threshold_at_dawn=due,
                     net_irrigation_mm=net,gross_irrigation_mm=gross,
+                    evaporation_limited=limited,soil_evaporation_mm=evaporation,
+                    exposed_wetted_fraction=few,
                     surface_depletion_mm=end,surface_drainage_mm=surface_dp,
                     wetted_fraction=fw,kr=kr,kcb=kcb,ke=ke,kc=b['kc'],
                     after_wetting_mm=b['start'],stress_coefficient=b['ks'],
@@ -66,3 +74,4 @@ class EarlyWetting:
                     readily_available_water=p*taw,threshold_exceeded=b['end']>p*taw,
                     reason=('observed application' if prescribed else 'dawn refill' if gross
                             else 'capacity unavailable' if request else 'no dawn refill'))
+
