@@ -14,10 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 5cb3fc0b4beead619f22e00e7c416a7ad9a0058c
+          ref: 4fb4e71a11d99aed4a613a02976fb320c7954503
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            research/pilot.json
+            research/verify_refresh.py
+            research/replay_worker.py
             research/timed_audit.py
             research/test_timed_audit.py
       - name: Verify actual worker intervals
