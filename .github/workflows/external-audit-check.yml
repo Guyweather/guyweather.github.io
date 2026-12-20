@@ -1,0 +1,34 @@
+name: External timing audit preflight
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/external-audit-check.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5cb3fc0b4beead619f22e00e7c416a7ad9a0058c
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            research/timed_audit.py
+            research/test_timed_audit.py
+      - name: Verify actual worker intervals
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m unittest -v test_timed_audit
+          python3 timed_audit.py --preflight
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-timing-${{ github.run_id }}
+          path: research/timing.json
+          retention-days: 60
