@@ -1,0 +1,74 @@
+name: Timing and sealed forecast readiness
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/operational-preflight.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 817851894dcb2139c4b83a88e3b557d2bac6e5da
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            research/pilot.json
+            research/verify_refresh.py
+            research/replay_worker.py
+            research/timed_audit.py
+            research/test_timed_audit.py
+            research/operational_timing.py
+            research/test_operational_timing.py
+      - name: Verify actual worker intervals
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m unittest -v test_timed_audit test_operational_timing
+          python3 timed_audit.py
+          python3 operational_timing.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-timing-${{ github.run_id }}
+          path: |
+            research/timing.json
+            research/operational.json
+          retention-days: 60
+
+  sealed:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ONEDNN_MAX_CPU_ISA: AVX2
+      ATEN_CPU_CAPABILITY: avx2
+      MKL_ENABLE_INSTRUCTIONS: AVX2
+      OPENBLAS_CORETYPE: Haswell
+    steps:
+      - id: window
+        run: echo "year=$(date -u +%Y)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.window.outputs.year == '2026'
+        with:
+          ref: cdbfcee32767a754a206ccff66c4ea513830d2d7
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.year == '2026'
+        with:
+          python-version: '3.12'
+      - name: Verify frozen forecasts and exercise the scoring path offline
+        if: steps.window.outputs.year == '2026'
+        working-directory: research
+        run: |
+          test "$(git rev-parse HEAD)" = cdbfcee32767a754a206ccff66c4ea513830d2d7
+          echo "23d7309941bdc005cb18f3b0223088e4fac67e06e45bb5f8431d6f4c24ad8a48  sealed_dec14.json" | sha256sum -c -
+          python -m pip install numpy==2.3.5 pandas==2.2.3
+          python -m unittest -b test_cohort_detail test_sealed
