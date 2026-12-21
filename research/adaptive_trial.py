@@ -85,6 +85,8 @@ def experiment(d):
         check(np.isfinite(pred).all() and (pred>=low-1e-9).all() and (pred<=high+1e-9).all())
         diff = pred-y[val,None]
         keys = d.loc[val,['location','lead']].reset_index(drop=True)
+        from adaptive_uncertainty import contrast
+        contrast(t[val],keys,diff,var)
         keys['month'] = t[val].month
         for group,idx in [(('all',0,0),np.arange(len(diff))),*keys.groupby(['location','lead','month'],observed=True).indices.items()]:
             z=diff[idx]
