@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 817851894dcb2139c4b83a88e3b557d2bac6e5da
+          ref: c266c23f0a806c4e26ef1a90e12b8278139b37e7
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -32,14 +32,16 @@ jobs:
             research/test_timed_audit.py
             research/operational_timing.py
             research/test_operational_timing.py
+            research/availability_review.py
+            research/test_availability_review.py
       - name: Verify actual worker intervals
         working-directory: research
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -m unittest -v test_timed_audit test_operational_timing
+          python3 -m unittest -v test_timed_audit test_operational_timing test_availability_review
           python3 timed_audit.py
-          python3 operational_timing.py
+          python3 availability_review.py
       - uses: actions/upload-artifact@v4
         with:
           name: external-timing-${{ github.run_id }}
