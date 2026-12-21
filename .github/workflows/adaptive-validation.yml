@@ -1,0 +1,42 @@
+name: Withheld adaptive development validation
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/adaptive-validation.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 37f887601940e8e93c95608881d15c005a3e951e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install numpy==2.3.5 pandas==2.2.3 pyarrow==26.0.1
+          cd research
+          python -m unittest -v test_adaptive_trial
+      - name: Verify retained artifact and extract only the paired table
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Guyweather/guyweather.github.io/actions/artifacts/15943989706/zip --allow-escape-sequences > archive.zip
+          echo "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723  archive.zip" | sha256sum -c -
+          unzip -p archive.zip paired.parquet > paired.parquet
+      - run: python research/adaptive_trial.py paired.parquet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: development-validation-only
+          path: adaptive_validation.csv
+          if-no-files-found: error
+          retention-days: 60
