@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: c266c23f0a806c4e26ef1a90e12b8278139b37e7
+          ref: 2e49be220653ef821ee23a17b962d251250fdf60
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -34,18 +34,26 @@ jobs:
             research/test_operational_timing.py
             research/availability_review.py
             research/test_availability_review.py
+            research/provider_evidence.py
+            research/delivery_comparison.py
+            research/test_provider_evidence.py
       - name: Verify actual worker intervals
         working-directory: research
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -m unittest -v test_timed_audit test_operational_timing test_availability_review
+          python3 -m unittest -v test_provider_evidence test_timed_audit test_operational_timing test_availability_review
           python3 timed_audit.py
           python3 availability_review.py
+          python3 provider_evidence.py
+          python3 delivery_comparison.py "${{ github.event.workflow_run.id }}"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: external-timing-${{ github.run_id }}
           path: |
             research/timing.json
             research/operational.json
+            research/provider.json
+            research/delivery_pairs.json
           retention-days: 60
