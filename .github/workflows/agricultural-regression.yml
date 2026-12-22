@@ -10,6 +10,7 @@ on:
       - 'research/*irrigation_inputs.mjs'
       - 'research/*staged_schedule.mjs'
       - 'research/*staged_irrigation_controller.mjs'
+      - 'research/*staged_farmer_form.mjs'
       - '.github/workflows/agricultural-regression.yml'
   workflow_dispatch:
 permissions:
@@ -37,3 +38,4 @@ jobs:
           node test_irrigation_inputs.mjs
           node test_staged_schedule.mjs
           node test_staged_irrigation_controller.mjs
+          node test_staged_farmer_form.mjs
