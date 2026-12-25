@@ -38,7 +38,7 @@ def read_zip(data,folder):
 
 
 def collect(folder):
-    events=get('workflows/validate-forward-batches.yml/runs?branch=main&event=workflow_run&per_page=100')
+    events=get('workflows/validate-forward-batches.yml/runs?branch=main&event=workflow_run&created=2026-12-20..2026-12-27&per_page=100')
     require(events['total_count']<=100)
     ids=[50577302408]
     for r in events['workflow_runs']:
