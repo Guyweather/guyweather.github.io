@@ -1,0 +1,71 @@
+name: Independent review inputs for Phase 1 maintenance
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/maintenance-review-bundle.yml']
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: read
+jobs:
+  audit:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6793d4b717ffb30bacabc54688560fc37ed7c6b3
+          persist-credentials: false
+      - name: Enumerate checks and retrieve unchanged monthly inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api','repos/Guyweather/guyweather.github.io/'+path]))
+          pr=api('pulls/5')
+          sha=pr['head']['sha']
+          assert pr['draft'] and pr['state']=='open' and sha=='91ab25dd356be496b218dee0da5a75cef78cbd8a'
+          report={}
+          for tag,path in [('head',sha),('test_merge',pr['merge_commit_sha'])]:
+              if not path:
+                  print('Missing merge SHA')
+                  continue
+              checks=api('commits/'+path+'/check-runs?filter=all&per_page=100')
+              assert checks['total_count']==len(checks['check_runs'])
+              result=[(c['name'],c['id'],c['status'],c['conclusion']) for c in checks['check_runs']]
+              print(tag,path,result)
+              report[tag]=dict(sha=path,checks=result)
+          Path('checks.json').write_text(json.dumps(report,indent=2))
+          PY
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/withheld/2026-12-05-50321443300-f3dbcb94320cd39897510fc89d036f6ef2b517a16298d20e944c0c76e7030fc2.json?ref=75b080b4d8028c2442c77d9733c06e9640e2130b' > registry.json
+          gh api repos/Guyweather/guyweather.github.io/actions/jobs/155225091004/logs --allow-escape-sequences > monthly.log
+      - name: Reconstruct 2 monthly versions without production modules
+        run: |
+          python3 -m pip install numpy==2.3.5
+          python3 research/monthly_receipt.py monthly.log registry.json
+      - name: Verify schedule continuity, absence and controlled recovery
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m unittest test_worker_watch test_timed_audit test_provider_evidence test_recovery_budget test_shared_refresh
+          python3 recovery_replay.py
+          python3 timed_audit.py
+          python3 availability_review.py
+          python3 provider_evidence.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maintenance-evidence-${{ github.run_id }}
+          path: |
+            checks.json
+            research/recovery.json
+            research/timing.json
+            research/operational.json
+            research/provider.json
+          retention-days: 60
