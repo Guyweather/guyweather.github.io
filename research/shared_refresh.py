@@ -95,7 +95,16 @@ def put(record, expected):
         payload['sha']=expected
     else:
         require(record['state']=='leased' and record['generation']==1)
-    return api(path,payload)['content']['sha']
+    try:
+        return api(path,payload)['content']['sha']
+    except subprocess.TimeoutExpired:
+        # A PUT can commit even when the acknowledgement is lost. Never
+        # repeat it. Continue only for an exact, versioned readback.
+        current = api(path+'?ref='+BRANCH)
+        raw = base64.b64decode(''.join(current['content'].split()),validate=True)
+        require(raw == encoded(record).encode() and
+                re.fullmatch('[a-f0-9]{40}',current['sha']) is not None)
+        return current['sha']
 
 
 def acquire(slot, worker):
