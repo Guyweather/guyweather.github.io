@@ -1,0 +1,27 @@
+name: Phase 1 resilience checks
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/phase1-resilience.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ec098a5ea76a8b999730e56439045b808a80bacc
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /research/*.py
+            /research/pilot.json
+      - name: Verify research recovery, model selection and water balances
+        working-directory: research
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-env"
+          source "$RUNNER_TEMP/qa-env/bin/activate"
+          python -m pip install numpy==2.2.6 pandas==2.2.3
+          python -m unittest -bv test_phase1_resilience test_adaptive_trial test_shared_refresh test_crop_water test_dual_schedule test_dual_sequences test_recovery_budget test_provider_evidence test_worker_watch test_timed_audit test_score_forward_panel test_eto_panel_reference
