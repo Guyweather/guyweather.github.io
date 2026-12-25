@@ -1,0 +1,85 @@
+name: Withheld local day ET0 comparison
+on:
+  workflow_run:
+    workflows: ['Phase 1 research clock']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: >-
+      github.repository == 'Guyweather/guyweather.github.io' &&
+      github.event.repository.private == false &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.workflow_id == 458794591 &&
+      github.event.workflow_run.event == 'schedule' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.path == '.github/workflows/phase1-clock.yml' &&
+      (startsWith(github.event.workflow_run.created_at, '2026-12-31T06:') ||
+       startsWith(github.event.workflow_run.created_at, '2027-01-') && contains(github.event.workflow_run.created_at, 'T06:'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - id: window
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, json
+          from datetime import datetime, timezone, date
+          now=datetime.now(timezone.utc)
+          if date(2026,12,31)<=now.date()<=date(2027,1,14) and 6<=now.hour<12:
+              info=json.loads(subprocess.check_output(['gh','api','repos/Guyweather/guyweather.github.io/actions/artifacts?name=eto-reanalysis-v1&per_page=100']))
+              if info['total_count']==0:
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+                      print('active=true',file=f)
+          PY
+      - if: steps.window.outputs.active == 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 371124af84dd60248150bcf96be43ca25b8f5d18
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            research/clock_history.py
+            research/forward_receipt.py
+            research/refresh_guard.py
+            research/shared_refresh.py
+            research/capture_audit.py
+            research/numerical_replay.py
+            research/score_forward_panel.py
+            research/test_score_forward_panel.py
+            research/collect_panel.py
+            research/pilot.json
+            research/eto_daily.py
+            research/eto.py
+            research/provider_evidence.py
+            research/timed_audit.py
+            research/verify_refresh.py
+            research/panel_uncertainty.py
+            research/panel_eto_impact.py
+            research/eto_panel_reference.py
+            research/test_eto_panel_reference.py
+      - name: Verify complete issued data before scoring
+        if: steps.window.outputs.active == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = 371124af84dd60248150bcf96be43ca25b8f5d18
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/local.log?ref=c173643f438984a956c5e75dd757a60299553bde' > research/local.log
+          cd research
+          python3 -m unittest -bv test_score_forward_panel
+          python3 -m unittest -bv test_eto_panel_reference
+          python3 -c "from collect_panel import Path,collect; folder=Path('inventory'); folder.mkdir(); collect(folder)"
+          python3 panel_eto_impact.py
+          python3 eto_panel_reference.py
+      - if: steps.window.outputs.active == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eto-reanalysis-v1
+          path: research/eto_comparison/
+          retention-days: 60
+          if-no-files-found: ignore
