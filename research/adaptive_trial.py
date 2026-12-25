@@ -28,8 +28,15 @@ def predict(model,x):
 
 
 def choose(raw,delta,gain,weight,margin,eligible):
-    check(np.isfinite(raw).all() and np.isfinite(margin) and margin>=0)
+    raw,delta,gain,weight,eligible = map(np.asarray,(raw,delta,gain,weight,eligible))
+    # A column vector can silently broadcast to an entire site-by-site matrix.
+    check(raw.ndim==1 and raw.size>0 and all(a.shape==raw.shape for a in (delta,gain,weight,eligible)))
+    check(eligible.dtype.kind=='b' and all(a.dtype.kind in 'iuf' for a in (raw,delta,gain,weight)))
+    check(np.isfinite(raw).all() and np.isscalar(margin) and np.isfinite(margin) and margin>=0)
     valid = eligible & np.isfinite(delta) & np.isfinite(gain) & np.isfinite(weight)
+    raw,delta,gain,weight = (a.astype(float,copy=False) for a in (raw,delta,gain,weight))
+    with np.errstate(over='ignore',invalid='ignore'):
+        valid &= np.isfinite(raw+delta)
     yes = valid & (gain>margin)
     a = np.where(valid,np.clip(weight,0,1),0.)
     d = np.where(valid,delta,0.)
@@ -105,3 +112,4 @@ if __name__=='__main__':
     print(result[result.site=='all'].to_string(index=False))
     print('seconds',time.perf_counter()-started,'nominal leads only, no approval')
     result.to_csv('adaptive_validation.csv',index=False)
+
