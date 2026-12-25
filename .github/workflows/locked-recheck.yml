@@ -1,0 +1,41 @@
+name: Frozen comparison replay and missed trigger check
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/locked-recheck.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e553d3b4ac8d7108799bf844ac33639296893400
+          persist-credentials: false
+      - name: Retrieve pinned forecast bytes and original outcome log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Guyweather/guyweather.github.io/actions/jobs/159827944643/logs --allow-escape-sequences > original.log
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/sealed_dec14.json?ref=cdbfcee32767a754a206ccff66c4ea513830d2d7' > sealed.json
+      - name: Recalculate locked metrics without importing the original models or scorer
+        working-directory: research
+        run: |
+          LOCKED_LOG=../original.log LOCKED_ROWS=../sealed.json python3 -m unittest -v test_locked_recheck
+          python3 locked_recheck.py ../original.log ../sealed.json
+      - name: Check missing Dec 21 midnight wake against the Dec 25 noon worker
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          from timed_audit import inspect,utc,ensure
+          missed=inspect(utc('2026-12-21T00:00:00+00:00'))
+          latest=inspect(utc('2026-12-25T12:00:00+00:00'))
+          ensure(missed==dict(problem='missing marker') and latest['run']==51779061723)
+          print('Historical miss detected',missed,'positive control',latest['run'],latest['replay']['values'])
+          PY
