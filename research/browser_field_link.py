@@ -70,6 +70,15 @@ with server(audit=True) as app, sync_playwright() as pw:
             assert abs(float(cells[3])-ref["gross_mm"]) <= .000501
             assert abs(float(cells[4])-ref["gross_l"]) <= .050001
             assert cells[5].strip()
+        # A failed transport must hide both tables and allow a clean retry.
+        page.route("**/check", lambda route: route.abort(), times=1)
+        el("#scenario button").click()
+        el("#check-result").filter(has_text="Weather check interrupted").wait_for()
+        assert el("#scenario button").is_enabled()
+        assert el("#daily-rows tr").count() == el("#audit-rows tr").count() == 0
+        el("#scenario button").click()
+        el("#audit-panel").wait_for()
+        assert el("#daily-rows tr").count() == 6 and el("#audit-rows tr").count() == 12
         print(mode, "12 dated QA scenarios matched independent net, gross and litre values")
         if mode != "baseline":
             el("[name=capacity]").fill("0")
@@ -176,6 +185,11 @@ with server(refresh=store, audit=True) as app, sync_playwright() as pw:
     el("#check-result").filter(has_text="Weather changed").wait_for()
     assert el("#daily-rows tr").count() == 0
     assert el("#audit-rows tr").count() == 0
+    assert el("#scenario button").is_disabled()
+    el("[name=stage0]").fill("25")
+    assert el("#scenario button").is_disabled()
+    assert "Weather changed" in el("#check-result").inner_text()
+    assert el("#scenario").get_attribute("aria-busy") == "false"
     page.clock.fast_forward(5 * 3600 * 1000 + 5000)
     assert el("#scenario button").is_disabled()
     page.reload()
