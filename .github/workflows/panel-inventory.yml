@@ -1,0 +1,51 @@
+name: Verify prospective batch inventory
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/panel-inventory.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6252f27dc13a5d4d30c30b7eff68ea1eac14c195
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            research/clock_history.py
+            research/forward_receipt.py
+            research/refresh_guard.py
+            research/shared_refresh.py
+            research/capture_audit.py
+            research/numerical_replay.py
+            research/score_forward_panel.py
+            research/test_score_forward_panel.py
+            research/collect_panel.py
+            research/pilot.json
+      - name: Verify complete issued data before scoring
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = 6252f27dc13a5d4d30c30b7eff68ea1eac14c195
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/local.log?ref=c173643f438984a956c5e75dd757a60299553bde' > research/local.log
+          cd research
+          python3 -m unittest -bv test_score_forward_panel
+          python3 - <<'PY'
+          from collect_panel import collect,Path
+          from score_forward_panel import SLOTS,load_captures,datetime,UTC
+          folder=Path('inventory')
+          folder.mkdir()
+          collect(folder)
+          panel=load_captures(folder)
+          now=datetime.now(UTC)
+          for i,t in enumerate(SLOTS):
+              status='verified' if t in panel else 'overdue' if i+2<len(SLOTS) and SLOTS[i+2]<=now else 'pending'
+              print('ISSUE',t,status)
+          print('TOTAL',len(panel),sum(len(x['rows']) for x in panel.values()))
+          PY
