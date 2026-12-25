@@ -44,7 +44,12 @@ const byId=id=>document.getElementById(id);
 const field=byId("farm");
 field.closest("section").after(byId("research-panel").content.cloneNode(true));
 const panel=byId("experiment"), scenario=byId("scenario"), result=byId("check-result");
-let generation=0;
+let generation=0, changed=false;
+const runButton=scenario.querySelector("button");
+function busy(value){
+  scenario.setAttribute("aria-busy",String(value));
+  runButton.disabled=value || changed || Boolean(expires && Date.now()>=expires);
+}
 const snapshot="@@token@@", expires=@@expires@@;
 const audit=@@audit@@;
 byId("standard-note").hidden=audit;
@@ -101,11 +106,12 @@ function renderDaily(report,checked){
   byId("daily-review").hidden=false;
 }
 function expire(){
-  if(!expires || Date.now()<expires)return false;
+  if(!changed && (!expires || Date.now()<expires))return false;
   generation++;
   clearDaily();
-  result.textContent="Weather expired. Reload and check the dates before trying again.";
-  scenario.querySelector("button").disabled=true;
+  busy(false);
+  result.textContent=changed?"Weather changed. Reload and confirm the new dates.":"Weather expired. Reload and check the dates before trying again.";
+
   return true;
 }
 if(expires){
@@ -125,7 +131,7 @@ for(const [key,title] of Object.entries({
   capacity:"Maximum gross application (mm/day)", infiltration:"Infiltration limit (mm/day)",
   runoff:"Runoff fraction (0–1)",capillary:"Capillary contribution (mm/day)"
 })) number("limits",key,title,"any");
-function resetResult(){generation++;clearDaily();result.textContent="";expire();}
+function resetResult(){generation++;busy(false);clearDaily();result.textContent="";expire();}
 function syncPanel(){
   resetResult();
   panel.hidden=byId("save-field").hidden || field.hidden;
@@ -140,10 +146,11 @@ byId("place").addEventListener("change",()=>{scenario.reset();syncPanel()});
 scenario.oninput=resetResult;
 scenario.onsubmit=async event=>{
   event.preventDefault();
-  if(expire())return;
+  if(expire() || runButton.disabled)return;
   if(panel.hidden||byId("save-field").hidden)return;
   clearDaily();
   const token=++generation;
+  busy(true);
   result.textContent="Checking weather and crop inputs…";
   try {
     const {field:checked}=JSON.parse(decodeURIComponent(byId("save-field").href.split(",")[1]));
@@ -151,19 +158,29 @@ scenario.onsubmit=async event=>{
     const durations=[0,1,2,3].map(i=>inputs["stage"+i]);
     const response=await fetch("/check",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({...inputs,durations,field:checked,snapshot}),signal:AbortSignal.timeout(10000)});
-    const report=await response.json();
+
     if(token!==generation || expire())return;
     if(response.status===409){
-      result.textContent="Weather changed. Reload and confirm the new dates.";
+      changed=true;
+      expire();
       return;
     }
+    const report=await response.json();
+    if(token!==generation || expire())return;
     if(!response.ok || report.snapshot!==snapshot || report.site!==checked.location || report.mode!==checked.mode || report.days!==6 ||
        report.actionable!==false || report.publication_allowed!==false || report.balance_checked!==(checked.mode!=="baseline"))throw Error();
     renderDaily(report,checked);
     result.textContent="Six days checked for "+report.site+". ET₀ and crop demand calculated."+
       (report.balance_checked?" Soil water balance verified for this scenario.":"")+" No irrigation advice issued.";
-  }catch{
-    if(token===generation)result.textContent="Check unavailable. Verify the planting date, stage lengths and field values, then retry.";
+  }catch(error){
+    if(token===generation && !expire()){
+      clearDaily();
+      result.textContent=error.name==="TimeoutError" || error.name==="TypeError"
+        ?"Weather check interrupted. Check your connection and try again."
+        :"Check unavailable. Verify the planting date, stage lengths and field values, then retry.";
+    }
+  }finally{
+    if(token===generation)busy(false);
   }
 };
 </script>
