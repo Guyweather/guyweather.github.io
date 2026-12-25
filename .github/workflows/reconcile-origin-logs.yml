@@ -1,0 +1,77 @@
+name: Reconcile prospective captures with both original job logs
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/reconcile-origin-logs.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6252f27dc13a5d4d30c30b7eff68ea1eac14c195
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            research/clock_history.py
+            research/forward_receipt.py
+            research/refresh_guard.py
+            research/shared_refresh.py
+            research/capture_audit.py
+            research/numerical_replay.py
+            research/score_forward_panel.py
+            research/test_score_forward_panel.py
+            research/collect_panel.py
+            research/pilot.json
+      - name: Verify complete issued data before scoring
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = 6252f27dc13a5d4d30c30b7eff68ea1eac14c195
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/local.log?ref=c173643f438984a956c5e75dd757a60299553bde' > research/local.log
+          cd research
+          python3 -m unittest -bv test_score_forward_panel
+          python3 - <<'PY'
+          from collect_panel import collect,Path
+          from score_forward_panel import SLOTS,load_captures,datetime,UTC
+          folder=Path('inventory')
+          folder.mkdir()
+          collect(folder)
+          panel=load_captures(folder)
+          from capture_audit import audit
+          from forward_receipt import stamp, H, require
+          from numerical_replay import replay
+          import json, hashlib
+          now=datetime.now(UTC)
+          required={t for t in SLOTS if now>=t+12*H}
+          require(required.issubset(panel) and set(panel)==set(SLOTS[:len(panel)]))
+          summary=[]
+          for issue,record in sorted(panel.items()):
+              key=issue.strftime('%Y%m%dT%HZ')
+              original=folder/key
+              proof=json.loads((original/'audit.json').read_bytes())
+              audit(proof['forward_run'])
+              fresh=Path('validated')/key
+              for part in ['predictions','source','cycle','audit']:
+                  f=part+'.json'
+                  require(json.loads((original/f).read_bytes())==json.loads((fresh/f).read_bytes()))
+              lead=(stamp(proof['earliest_valid'])-stamp(proof['created'])).total_seconds()
+              require(lead>36*3600)
+              summary.append(dict(issue=key,source_job=proof['source_job'],forward_job=proof['forward_job'],
+                  created=proof['created'],earliest_valid=proof['earliest_valid'],advance_seconds=lead,
+                  digest=proof['digest'],rows=proof['rows'],fallback=proof['fallback'],max_difference=replay(record)))
+          print('RECONCILED',len(summary),sum(x['rows'] for x in summary),min(x['advance_seconds'] for x in summary),
+                max(x['max_difference'] for x in summary),sum(x['fallback'] for x in summary))
+          Path('reconciliation.json').write_text(json.dumps(dict(records=summary,skill_verified=False,publication_allowed=False),indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          path: research/reconciliation.json
+          name: origin-audit-${{ github.run_id }}
+          retention-days: 60
+          if-no-files-found: error
