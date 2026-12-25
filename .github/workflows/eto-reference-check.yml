@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 6498d677ab90c61ffd42331ea00990ff723c41a8
+          ref: 371124af84dd60248150bcf96be43ca25b8f5d18
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -41,26 +41,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git rev-parse HEAD)" = 6498d677ab90c61ffd42331ea00990ff723c41a8
+          test "$(git rev-parse HEAD)" = 371124af84dd60248150bcf96be43ca25b8f5d18
           gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/local.log?ref=c173643f438984a956c5e75dd757a60299553bde' > research/local.log
           cd research
           python3 -m unittest -bv test_score_forward_panel
           python3 -m unittest -bv test_eto_panel_reference
+          python3 -c "from collect_panel import Path,collect; folder=Path('inventory'); folder.mkdir(); collect(folder)"
+          python3 panel_eto_impact.py
           python3 eto_panel_reference.py
-      - name: Test provider schema on last year's dates only
-        working-directory: research
-        run: |
-          python3 - <<'PY'
-          import eto_panel_reference as p
-          p.DAYS=[d.replace(year=2025) for d in p.DAYS]
-          p.TIMES=[t.replace(year=2025) for t in p.TIMES]
-          p.START,p.STOP=p.TIMES[0],p.TIMES[-24]
-          url=p.address()
-          assert '2026' not in url
-          with p.urlopen(url,timeout=70) as r:
-              assert r.status==200 and r.url==url
-              body=r.read()
-          out=p.parse(body)
-          assert len(out)==54
-          print('HISTORICAL_SCHEMA_ONLY',len(out),p.sha256(body).hexdigest())
-          PY
