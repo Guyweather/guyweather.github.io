@@ -27,7 +27,7 @@ jobs:
           cd research
           gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/check_week_receipts.py?ref=de641bfff8645fcd7eb2560336195c7bce208450' > check_week_receipts.py
           for job in 160244506722 160244725214 160383249340 160383480340; do
-            gh api "repos/Guyweather/guyweather.github.io/actions/jobs/$job/logs" > "$job.log"
+            gh api --allow-escape-sequences "repos/Guyweather/guyweather.github.io/actions/jobs/$job/logs" > "$job.log"
           done
       - name: Check year boundary and separate six-day clock from seven-day planner
         working-directory: research
