@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 50020be4e6a418381d9dde31aa34d5ca86815adb
+          ref: e15aec871c23f78758f29e18cc1d5e1a08ae3db5
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -23,6 +23,7 @@ jobs:
             research/clock_history.py
             research/shared_refresh.py
             research/refresh_guard.py
+            research/receipt_policy.py
             research/consume_refresh.py
             research/test_consume_refresh.py
             research/verify_refresh.py
@@ -53,6 +54,9 @@ jobs:
           python3 - <<'PY'
           import json
           a,b,c=[json.load(open(p+'.json')) for p in ('primary-50708700812','primary-51992865497','timed-51983782628')]
+          assert not any(x['authority']['final'] for x in (a,b,c))
+          assert b['authority']['role']=='reconciled' and c['authority']['role']=='provisional'
+          assert all(x['monthly']['replayed']==882 for x in (a,b,c))
           assert a['worker_problem']=='missing marker' and a['route']=='primary'
           assert b['selected_run']==c['selected_run']==51983782628
           assert b['route']==c['route']=='timed' and b['et0_rain_digest']==c['et0_rain_digest']
