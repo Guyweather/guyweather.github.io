@@ -17,7 +17,8 @@ for mode in ('baseline','accurate','enhanced'):
     if mode!='baseline':
         assert p['depth']==0.5 and f['field_capacity']==0.3 and f['wilting_point']==0.1 and f['current_moisture']==0.2 and p['depletion']==0.5
         assert p['runoff']==0.1 and p['infiltration']==35 and p['capacity']==30 and p['capillary']==0
-    for start in s.dates:
+    for offset in range(7):
+        start=s.start+timedelta(days=offset)
         assert start.hour==4
         # Point weather at midnight through 23h, intervals ending at 01h through next midnight.
         ts=[start+timedelta(hours=h) for h in range(25)]
@@ -25,7 +26,8 @@ for mode in ('baseline','accurate','enhanced'):
         solar=math.fsum(c['radiation'][stamp] for stamp in ts[1:])*.0036
         rain=math.fsum(c['raw_rain'][stamp] for stamp in ts[1:])
         et=eto(min(t),max(t),min(rh),max(rh),math.fsum(wind)/24,c['latitude'],c['elevation'],start.timetuple().tm_yday,solar)['eto_mm_day']
-        demand=et*.30
+        assert p["durations"][:2]==[20,30] and f["planting_date"]=="2026-12-01"
+        demand=et*(.30+.50*max(0,15+offset-20)/30)
         row=dict(date=str(start.date()),rain=rain,eto=et,crop_et=demand)
         for scenario,precip in (('point',rain),('dry',0)):
             if mode=='baseline':

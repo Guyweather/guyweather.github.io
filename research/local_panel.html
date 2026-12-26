@@ -7,14 +7,14 @@
     <form id="scenario">
       <div id="stages"></div>
       <div id="soil-scenario" hidden>
-        <p>Use the starting soil moisture on @@first@@. Hold root depth, daily limits and runoff fraction constant for this six-day test. Rainfall is the raw forecast, with no uncertainty range.</p>
+        <p>Use the starting soil moisture on @@first@@. Hold root depth, daily limits and runoff fraction constant for this seven-day test. Rainfall is the raw forecast, with no uncertainty range.</p>
         <div id="limits"></div>
       </div>
-      <button>Run six-day check</button>
+      <button>Run seven-day check</button>
       <p role="status" id="check-result"></p>
     </form>
     <div id="daily-review" hidden>
-      <h3>Six-day research estimates</h3>
+      <h3>Seven-day research estimates</h3>
       <p>All water depths are in mm per day. ET₀ is reference water use. Crop demand is ET₀ multiplied by the crop coefficient (Kc), before water stress. It is not an amount to apply.</p>
       <div class="scroll" tabindex="0" role="region" aria-label="Daily field estimates">
         <table>
@@ -61,7 +61,7 @@ function clearDaily(){
 }
 function renderDaily(report,checked){
   const rows=report.daily, soil=report.balance_checked;
-  if(!Array.isArray(rows)||rows.length!==6)throw Error();
+  if(!Array.isArray(rows)||rows.length!==7)throw Error();
   const keys=["raw_rain_mm","eto_mm_day","kc","crop_et_mm"];
   if(soil)keys.push("rain_infiltrated_mm");
   const body=document.createDocumentFragment();
@@ -167,10 +167,10 @@ scenario.onsubmit=async event=>{
     }
     const report=await response.json();
     if(token!==generation || expire())return;
-    if(!response.ok || report.snapshot!==snapshot || report.site!==checked.location || report.mode!==checked.mode || report.days!==6 ||
+    if(!response.ok || report.snapshot!==snapshot || report.site!==checked.location || report.mode!==checked.mode || report.days!==7 ||
        report.actionable!==false || report.publication_allowed!==false || report.balance_checked!==(checked.mode!=="baseline"))throw Error();
     renderDaily(report,checked);
-    result.textContent="Six days checked for "+report.site+". ET₀ and crop demand calculated."+
+    result.textContent="Seven days checked for "+report.site+". ET₀ and crop demand calculated."+
       (report.balance_checked?" Soil water balance verified for this scenario.":"")+" No irrigation advice issued.";
   }catch(error){
     if(token===generation && !expire()){

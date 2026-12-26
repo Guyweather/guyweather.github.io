@@ -43,7 +43,7 @@ class Local(unittest.TestCase):
             for mode in ("baseline", "accurate", "enhanced"):
                 report = m.run(example(mode, site))
                 rows = report.pop("daily")
-                self.assertEqual(len(rows), 6)
+                self.assertEqual(len(rows), 7)
                 for i, row in enumerate(rows):
                     self.assertEqual(row["date"], f"2026-12-{16+i}")
                     self.assertAlmostEqual(
@@ -56,7 +56,7 @@ class Local(unittest.TestCase):
                     dict(
                         site=site,
                         mode=mode,
-                        days=6,
+                        days=7,
                         balance_checked=mode != "baseline",
                         actionable=False,
                         publication_allowed=False,
@@ -83,7 +83,7 @@ class Local(unittest.TestCase):
             case = example("enhanced", site)
             case.update(infiltration=0.01, runoff=0.25)
             rows = m.run(case, snapshot)["daily"]
-            for start, row in zip(snapshot.dates, rows, strict=True):
+            for start, row in zip(m.planning_dates(snapshot), rows, strict=True):
                 # Points at 00..23 local, accumulated intervals ending 01..24.
                 points = [cycle["weather"][start + i * m.HOUR] for i in range(24)]
                 t, rh, wind = zip(*points)
@@ -106,8 +106,8 @@ class Local(unittest.TestCase):
                     row["rain_infiltrated_mm"], min(0.01, 0.75 * rain)
                 )
                 self.assertAlmostEqual(row["eto_mm_day"], reference)
-                # Cassava age 15..20 days, initial Kc including transition start.
-                self.assertAlmostEqual(row["crop_et_mm"], reference * 0.30)
+                # Age 21 is one day into a 30-day development stage.
+                self.assertAlmostEqual(row["crop_et_mm"], reference * (0.30 + (0.50 / 30 if start.day == 22 else 0)))
 
 
 class PrivateSchedule(unittest.TestCase):
@@ -126,3 +126,15 @@ class PrivateSchedule(unittest.TestCase):
                 for item in row["audit"]:
                     self.assertEqual(item["litres"], 0)
                     self.assertEqual(item["reason"], "no irrigation needed")
+
+
+class SeventhDay(unittest.TestCase):
+    def test_no_truncated_schedule(self):
+        for stream, offset in (("weather",23), ("radiation",24), ("raw_rain",24)):
+            snap = m.archive()
+            end = snap.start + (6 * 24 + offset) * m.HOUR
+            del snap.sites["Lethem"][stream][end]
+            for mode in ("baseline", "accurate", "enhanced"):
+                with self.subTest(stream=stream, mode=mode):
+                    with self.assertRaises((ValueError,KeyError)):
+                        m.run(example(mode), snap, audit=True)

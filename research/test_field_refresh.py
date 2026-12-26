@@ -29,7 +29,7 @@ class RefreshTests(unittest.TestCase):
         for name in snap.sites:
             for mode in ("baseline", "accurate", "enhanced"):
                 check = run(example(mode, name), snap)
-                self.assertEqual(check["days"], 6)
+                self.assertEqual(check["days"], 7)
                 self.assertEqual(check["balance_checked"], mode != "baseline")
                 self.assertFalse(check["actionable"] or check["publication_allowed"])
 
@@ -66,7 +66,7 @@ class RefreshTests(unittest.TestCase):
         snap = read_snapshot(PATH, ISSUE)
         html = panel(snap, True)
         self.assertIn(snap.digest, html)
-        self.assertIn("2026-12-17 through 2026-12-22", html)
+        self.assertIn("2026-12-17 through 2026-12-23", html)
         self.assertIn("REFRESHED WEATHER", html)
         self.assertNotIn("@@", html)
         self.assertIn("ARCHIVED WEATHER", panel(archive(), False))

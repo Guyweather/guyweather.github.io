@@ -45,14 +45,14 @@ with server(audit=True) as app, sync_playwright() as pw:
             ):
                 el("[name=" + k + "]").fill(str(case[k]))
         el("#scenario button").click()
-        el("#check-result").filter(has_text="Six days checked for Lethem").wait_for()
+        el("#check-result").filter(has_text="Seven days checked for Lethem").wait_for()
         assert ("balance verified" in el("#check-result").inner_text()) == (
             mode != "baseline"
         )
         assert el("#daily-review").is_visible()
-        assert el("#daily-rows tr").count() == 6
+        assert el("#daily-rows tr").count() == 7
         assert el("#daily-rows th").first.inner_text() == "2026-12-16"
-        assert el("#daily-rows th").last.inner_text() == "2026-12-21"
+        assert el("#daily-rows th").last.inner_text() == "2026-12-22"
         assert el("#soil-heading").is_visible() == (mode != "baseline")
         assert el("#daily-rows tr").first.locator("td").count() == (
             4 if mode == "baseline" else 5
@@ -61,7 +61,7 @@ with server(audit=True) as app, sync_playwright() as pw:
         assert el("#audit-panel").is_visible()
         actual = el("#audit-rows tr").evaluate_all(
             "rows=>rows.map(r=>Array.from(r.cells,c=>c.textContent))")
-        assert len(actual) == 12
+        assert len(actual) == 14
         for j, cells in enumerate(actual):
             day = expected[mode][j//2]
             ref = day["dry" if j%2 else "point"]
@@ -78,21 +78,21 @@ with server(audit=True) as app, sync_playwright() as pw:
         assert el("#daily-rows tr").count() == el("#audit-rows tr").count() == 0
         el("#scenario button").click()
         el("#audit-panel").wait_for()
-        assert el("#daily-rows tr").count() == 6 and el("#audit-rows tr").count() == 12
-        print(mode, "12 dated QA scenarios matched independent net, gross and litre values")
+        assert el("#daily-rows tr").count() == 7 and el("#audit-rows tr").count() == 14
+        print(mode, "14 dated QA scenarios matched independent net, gross and litre values")
         if mode != "baseline":
             el("[name=capacity]").fill("0")
             assert el("#audit-rows tr").count() == 0
             el("#scenario button").click()
             el("#audit-panel").wait_for()
-            assert el("#audit-rows tr").count() == 12
+            assert el("#audit-rows tr").count() == 14
             assert all(float(x)==0 for x in el("#audit-rows td:nth-child(5)").all_text_contents())
             assert "Residual stress" in el("#audit-rows").inner_text()
         el("[name=stage0]").fill("25")
         assert el("#audit-rows tr").count() == 0
         assert not el("#check-result").inner_text()
         assert el("#daily-rows tr").count() == 0
-        print(mode, "six-day check passed")
+        print(mode, "seven-day check passed")
     el("#place").select_option(label="Georgetown")
     assert el("#experiment").is_hidden()
     assert (
@@ -155,15 +155,15 @@ with server(refresh=store, audit=True) as app, sync_playwright() as pw:
                 ):
                     el("[name=" + k + "]").fill(str(case[k]))
             el("#scenario button").click()
-            el("#check-result").filter(has_text="Six days checked for "+site).wait_for()
+            el("#check-result").filter(has_text="Seven days checked for "+site).wait_for()
             assert ("balance verified" in el("#check-result").inner_text()) == (
                 mode != "baseline"
             )
             assert el("#daily-review").is_visible()
-            assert el("#daily-rows tr").count() == 6
+            assert el("#daily-rows tr").count() == 7
             assert el("#daily-rows th").first.inner_text() == "2026-12-17"
-            assert el("#daily-rows th").last.inner_text() == "2026-12-22"
-            assert el("#audit-rows tr").count() == 12
+            assert el("#daily-rows th").last.inner_text() == "2026-12-23"
+            assert el("#audit-rows tr").count() == 14
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             assert "No irrigation advice issued" in el("#check-result").inner_text()
             assert "sensitivity tests" in el("#audit-panel").inner_text()

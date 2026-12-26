@@ -15,6 +15,11 @@ SOURCE = HERE / "validation_retained/20261215/20261215T00Z.json"
 PIN = "584ec032e8a8b01171d392ecd2b56d9f8218176a22005481a373f5324bb74d17"
 
 
+def planning_dates(snapshot):
+    """Seven complete Guyana days. Preserve the separate six-day weather audit."""
+    return [snapshot.start + i * 24 * HOUR for i in range(7)]
+
+
 def archive():
     return read_snapshot(SOURCE, ISSUE, PIN)
 
@@ -68,7 +73,7 @@ def run(payload, snapshot=None, *, audit=False):
         ):
             raise ValueError("Inconsistent water inputs")
     days = []
-    for start in snapshot.dates:
+    for start in planning_dates(snapshot):
         row = dict(date=start.date().isoformat())
         if soil:
             rain = math.fsum(cycle["raw_rain"][start + h * HOUR] for h in range(1, 25))
@@ -83,16 +88,16 @@ def run(payload, snapshot=None, *, audit=False):
             )
         days.append(row)
     result = evaluate(field, crop, cycle, days)
-    if len(result) != 6:
+    if len(result) != 7:
         raise ValueError("Incomplete result")
     if audit and soil:
-        # Recompute all six days with zero effective rain. Carry a separate
+        # Recompute all seven days with zero effective rain. Carry a separate
         # depletion history and preserve the original GFS record.
         dry = evaluate(field, crop, cycle, [
             dict(day, rain_low=0.0, runoff_low=0.0) for day in days
         ])
     daily = []
-    for start, row in zip(snapshot.dates, result, strict=True):
+    for start, row in zip(planning_dates(snapshot), result, strict=True):
         if row["date"] != start.date().isoformat():
             raise ValueError("Date mismatch")
         daily.append(
@@ -177,8 +182,8 @@ def panel(snapshot, live, audit=False):
         kind="REFRESHED" if live else "ARCHIVED",
         issue=snapshot.issue.strftime("%Y-%m-%d %H UTC"),
         received=snapshot.received.strftime("%Y-%m-%d %H:%M UTC"),
-        first=snapshot.dates[0].date().isoformat(),
-        last=snapshot.dates[-1].date().isoformat(),
+        first=planning_dates(snapshot)[0].date().isoformat(),
+        last=planning_dates(snapshot)[-1].date().isoformat(),
         token=snapshot.digest,
         expires=str(int(snapshot.expires.timestamp() * 1000) if live else 0),
     )
