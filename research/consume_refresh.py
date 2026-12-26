@@ -10,6 +10,7 @@ from delivery_comparison import read
 from provider_evidence import delivery,PILOT
 from eto_daily import GUYANA,daily_eto
 from clock_history import extract
+from receipt_policy import reconcile,monthly
 
 H=timedelta(hours=1)
 
@@ -50,6 +51,7 @@ def consume(kind,run,live):
     now=lambda:datetime.now(UTC)
     started=now()
     problem=None
+    pin=None
     if kind=='primary':
         meta=api(f'actions/runs/{run}')
         ensure(meta['workflow_id']==458794591 and meta['head_branch']=='main'
@@ -57,7 +59,7 @@ def consume(kind,run,live):
                and meta['run_attempt']==1 and meta['conclusion']=='success' and meta['id']==run)
         job,=[j['id'] for j in api(f'actions/runs/{run}/jobs')['jobs'] if j['name']=='audit' and j['conclusion']=='success']
         log=api(f'actions/jobs/{job}/logs',True)
-        cycle,_,_=extract(log,run)
+        cycle,pin,_=extract(log,run)
         slot=utc(cycle['scheduled_utc'])
         if live:
             valid(slot,now())
@@ -93,11 +95,13 @@ def consume(kind,run,live):
         completed=cycle['completed_utc'],ready=ready.isoformat(),job=job,replay=dict(issue=cycle['issue'])))
     rows=week(source,issue)
     digest=sha256(json.dumps(rows,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+    authority=reconcile(kind,live,slot,run,pin)
+    model=monthly(log,issue)
     end=now()
     if live:
         valid(slot,end)
         ensure(ready<=end and all(r[1]>str(end.astimezone(GUYANA).date()) for r in rows))
-    return dict(trigger=kind,trigger_run=run,slot=slot.isoformat(),route=path,selected_run=selected,
+    return dict(authority=authority,monthly=model,trigger=kind,trigger_run=run,slot=slot.isoformat(),route=path,selected_run=selected,
         receipt=receipt,worker_problem=problem,observed=observed.isoformat() if observed else None,
         live=live,started=started.isoformat(),finished=end.isoformat(),site_days=len(rows),
         et0_rain_digest=digest,first=rows[0][1],last=rows[-1][1],
