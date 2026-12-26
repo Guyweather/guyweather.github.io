@@ -41,5 +41,36 @@ class WaterTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 root_zone_day(5,1,rain,0,100,.5,1)
 
+
+
+class DailyInfiltrationTests(unittest.TestCase):
+    def setUp(self):
+        self.day = dict(date="2026-12-15", source="fixture", taw=100, eto=5,
+                        kc=1, rain_low=0, rain=0, rain_high=0, p=.5,
+                        max_gross_mm=30, runoff_low=0, capillary=0)
+
+    def schedule(self, days):
+        from crop_water import dated_threshold_schedule
+        return dated_threshold_schedule(days, 80, .8, 1)
+
+    def test_limit_required_on_every_day(self):
+        with self.assertRaisesRegex(ValueError, "infiltration"):
+            self.schedule([self.day])
+        for limit in (None, False, True, -1, "5", float("nan"), float("inf")):
+            with self.subTest(limit=limit), self.assertRaises(ValueError):
+                self.schedule([dict(self.day, infiltration_limit_mm=limit)])
+        with self.assertRaisesRegex(ValueError, "infiltration"):
+            self.schedule([dict(self.day, infiltration_limit_mm=2),
+                           dict(self.day, date="2026-12-16")])
+
+    def test_net_budget_after_rain(self):
+        for cap, expected in [(0, 0), (4, 0), (12, 10), (40, 30)]:
+            day = dict(self.day, infiltration_limit_mm=cap, rain=5,
+                       rain_low=5, rain_high=5, runoff_low=1)
+            result, = self.schedule([day])
+            self.assertAlmostEqual(result["gross_irrigation_mm"], expected)
+            self.assertFalse(result["actionable"])
+
+
 if __name__=="__main__":
     unittest.main()

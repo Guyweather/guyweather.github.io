@@ -1,15 +1,15 @@
 """Research adapter. No model loading, approval or network access."""
-import json
+from coverage_config import load_coverage
 from datetime import timedelta
 from math import cos, sin, tau, isfinite
-from pathlib import Path
 from ai_promotion import LOCATIONS
 
 FEATURES = ['f0','f1','f2','f3','lead','lat','lon','hs','hc','ds','dc']
 VARIABLES = ['temperature_2m','precipitation','relative_humidity_2m','wind_speed_10m']
 UNITS = dict(zip(VARIABLES,['°C','mm','%','km/h']))
-SITES = {s['name']:s for s in json.loads(Path(__file__).with_name('locations.json').read_text())
-         if s['name'] in LOCATIONS}
+_, SITES = load_coverage()
+if set(SITES) != LOCATIONS:
+    raise ValueError('Research scope differs from the model cohort')
 
 
 def vector(row, as_of):

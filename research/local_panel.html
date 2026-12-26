@@ -1,0 +1,186 @@
+<template id="research-panel">
+  <section id="experiment" hidden>
+    <small>LOCAL RESEARCH ONLY · @@kind@@ WEATHER</small>
+    <h2>Check the field model</h2>
+    <p id="scope"></p>
+    <p>Raw GFS run from @@issue@@, received @@received@@. Checks @@first@@ through @@last@@ in Guyana. This is separate from the forecast above. Enter local growth stage lengths in days.</p>
+    <form id="scenario">
+      <div id="stages"></div>
+      <div id="soil-scenario" hidden>
+        <p>Use the starting soil moisture on @@first@@. Hold root depth, daily limits and runoff fraction constant for this seven-day test. Rainfall is the raw forecast, with no uncertainty range.</p>
+        <div id="limits"></div>
+      </div>
+      <button>Run seven-day check</button>
+      <p role="status" id="check-result"></p>
+    </form>
+    <div id="daily-review" hidden>
+      <h3>Seven-day research estimates</h3>
+      <p>All water depths are in mm per day. ET₀ is reference water use. Crop demand is ET₀ multiplied by the crop coefficient (Kc), before water stress. It is not an amount to apply.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Daily field estimates">
+        <table>
+          <caption>Guyana dates · @@kind@@ raw GFS · @@issue@@</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Rain</th><th scope="col">ET₀</th><th scope="col">Kc</th><th scope="col">Crop demand</th><th scope="col" id="soil-heading">Rain entering soil</th></tr></thead>
+          <tbody id="daily-rows"></tbody>
+        </table>
+      </div>
+      <p id="rain-note"></p>
+      <div id="audit-panel" hidden>
+        <h3>QA simulation only · No field advice</h3>
+        <p id="audit-note"></p>
+        <p>Compare raw GFS with a separate dry scenario. These are sensitivity tests, not confidence intervals. Water depths are daily mm. Gross volume covers the whole field.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Conditional daily amounts">
+          <table><caption>Test field · Guyana local dates · @@issue@@</caption>
+            <thead><tr><th>Date</th><th>Scenario</th><th>Net mm</th><th>Gross mm</th><th>Gross L</th><th>Reason</th></tr></thead>
+            <tbody id="audit-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <small id="standard-note">Field data stays on this computer. No watering dates or amounts are shown. Crop coefficients are research references. Enhanced soil inputs are checked but have no separately calibrated adjustment.</small>
+  </section>
+</template>
+<script type="module">
+const byId=id=>document.getElementById(id);
+const field=byId("farm");
+field.closest("section").after(byId("research-panel").content.cloneNode(true));
+const panel=byId("experiment"), scenario=byId("scenario"), result=byId("check-result");
+let generation=0, changed=false;
+const runButton=scenario.querySelector("button");
+function busy(value){
+  scenario.setAttribute("aria-busy",String(value));
+  runButton.disabled=value || changed || Boolean(expires && Date.now()>=expires);
+}
+const snapshot="@@token@@", expires=@@expires@@;
+const audit=@@audit@@;
+byId("standard-note").hidden=audit;
+function clearDaily(){
+  byId("audit-rows").replaceChildren();
+  byId("audit-panel").hidden=true;
+  byId("daily-review").hidden=true;
+  byId("daily-rows").replaceChildren();
+}
+function renderDaily(report,checked){
+  const rows=report.daily, soil=report.balance_checked;
+  if(!Array.isArray(rows)||rows.length!==7)throw Error();
+  const keys=["raw_rain_mm","eto_mm_day","kc","crop_et_mm"];
+  if(soil)keys.push("rain_infiltrated_mm");
+  const body=document.createDocumentFragment();
+  const amounts=document.createDocumentFragment();
+  rows.forEach((row,i)=>{
+    const expected=new Date(Date.parse("@@first@@T00:00:00Z")+i*86400000).toISOString().slice(0,10);
+    if(row.date!==expected || keys.some(k=>!Number.isFinite(row[k])||row[k]<0) ||
+       Math.abs(row.eto_mm_day*row.kc-row.crop_et_mm)>1e-8 ||
+       (soil && row.rain_infiltrated_mm>row.raw_rain_mm))throw Error();
+    const tr=document.createElement("tr"), day=document.createElement("th");
+    day.scope="row";
+    day.textContent=row.date;
+    tr.append(day);
+    for(const k of keys)tr.insertCell().textContent=row[k].toFixed(k==="kc"?3:2);
+    body.append(tr);
+    if(audit){
+      if(!Array.isArray(row.audit)||row.audit.length!==2)throw Error();
+      row.audit.forEach(({net,gross,litres,reason},index)=>{
+        if(![net,gross,litres].every(x=>Number.isFinite(x)&&x>=0)||
+          Math.abs(net-gross*checked.efficiency_fraction)>1e-8||
+          Math.abs(litres-gross*checked.area_ha*10000)>1e-6||
+          typeof reason!=="string"||!reason.trim())throw Error();
+        const line=document.createElement("tr");
+        for(const value of [row.date,index?"Dry":"GFS",net.toFixed(3),gross.toFixed(3),litres.toFixed(1),reason])
+          line.insertCell().textContent=value;
+        amounts.append(line);
+      });
+    }
+  });
+  byId("soil-heading").hidden=!soil;
+  byId("rain-note").textContent=soil?
+    "Rain entering soil excludes runoff and water above the daily infiltration limit. Some water may drain below the roots.":
+    "Baseline mode does not estimate how much rain enters the soil.";
+  byId("daily-rows").replaceChildren(body);
+  if(audit){
+    byId("audit-note").textContent=soil?
+      "Threshold simulation with fixed root depth and capacity. Enhanced measurements screen for consistency only.":
+      "Conditional daily replacement without storage. GFS assumes all rain available that day. Dry assumes none.";
+    byId("audit-rows").replaceChildren(amounts);
+    byId("audit-panel").hidden=false;
+  }
+  byId("daily-review").hidden=false;
+}
+function expire(){
+  if(!changed && (!expires || Date.now()<expires))return false;
+  generation++;
+  clearDaily();
+  busy(false);
+  result.textContent=changed?"Weather changed. Reload and confirm the new dates.":"Weather expired. Reload and check the dates before trying again.";
+
+  return true;
+}
+if(expires){
+  setTimeout(expire,Math.max(0,expires-Date.now())+10);
+  document.addEventListener("visibilitychange",expire);
+}
+function number(parent,key,title,step){
+  const label=document.createElement("label"), input=document.createElement("input");
+  label.textContent=title;
+  Object.assign(input,{name:key,type:"number",required:true,step,min:step==="1"?"1":"0"});
+  label.append(input);
+  byId(parent).append(label);
+}
+["Initial","Development","Mid-season","Late season"].forEach((title,i)=>number("stages","stage"+i,title,"1"));
+for(const [key,title] of Object.entries({
+  depth:"Root depth (m)", depletion:"Allowable depletion fraction (0–1)",
+  capacity:"Maximum gross application (mm/day)", infiltration:"Infiltration limit (mm/day)",
+  runoff:"Runoff fraction (0–1)",capillary:"Capillary contribution (mm/day)"
+})) number("limits",key,title,"any");
+function resetResult(){generation++;busy(false);clearDaily();result.textContent="";expire();}
+function syncPanel(){
+  resetResult();
+  panel.hidden=byId("save-field").hidden || field.hidden;
+  const baseline=byId("mode").value==="baseline";
+  byId("soil-scenario").hidden=baseline;
+  for(const el of byId("limits").querySelectorAll("input"))el.disabled=baseline;
+  if(!panel.hidden)byId("scope").textContent=byId("place").selectedOptions[0].text+" · "+byId("mode").selectedOptions[0].text;
+}
+field.addEventListener("submit",()=>queueMicrotask(syncPanel));
+field.addEventListener("input",()=>{scenario.reset();syncPanel()});
+byId("place").addEventListener("change",()=>{scenario.reset();syncPanel()});
+scenario.oninput=resetResult;
+scenario.onsubmit=async event=>{
+  event.preventDefault();
+  if(expire() || runButton.disabled)return;
+  if(panel.hidden||byId("save-field").hidden)return;
+  clearDaily();
+  const token=++generation;
+  busy(true);
+  result.textContent="Checking weather and crop inputs…";
+  try {
+    const {field:checked}=JSON.parse(decodeURIComponent(byId("save-field").href.split(",")[1]));
+    const inputs=Object.fromEntries([...new FormData(scenario)].map(([k,v])=>[k,Number(v)]));
+    const durations=[0,1,2,3].map(i=>inputs["stage"+i]);
+    const response=await fetch("/check",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...inputs,durations,field:checked,snapshot}),signal:AbortSignal.timeout(10000)});
+
+    if(token!==generation || expire())return;
+    if(response.status===409){
+      changed=true;
+      expire();
+      return;
+    }
+    const report=await response.json();
+    if(token!==generation || expire())return;
+    if(!response.ok || report.snapshot!==snapshot || report.site!==checked.location || report.mode!==checked.mode || report.days!==7 ||
+       report.actionable!==false || report.publication_allowed!==false || report.balance_checked!==(checked.mode!=="baseline"))throw Error();
+    renderDaily(report,checked);
+    result.textContent="Seven days checked for "+report.site+". ET₀ and crop demand calculated."+
+      (report.balance_checked?" Soil water balance verified for this scenario.":"")+" No irrigation advice issued.";
+  }catch(error){
+    if(token===generation && !expire()){
+      clearDaily();
+      result.textContent=error.name==="TimeoutError" || error.name==="TypeError"
+        ?"Weather check interrupted. Check your connection and try again."
+        :"Check unavailable. Verify the planting date, stage lengths and field values, then retry.";
+    }
+  }finally{
+    if(token===generation)busy(false);
+  }
+};
+</script>

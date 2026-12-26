@@ -1,0 +1,110 @@
+name: Phase 1 candidate checks
+on:
+  pull_request:
+    branches: [integration/forecast-hardening, main]
+  push:
+    branches: [main]
+    paths:
+      - 'research/**.py'
+      - 'research/**.mjs'
+      - 'research/locations.json'
+      - 'research/check_phase1.sh'
+      - 'research/phase1*.csv'
+      - 'research/validation_retained/**'
+      - 'preview.html'
+      - 'Guyana-Weather-Preview.html'
+      - '.github/workflows/phase1-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: phase1-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.event.repository.private == false && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0 playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Check offline inputs, water balances and both previews
+        run: bash research/check_phase1.sh
+      - name: Retrieve original training ZIP and verify integrity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15943989706/zip" > "$RUNNER_TEMP/training.zip"
+          echo "e27c85e99192d3170a5c4f1b1b0b7c1fb96a9154bf20eacf1f402f8c3ca5d723  $RUNNER_TEMP/training.zip" | sha256sum -c -
+      - name: Reproduce all historical comparisons
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python research/phase1_replay.py "$RUNNER_TEMP/training.zip" "$RUNNER_TEMP/overall.csv" "$RUNNER_TEMP/sites.csv"
+          cmp research/phase1_replay.csv "$RUNNER_TEMP/overall.csv"
+          cmp research/phase1_site_errors.csv "$RUNNER_TEMP/sites.csv"
+      - name: Rebuild ET0 from both original sources
+        run: |
+          python research/phase1_eto.py "$RUNNER_TEMP/training.zip" "$RUNNER_TEMP/eto.csv" "$RUNNER_TEMP/weather.csv"
+          cmp research/phase1_eto.csv "$RUNNER_TEMP/eto.csv"
+          gzip -dc research/validation_retained/20261214/weather.csv.gz | cmp - "$RUNNER_TEMP/weather.csv"
+      - name: Reproduce data quality and extended ET0 checks
+        run: bash research/review_archives.sh "$RUNNER_TEMP/training.zip"
+      - name: Exercise local field integration
+        run: python research/browser_field_link.py
+      - name: Record reproducible evidence
+        run: |
+          {
+            echo '### Phase 1 regression passed'
+            echo "Tested commit \`$GITHUB_SHA\`"
+            echo '- Both browser builds, 40 sites each, three offline field modes'
+            echo '- 24 archived models and four raw baselines, 336 grouped error rows'
+            echo '- 720 explicit-cycle archive pairs and 84 ET₀ comparisons over 12 site-days'
+            echo '- Independent scientific acceptance pending. No operational approval or deployment.'
+          } >> "$GITHUB_STEP_SUMMARY"
+  public-weather:
+    name: Direct public weather verification
+    if: github.event.repository.private == false && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check recorded origin evidence
+        run: python -m unittest research.test_public_capture -v
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Check all public locations directly without a relay
+        run: |
+          python research/public_origin_check.py "$RUNNER_TEMP/public-weather"
+          sha256sum index.html "$RUNNER_TEMP/public-weather/responses.json.gz"
+      - name: Save direct verification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-weather-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-weather/
+          retention-days: 3
+          if-no-files-found: warn

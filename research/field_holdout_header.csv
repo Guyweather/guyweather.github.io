@@ -1,0 +1,1 @@
+plot_id,day,planting_date,crop_id,initial_days,development_days,mid_days,late_days,root_depth_m,field_capacity,wilting_point,depletion_fraction,efficiency,theta_start,theta_end,rain_mm,runoff_mm,capillary_mm,irrigation_gross_mm,eto_mm,infiltration_limit_mm

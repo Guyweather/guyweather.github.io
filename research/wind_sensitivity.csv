@@ -1,0 +1,5 @@
+sample,aligned,n,wind_mean,wind_max,changed,mlp_mean,mlp_max
+initial,False,512,0.088086,0.3,393,0.024012,0.141829
+initial,True,256,0.0,0.0,23,0.001855,0.070123
+replication,False,512,0.087305,0.3,366,0.018241,0.141294
+replication,True,256,0.0,0.0,10,0.001029,0.083396

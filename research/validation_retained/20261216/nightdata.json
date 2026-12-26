@@ -1,0 +1,148 @@
+{
+  "commit": "fa6cf24a83db59d6dc55c218c45515c3db42790a",
+  "clock": "actual UTC",
+  "input_sha256": "8c3d71affd5af2ad7c98cb69c580fd794ae88634677ded21df26146b5cc6ef01",
+  "received": "2026-12-16T23:20:57.162270+00:00",
+  "forecast_issue": "2026-12-16T12:00:00+00:00",
+  "days": 36,
+  "synthetic_field": true,
+  "public_site": false,
+  "checks": [
+    {
+      "site": "Aishalton",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Aishalton",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Aishalton",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Annai",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Annai",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Annai",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Karasabai",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Karasabai",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Karasabai",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Lethem",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Lethem",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Lethem",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Rupunau",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Rupunau",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Rupunau",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Surama",
+      "mode": "baseline",
+      "verified_balance": false,
+      "days": 6
+    },
+    {
+      "site": "Surama",
+      "mode": "accurate",
+      "verified_balance": true,
+      "days": 6
+    },
+    {
+      "site": "Surama",
+      "mode": "enhanced",
+      "verified_balance": true,
+      "days": 6
+    }
+  ],
+  "completed": "2026-12-16T23:21:06.586880+00:00",
+  "wind_sha256": "1da6204a1a06386eba25a6621483c21149a6830c7f40cec93067cfdd37b325fd",
+  "wind_receipt": "2026-12-16T23:20:57.162270+00:00",
+  "wind_completed": "2026-12-16T23:20:58.084906+00:00",
+  "artifact_sha256": "69cd3a00a64c5ab0d316225720753203d719b15846235cb52e687a00202fab22",
+  "wind_candidate_count": 40,
+  "wind_raw_exclusions": [
+    [
+      "Karasabai",
+      5
+    ],
+    [
+      "Karasabai",
+      6
+    ]
+  ],
+  "publication_allowed": false,
+  "first_wind_target": "2026-12-17T12:00:00+00:00",
+  "replay_identical": true,
+  "form_dates": [
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22"
+  ],
+  "scope": "Direct single-run forecast via Python, loopback mobile Chromium and synthetic field inputs. Separate homepage requests blocked during field test. No skill or uptime claim."
+}

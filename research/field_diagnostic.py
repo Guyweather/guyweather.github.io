@@ -10,13 +10,28 @@ from crop_water import dated_threshold_schedule, stage_coefficient, total_availa
 from ai_promotion import LOCATIONS
 
 
-def evaluate(field, crop, cycle, scenarios):
+def supported_density(field):
+    """Two-component dry mass screen, see field_integration.md."""
+    density, pores, f = (field[k] for k in
+                        ("bulk_density_g_cm3", "porosity", "organic_matter_fraction"))
+    if any(type(x) not in (int, float) or not isfinite(x) for x in (density, pores, f)):
+        return False
+    if not (0 < pores < 1 and 0 <= f <= 1):
+        return False
+    low = (1-pores)/((1-f)/2.60 + f/1.20)
+    high = (1-pores)/((1-f)/2.75 + f/1.50)
+    return low*(1-1e-12) <= density <= high*(1+1e-12)
+
+
+def evaluate(field, crop, cycle, scenarios, *, dual=None):
     location = field['location']
     mode = field['mode']
     if location not in LOCATIONS or mode not in ('baseline', 'accurate', 'enhanced'):
         raise ValueError('Unsupported field')
     if cycle['location'] != location or field['crop_id'] != crop['crop_id']:
         raise ValueError('Site or crop mismatch')
+    if dual is not None and mode=='baseline':
+        raise ValueError('Dual diagnostics require measured soil inputs')
     issue = cycle['issue']
     if issue.utcoffset() != timedelta(0) or not cycle['source'].strip():
         raise ValueError('UTC issue and provenance required')
@@ -39,7 +54,7 @@ def evaluate(field, crop, cycle, scenarios):
             raise ValueError('Invalid raw rainfall')
         kc = stage_coefficient((day-planting).days, crop['durations'], crop['coefficients'])
         demand = et['eto_mm_day'] * kc
-        output.append(dict(et, raw_rain_mm=fsum(rain), crop_et_mm=demand,
+        output.append(dict(et, raw_rain_mm=fsum(rain), crop_et_mm=demand, kc=kc,
                            location=location, issue=issue.isoformat(), mode=mode))
         if mode == 'baseline':
             continue  # Crop demand only. No assumption about effective rainfall.
@@ -50,8 +65,7 @@ def evaluate(field, crop, cycle, scenarios):
         if not 0 <= wp <= theta <= fc <= 1:
             raise ValueError('Check initial moisture')
         if mode == 'enhanced':
-            if not (fc <= field['porosity'] <= 1 and 0 <= field['organic_matter_fraction'] <= 1
-                    and 0 < field['bulk_density_g_cm3'] < float('inf')):
+            if not supported_density(field) or fc > field['porosity']:
                 raise ValueError('Invalid enhanced measurements')
         if len(output) == 1:
             initial = (fc-theta)*1000*depth
@@ -60,7 +74,15 @@ def evaluate(field, crop, cycle, scenarios):
                            p=crop['p'], added_layer_depletion_fraction=s.get('layer_depletion'),
                            **{k:s[k] for k in ('rain_low','rain_high','max_gross_mm',
                                               'runoff_low','capillary','infiltration_limit_mm')}))
+        if dual is not None:
+            inputs[-1].update({k:s.get(k) for k in ('kcb','kcmax','exposed_fraction',
+                                                     'irrigation_wetted_fraction','significant_rain')})
     if inputs:
-        for row, balance in zip(output, dated_threshold_schedule(inputs,initial,eff,area), strict=True):
+        for row, balance in zip(output, dated_threshold_schedule(inputs,initial,eff,area,dual=dual), strict=True):
+            if dual is not None:
+                row['single_kc_reference']=row['kc']
+                row['single_demand_mm']=row['crop_et_mm']
+                row['kc']=balance['kc']
+                row['crop_et_mm']=balance['actual_etc']
             row['diagnostic_balance'] = balance
     return output

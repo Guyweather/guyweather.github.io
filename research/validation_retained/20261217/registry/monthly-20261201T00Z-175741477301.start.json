@@ -1,0 +1,7 @@
+{
+  "task": "monthly",
+  "scheduled_utc": "2026-12-01T00:00:00+00:00",
+  "triggered_utc": "2026-12-17T17:57:41.477301+00:00",
+  "delay_seconds": 1447061.477301,
+  "publication_allowed": false
+}
