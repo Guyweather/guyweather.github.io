@@ -13,7 +13,7 @@ jobs:
       github.repository == 'Guyweather/guyweather.github.io' &&
       github.event.repository.private == false &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.run_attempt == 1 && github.run_attempt == 1 &&
       github.event.workflow_run.conclusion == 'success' &&
       ((github.event.workflow_run.workflow_id == 460996056 &&
       github.event.workflow_run.event == 'push' &&
@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 50020be4e6a418381d9dde31aa34d5ca86815adb
+          ref: e15aec871c23f78758f29e18cc1d5e1a08ae3db5
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -36,6 +36,7 @@ jobs:
             research/clock_history.py
             research/shared_refresh.py
             research/refresh_guard.py
+            research/receipt_policy.py
             research/consume_refresh.py
             research/test_consume_refresh.py
             research/verify_refresh.py
@@ -64,7 +65,7 @@ jobs:
         run: python3 consume_refresh.py live "$ROUTE" "$SOURCE_RUN"
       - uses: actions/upload-artifact@v4
         with:
-          name: research-week-${{ github.run_id }}
+          name: research-week-${{ github.event.workflow_run.id }}
           path: |
             research/timed-*.json
             research/primary-*.json
