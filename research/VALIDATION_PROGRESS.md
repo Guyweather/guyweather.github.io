@@ -139,3 +139,7 @@ Independently decompressed CLOCK_FILE source jobs 160244506722 and 160383249340,
 
 ## December 26 — 06Z wake observation
 At scheduled observation 2026-12-26 06:08:31 UTC, boundary passed. Authenticated fetch research/timed-worker-v1:wake/20261226T06Z.txt returned `Research wake 20261226T06Z`, blob 874d891639da13554425525088907358dddae581. Marker present; worker completion and timeliness not independently established. Original source and forward jobs for Dec 25 12/18Z retrieved and consistent with WD-20261226-0349; no duplicate credit. B001 HOLD; no tuning, dispatch, implementation or approval changes.
+
+
+## December 26 — 12Z wake observation
+At scheduled observation 2026-12-26 12:05:44 UTC, boundary passed. Authenticated fetch research/timed-worker-v1:wake/20261226T12Z.txt returned `Research wake 20261226T12Z`, blob 2bae6301a077d31481f39fa146e15ddab29b28ec. Marker present; actual worker completion and timeliness not independently established. Sealed job 159827944643 retrieved; wind harm and sampled scope already independently documented in WD-20261226-0349, no duplicate credit. Candidate forward_local.py path returned API 404; runtime source previously verified. Subsequent full cohort reconciliation remains outstanding. B001 HOLD; no tuning, dispatch, implementation or approval changes.
