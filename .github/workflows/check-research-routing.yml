@@ -1,0 +1,60 @@
+name: Verify seven-day research fallback
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/check-research-routing.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 50020be4e6a418381d9dde31aa34d5ca86815adb
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            research/pilot.json
+            research/eto_daily.py
+            research/eto.py
+            research/clock_history.py
+            research/shared_refresh.py
+            research/refresh_guard.py
+            research/consume_refresh.py
+            research/test_consume_refresh.py
+            research/verify_refresh.py
+            research/replay_worker.py
+            research/timed_audit.py
+            research/test_timed_audit.py
+            research/operational_timing.py
+            research/test_operational_timing.py
+            research/availability_review.py
+            research/test_availability_review.py
+            research/provider_evidence.py
+            research/delivery_comparison.py
+            research/test_provider_evidence.py
+            research/worker_watch.py
+            research/recovery_replay.py
+            research/test_worker_watch.py
+      - name: Check identities and recovery invariants
+        working-directory: research
+        run: python3 -m unittest test_consume_refresh test_worker_watch test_timed_audit test_provider_evidence
+      - name: Replay actual missing slot and matched workers
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 consume_refresh.py replay primary 50708700812
+          python3 consume_refresh.py replay primary 51992865497
+          python3 consume_refresh.py replay timed 51983782628
+          python3 - <<'PY'
+          import json
+          a,b,c=[json.load(open(p+'.json')) for p in ('primary-50708700812','primary-51992865497','timed-51983782628')]
+          assert a['worker_problem']=='missing marker' and a['route']=='primary'
+          assert b['selected_run']==c['selected_run']==51983782628
+          assert b['route']==c['route']=='timed' and b['et0_rain_digest']==c['et0_rain_digest']
+          assert all(r['site_days']==42 and not r['live'] and not r['publication_allowed'] for r in (a,b,c))
+          PY
