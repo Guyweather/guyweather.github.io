@@ -1,0 +1,39 @@
+name: Verify year-end research field linkage
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/verify-week-receipts.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6f6e4fa0b0879d59df3e962a8f4527eb85fb635d
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Retrieve original receipts as data and pinned verification code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = 6f6e4fa0b0879d59df3e962a8f4527eb85fb635d
+          cd research
+          gh api -H 'Accept: application/vnd.github.raw+json' 'repos/Guyweather/guyweather.github.io/contents/research/check_week_receipts.py?ref=de641bfff8645fcd7eb2560336195c7bce208450' > check_week_receipts.py
+          for job in 160244506722 160244725214 160383249340 160383480340; do
+            gh api "repos/Guyweather/guyweather.github.io/actions/jobs/$job/logs" > "$job.log"
+          done
+      - name: Check year boundary and separate six-day clock from seven-day planner
+        working-directory: research
+        run: |
+          python -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 joblib==1.5.3 scikit-learn==1.9.1 pyarrow==26.0.1 xgboost-cpu==3.4.1 lightgbm==4.7.0 narwhals==2.31.0
+          python -m unittest -bv test_local_field test_field_refresh
+          python qa_schedule_oracle.py
+          python check_week_receipts.py
