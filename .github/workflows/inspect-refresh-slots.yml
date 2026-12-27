@@ -1,0 +1,36 @@
+name: Inspect research refresh slots
+on:
+  push:
+    branches: [research/astra-phase1-1219]
+    paths: ['.github/workflows/inspect-refresh-slots.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a5e8dbf032ea3fe31ce1a5cdd2d270a6064c4b36
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            research/independent_receipts.py
+            research/test_independent_receipts.py
+            research/timed_audit.py
+      - run: python3 -m unittest -bv test_independent_receipts
+        working-directory: research
+      - run: python3 independent_receipts.py
+        working-directory: research
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slot-check-${{ github.run_id }}
+          path: research/slot-check.json
+          if-no-files-found: warn
+          retention-days: 60
