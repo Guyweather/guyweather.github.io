@@ -11,6 +11,7 @@ from provider_evidence import delivery,PILOT
 from eto_daily import GUYANA,daily_eto
 from clock_history import extract
 from receipt_policy import reconcile,monthly
+from operational_policy import screen
 
 H=timedelta(hours=1)
 
@@ -101,7 +102,9 @@ def consume(kind,run,live):
     if live:
         valid(slot,end)
         ensure(ready<=end and all(r[1]>str(end.astimezone(GUYANA).date()) for r in rows))
-    return dict(authority=authority,monthly=model,trigger=kind,trigger_run=run,slot=slot.isoformat(),route=path,selected_run=selected,
+    # A single receipt can flag imminent changes but cannot establish stability.
+    guard = screen(issue, source, end if live else ready)
+    return dict(weather_screen=guard,authority=authority,monthly=model,trigger=kind,trigger_run=run,slot=slot.isoformat(),route=path,selected_run=selected,
         receipt=receipt,worker_problem=problem,observed=observed.isoformat() if observed else None,
         live=live,started=started.isoformat(),finished=end.isoformat(),site_days=len(rows),
         et0_rain_digest=digest,first=rows[0][1],last=rows[-1][1],

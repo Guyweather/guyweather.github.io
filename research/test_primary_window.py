@@ -26,7 +26,7 @@ class Window(TestCase):
             return dict(triggered_utc=d['start'], completed_utc=d['completed'], scheduled_utc=t.isoformat(),
                         issue=(t-SIX).isoformat(), publication_allowed=False, status='withheld',
                         site_days=36, wind_sha256='wind', response_sha256='raw'), 'cycle', 'ridge'
-        with patch('primary_window.extract', extract):
+        with patch('primary_window.extract', extract), patch('primary_window.checked_source'), patch('primary_window.screen', return_value={'reasons': []}):
             return review(self.last, lambda t:(self.rows[t], t),
                           lambda log, issue:dict(replayed=self.count, rejected=[]))
 

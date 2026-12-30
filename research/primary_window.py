@@ -9,6 +9,9 @@ import sys
 from datetime import datetime, UTC
 
 from clock_history import extract
+from operational_policy import classify, screen
+from delivery_comparison import read as decode_source
+from provider_evidence import delivery
 from receipt_policy import monthly
 from shared_refresh import BRANCH, key
 from timed_audit import SIX, api, ensure, utc, REPO
@@ -32,10 +35,19 @@ def load(slot):
     return state, api(f'actions/jobs/{job}/logs', True)
 
 
-def review(last, read=load, replay=monthly):
+def checked_source(log, slot, job):
+    cycle, source = decode_source(log, slot-SIX)
+    delivery(source, slot-SIX, dict(slot=slot.isoformat(), start=cycle['triggered_utc'],
+             completed=cycle['completed_utc'], ready=cycle['completed_utc'], job=job,
+             replay=dict(issue=cycle['issue'])))
+    return source
+
+
+def review(last, read=load, replay=monthly, as_of=None):
     key(last)
     rows, runs = [], set()
     streak = 0
+    prior = None
     for i in range(4, -1, -1):
         slot = last - i*SIX
         state, log = read(slot)
@@ -58,15 +70,24 @@ def review(last, read=load, replay=monthly):
         ensure(model['replayed'] == 882 and not model['rejected'])
         row = dict(slot=state['slot'], run=run, job=state['source_job'],
                    start=state['start'], completed=state['completed'], monthly=model)
+        source = checked_source(log, slot, state['source_job'])
+        row['weather_at_completion'] = screen(slot-SIX, source, end, prior)
         if rows:
             previous = rows[-1]
             ensure(utc(state['last_completed']) == utc(previous['completed']))
             gaps = [utc(row[k])-utc(previous[k]) for k in ('start','completed')]
             row['start_gap_s'], row['completion_gap_s'] = [g.total_seconds() for g in gaps]
+            row['proposed_band'] = classify(*gaps)
             row['within_bound'] = max(gaps) <= SIX
             streak = streak + 1 if row['within_bound'] else 0
         rows.append(row)
-    return dict(primary_only=True, rows=rows, consecutive_intervals=streak,
+        if i:
+            prior = source
+    current = screen(last-SIX, source, as_of or datetime.now(UTC), prior)
+    if rows[-1]['proposed_band'] != 'normal':
+        current['reasons'].append('timing_' + rows[-1]['proposed_band'])
+        current['review_required'] = True
+    return dict(primary_only=True, current_screen=current, policy_status="pending_independent_QA", rows=rows, consecutive_intervals=streak,
                 next_start_by=(start+SIX).isoformat(), next_completion_by=(end+SIX).isoformat(),
                 provider_availability_verified=False, automatic_approval=False,
                 publication_allowed=False)
