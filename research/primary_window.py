@@ -6,7 +6,7 @@ Missing evidence aborts the review. No dispatch, fallback credit or approval.
 import base64
 import json
 import sys
-from datetime import datetime, UTC
+from datetime import datetime, UTC, timedelta
 
 from clock_history import extract
 from operational_policy import classify, screen
@@ -15,6 +15,11 @@ from provider_evidence import delivery
 from receipt_policy import monthly
 from shared_refresh import BRANCH, key
 from timed_audit import SIX, api, ensure, utc, REPO
+
+
+# First eligible ENDING slot. Prior completion is a baseline only.
+EFFECTIVE = datetime(2026, 12, 31, 18, tzinfo=UTC)
+LIMIT = SIX + timedelta(minutes=15)
 
 
 def load(slot):
@@ -47,6 +52,7 @@ def review(last, read=load, replay=monthly, as_of=None):
     key(last)
     rows, runs = [], set()
     streak = 0
+    timing_streak = 0
     prior = None
     for i in range(4, -1, -1):
         slot = last - i*SIX
@@ -80,14 +86,24 @@ def review(last, read=load, replay=monthly, as_of=None):
             row['proposed_band'] = classify(*gaps)
             row['within_bound'] = max(gaps) <= SIX
             streak = streak + 1 if row['within_bound'] else 0
+            row['timing_pass'] = max(gaps) <= LIMIT if slot >= EFFECTIVE else None
+            timing_streak = timing_streak + 1 if row['timing_pass'] else 0
         rows.append(row)
         if i:
             prior = source
-    current = screen(last-SIX, source, as_of or datetime.now(UTC), prior)
+    checked_at = as_of or datetime.now(UTC)
+    ensure(checked_at >= end)
+    current = screen(last-SIX, source, checked_at, prior)
     if rows[-1]['proposed_band'] != 'normal':
         current['reasons'].append('timing_' + rows[-1]['proposed_band'])
         current['review_required'] = True
-    return dict(primary_only=True, current_screen=current, policy_status="pending_independent_QA", rows=rows, consecutive_intervals=streak,
+    current['status'] = ('expired' if 'expired_cycle' in current['reasons'] else
+                         'review' if current['review_required'] else 'withheld')
+    return dict(primary_only=True, current_screen=current, rows=rows, consecutive_intervals=streak,
+                policy_status='timing_only_director_authorized', effective_utc=EFFECTIVE.isoformat(),
+                timing_streak_last_four=timing_streak, timing_requirement_met=timing_streak == 4,
+                next_timing_start_by=(start+LIMIT).isoformat() if last+SIX >= EFFECTIVE else None,
+                next_timing_completion_by=(end+LIMIT).isoformat() if last+SIX >= EFFECTIVE else None,
                 next_start_by=(start+SIX).isoformat(), next_completion_by=(end+SIX).isoformat(),
                 provider_availability_verified=False, automatic_approval=False,
                 publication_allowed=False)
