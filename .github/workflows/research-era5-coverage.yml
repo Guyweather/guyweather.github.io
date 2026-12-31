@@ -1,0 +1,31 @@
+name: Locked reference coverage only
+on:
+  push:
+    branches: ['research/astra-phase1-1219']
+    paths: ['.github/workflows/research-era5-coverage.yml']
+permissions:
+  contents: read
+jobs:
+  coverage:
+    if: github.repository == 'Guyweather/guyweather.github.io' && github.event.repository.private == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 35cd473efb78669001127780ef68b467a21dafcd
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            research/era5_coverage.py
+            research/test_era5_coverage.py
+            research/score_forward_panel.py
+            research/panel_uncertainty.py
+            research/forward_receipt.py
+            research/numerical_replay.py
+            research/pilot.json
+      - name: Report missing reference hours without scoring
+        working-directory: research
+        run: |
+          python3 -m unittest test_era5_coverage
+          python3 era5_coverage.py
